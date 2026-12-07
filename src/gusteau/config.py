@@ -25,6 +25,18 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     """Directory for the SQLite database and cached downloads. Never committed."""
 
+    ica_store_id: str | None = None
+    """ICA store page id, e.g. "ica-supermarket-exempelby-1234567". Find it with
+    ``gusteau stores ica <town>``."""
+
+    coop_ledger: str | None = None
+    """Coop store ledger number: the number in the store's flyer link dr.coop.se/butik/{ledger}."""
+
     @cached_property
     def db_path(self) -> Path:
         return self.data_dir / "gusteau.db"
+
+    @cached_property
+    def raw_dir(self) -> Path:
+        """Raw downloads from the stores, kept for debugging parsers."""
+        return self.data_dir / "raw"

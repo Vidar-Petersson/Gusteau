@@ -62,6 +62,26 @@ cp .env.example .env   # then fill in your settings
 uv run gusteau --help
 ```
 
+### Finding your stores
+
+Gusteau needs one id per store, set in `.env`:
+
+- **ICA:** run `uv run gusteau stores ica "<words from the store name or town>"` and copy the id into
+  `GUSTEAU_ICA_STORE_ID`. (ICA's page names have no å, ä or ö.)
+- **Coop:** open the store's page on coop.se and follow the link to its digital flyer,
+  `https://dr.coop.se/butik/{ledger}`. Put the number in `GUSTEAU_COOP_LEDGER`.
+
+Then:
+
+```bash
+uv run gusteau offers fetch     # download and save this week's offers
+uv run gusteau offers show      # list the offers valid today
+```
+
+If a store changes its format, the raw download is kept in `data/raw/`, and
+`uv run gusteau offers parse ica data/raw/ica-<store>.html` re-runs the parser on it
+without using the network.
+
 ## Development
 
 Install the Git hooks once per clone:
@@ -95,6 +115,11 @@ that titles follow Conventional Commits too. CI runs the same hooks and the test
 hooks locally should pass CI too. Ruff and pyright run through `uv run`, so hooks, CI and
 your editor all use the versions pinned in `uv.lock`.
 
+Tests never use the network: store adapters are tested against the synthetic examples
+in `tests/fixtures/`.
+
+Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
+
 ## Data and terms
 
 The offer data comes from unofficial endpoints that ICA and Coop use for their own
@@ -105,7 +130,7 @@ personal use only. Fetched data is never committed to this repository or publish
 ## Roadmap
 
 - [x] **M0** Project skeleton, tooling and CI
-- [ ] **M1** Fetch weekly offers from ICA and Coop into SQLite
+- [x] **M1** Fetch weekly offers from ICA and Coop into SQLite
 - [ ] **M2** Seasonal produce table, pantry and preferences
 - [ ] **M3** LLM layer: Claude and Ollama with tool calling
 - [ ] **M4** Weekly planner: recipes and shopping list per store with cost

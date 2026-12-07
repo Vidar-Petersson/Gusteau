@@ -1,0 +1,54 @@
+{
+  "sortingGroups": [
+    {
+      "id": "alla",
+      "name": "Alla erbjudanden",
+      "offers": [
+        {
+          "id": "c-1",
+          "content": {"title": "Färsk laxfilé", "brand": "Coop", "amountInformation": "ca 500 g.", "comparativePriceText": "Jfr-pris 159,00/kg."},
+          "priceInformation": {"discountValue": 159, "unit": "kg", "isMemberPrice": true, "isPercentageDiscount": false},
+          "campaignStartDate": "2026-12-07T00:00:00",
+          "campaignEndDate": "2026-12-13T00:00:00",
+          "categoryTeam": {"name": "Fisk"}
+        },
+        {
+          "id": "c-2",
+          "content": {"title": "Pasta", "brand": "Barilla", "amountInformation": "500 g."},
+          "priceInformation": {"discountValue": 30, "quantity": 2, "unit": "st", "isMemberPrice": false},
+          "campaignEndDate": "2026-12-13T00:00:00"
+        },
+        {
+          "id": "c-3",
+          "content": {"title": "Lösgodis", "brand": "."},
+          "priceInformation": {"discountValue": 25, "isPercentageDiscount": true},
+          "campaignEndDate": "2026-12-13T00:00:00"
+        },
+        {
+          "id": "c-4",
+          "content": {"title": "Yoghurt", "brand": "Arla"},
+          "priceInformation": {"steps": [{"discountValue": 20, "quantity": 2}, {"discountValue": 27, "quantity": 3}]},
+          "campaignEndDate": "2026-12-13T00:00:00"
+        },
+        {
+          "id": "c-5",
+          "content": {"title": "Utan pris"},
+          "priceInformation": {},
+          "campaignEndDate": "2026-12-13T00:00:00"
+        }
+      ]
+    },
+    {
+      "id": "mejeri",
+      "name": "Mejeri",
+      "offers": [
+        {
+          "id": "c-4",
+          "content": {"title": "Yoghurt", "brand": "Arla"},
+          "priceInformation": {"steps": [{"discountValue": 20, "quantity": 2}, {"discountValue": 27, "quantity": 3}]},
+          "campaignEndDate": "2026-12-13T00:00:00"
+        }
+      ]
+    }
+  ]
+}

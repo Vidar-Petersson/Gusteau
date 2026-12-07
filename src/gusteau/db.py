@@ -1,0 +1,52 @@
+"""SQLite connection and schema migrations.
+
+Migrations are a plain list of SQL scripts. SQLite's ``user_version`` pragma records how
+many have run, so opening the database brings it up to date. To change the schema, append
+a new script; never edit one that has already shipped.
+"""
+
+import sqlite3
+from pathlib import Path
+
+MIGRATIONS: list[str] = [
+    # 1: weekly offers. One row in offer_fetch per store per fetch; the offers themselves
+    # are stored as JSON so the Offer model can evolve without a migration per field.
+    """
+    CREATE TABLE offer_fetch (
+        id          INTEGER PRIMARY KEY,
+        chain       TEXT NOT NULL,
+        store_id    TEXT NOT NULL,
+        fetched_at  TEXT NOT NULL
+    );
+    CREATE TABLE offer (
+        fetch_id    INTEGER NOT NULL REFERENCES offer_fetch(id) ON DELETE CASCADE,
+        offer_id    TEXT NOT NULL,
+        valid_to    TEXT NOT NULL,
+        data        TEXT NOT NULL,
+        PRIMARY KEY (fetch_id, offer_id)
+    );
+    CREATE INDEX offer_fetch_store ON offer_fetch (chain, store_id, fetched_at);
+    """,
+]
+
+
+def migrate(conn: sqlite3.Connection) -> None:
+    (version,) = conn.execute("PRAGMA user_version").fetchone()
+    for number, script in enumerate(MIGRATIONS[version:], start=version + 1):
+        with conn:
+            conn.executescript(script)
+            conn.execute(f"PRAGMA user_version = {number}")
+
+
+def connect(path: Path | str) -> sqlite3.Connection:
+    """Open (and create if needed) the database, with the schema up to date.
+
+    Pass ``":memory:"`` for a throwaway database in tests.
+    """
+    if path != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    migrate(conn)
+    return conn

@@ -1,0 +1,14 @@
+# Notes for AI coding assistants
+
+Gusteau is a personal AI meal planner and a learning/portfolio project. Read README.md
+for the architecture and roadmap.
+
+## Conventions
+- British English in code, comments and docs.
+- Python 3.13, managed with uv. Add dependencies with `uv add`, never by editing the lock file.
+- Before committing, all of these must pass: `uv run ruff check .`, `uv run ruff format --check .`,
+  `uv run pyright` (strict), `uv run pytest`.
+- Keep the LLM out of arithmetic: prices, totals and quantities are computed in code.
+- Tests must not hit the network. Store adapters are tested against saved fixture responses.
+- Never commit fetched offer data, API keys or `.env`.
+- Small pull requests, one milestone or less each. Explain design choices in the PR description.

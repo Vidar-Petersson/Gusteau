@@ -1,1 +1,96 @@
 # Gusteau
+
+An AI meal planner that builds a week of meals around what is on offer at my local
+supermarkets. Each week it reads the current offers from my local ICA and Coop
+stores, asks an LLM agent to plan lunchboxes for the school week and the rest of
+the week's meals, and emails me the recipes and a shopping list split by store, with
+an estimated cost.
+
+It is also a learning project: a small, end-to-end AI application with tool-using
+agents, switchable LLM backends (Claude and a local model via Ollama), evaluations,
+and deployment to a Raspberry Pi.
+
+> **Status:** early development. See [Roadmap](#roadmap).
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Weekly job
+        F[Fetch offers<br/>ICA + Coop] --> DB[(SQLite)]
+        DB --> A[Planner agent]
+        S[Seasonal table] --> A
+        P[Pantry + preferences] --> A
+        A -->|submit_plan| V[Validate plan]
+        V --> C[Cost + shopping list<br/>computed in code]
+        C --> E[Email]
+    end
+    W[Web page:<br/>setup + preferences] --> P
+```
+
+1. **Offers.** One adapter per store turns that chain's offer data into a common
+   `Offer` model, which is cached in SQLite.
+2. **Planning.** An LLM agent gets tools for reading offers, the seasonal table and
+   my pantry, and hands back a plan through a final `submit_plan` tool. The plan is
+   validated against a Pydantic schema; invalid plans are sent back for correction.
+3. **Costing.** The model chooses meals; plain code does the arithmetic. Prices,
+   totals and the per-store shopping list are computed deterministically from the
+   offer data, so the numbers can be trusted and tested.
+4. **Delivery.** The plan is emailed once a week. A small web page handles setup
+   (stores, membership, preferences, pantry).
+
+### Design choices
+
+| Choice | Why |
+|---|---|
+| Own agent loop instead of a framework | The tool-calling loop is only ~150 lines. Writing it makes the mechanics visible and easy to debug. |
+| LLM chooses, code calculates | LLMs are unreliable at arithmetic. Keeping costs in code makes them testable. |
+| Claude and Ollama behind one interface | Compare a frontier model with a local one on the same task and the same evals. |
+| SQLite | One user, one file, nothing to run. Easy to back up on a Raspberry Pi. |
+| FastAPI + Jinja2 + HTMX | Server-rendered pages with a little interactivity and no JavaScript build step. |
+| Scheduling with cron, not inside the app | The app stays a simple CLI and web server; the OS handles timing. |
+
+## Getting started
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/Vidar-Petersson/Gusteau.git
+cd Gusteau
+uv sync
+cp .env.example .env   # then fill in your settings
+uv run gusteau --help
+```
+
+## Development
+
+```bash
+uv run pytest              # tests
+uv run ruff check .        # lint
+uv run ruff format .       # format
+uv run pyright             # type check (strict)
+```
+
+CI runs all four on every pull request.
+
+## Data and terms
+
+The offer data comes from unofficial endpoints that ICA and Coop use for their own
+websites. They need no login, but they are not public APIs and can change without
+notice. Gusteau fetches each store once a week, caches the result locally and is for
+personal use only. Fetched data is never committed to this repository or published.
+
+## Roadmap
+
+- [x] **M0** Project skeleton, tooling and CI
+- [ ] **M1** Fetch weekly offers from ICA and Coop into SQLite
+- [ ] **M2** Seasonal produce table, pantry and preferences
+- [ ] **M3** LLM layer: Claude and Ollama with tool calling
+- [ ] **M4** Weekly planner: recipes and shopping list per store with cost
+- [ ] **M5** Web page for setup and preferences
+- [ ] **M6** Weekly email and scheduled run
+- [ ] Later: evals, Docker, deployment to a Raspberry Pi
+
+## Acknowledgements
+
+Inspired by [chef-gaston](https://repos.nchagnet.eu/repos/chef-gaston).

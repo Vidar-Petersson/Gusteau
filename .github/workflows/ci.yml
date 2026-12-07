@@ -18,11 +18,13 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --locked
-      - name: Lint
-        run: uv run ruff check .
-      - name: Format
-        run: uv run ruff format --check .
-      - name: Type check
-        run: uv run pyright
+      - name: Cache hook environments
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/prek
+          key: prek-${{ hashFiles('.pre-commit-config.yaml') }}
+      # The same hooks that run locally on commit: hygiene, ruff, pyright.
+      - name: Hooks (prek)
+        run: uv run prek run --all-files --show-diff-on-failure
       - name: Test
         run: uv run pytest

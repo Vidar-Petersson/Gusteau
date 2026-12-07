@@ -1,0 +1,54 @@
+# Read by prek (https://github.com/j178/prek), a fast drop-in for pre-commit.
+# Checks that run automatically before each commit (and pytest before each push), so
+# problems are caught locally instead of turning CI red. CI runs the same file.
+#
+# Setup, once per clone:   uv sync && uv run prek install
+# Run on everything:       uv run prek run --all-files
+# Update hook versions:    uv run prek update
+
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  # Generic file hygiene.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  # Project tools run through uv, so they use exactly the versions pinned in uv.lock:
+  # one source of truth for tool versions, locally, in hooks and in CI.
+  - repo: local
+    hooks:
+      # Ruff: lint (fixing what it safely can), then format.
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+      # Pyright checks the whole project: a change in one file can break types in another.
+      - id: pyright
+        name: pyright
+        entry: uv run pyright
+        language: system
+        types: [python]
+        pass_filenames: false
+      # Tests are slower, so they run before a push rather than every commit.
+      - id: pytest
+        name: pytest
+        entry: uv run pytest -q
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]

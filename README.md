@@ -64,14 +64,33 @@ uv run gusteau --help
 
 ## Development
 
+Install the Git hooks once per clone:
+
 ```bash
-uv run pytest              # tests
-uv run ruff check .        # lint
-uv run ruff format .       # format
-uv run pyright             # type check (strict)
+uv sync
+uv run prek install
 ```
 
-CI runs all four on every pull request.
+[prek](https://github.com/j178/prek) is a fast, Rust-based drop-in for
+[pre-commit](https://pre-commit.com) and reads the same `.pre-commit-config.yaml`.
+After `prek install`, every `git commit` runs file hygiene checks, ruff (lint + format)
+and pyright on what you commit, and every `git push` also runs the tests. If a hook
+fixes a file (ruff formatting, say), the commit stops so you can review the change,
+`git add` it and commit again. Prefer a global install? `uv tool install prek` works too.
+
+The tools can also be run by hand:
+
+```bash
+uv run prek run --all-files   # every hook on every file
+uv run pytest                 # tests
+uv run ruff check .           # lint
+uv run ruff format .          # format
+uv run pyright                # type check (strict)
+```
+
+CI runs the same hooks and the tests on every pull request, so a commit that passed the
+hooks locally should pass CI too. Ruff and pyright run through `uv run`, so hooks, CI and
+your editor all use the versions pinned in `uv.lock`.
 
 ## Data and terms
 

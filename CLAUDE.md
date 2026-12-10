@@ -5,7 +5,7 @@ for the architecture and roadmap.
 
 ## Conventions
 - British English in code, comments and docs.
-- Python 3.13, managed with uv. Add dependencies with `uv add`, never by editing the lock file.
+- Python 3.14, managed with uv. Add dependencies with `uv add`, never by editing the lock file.
 - Before committing, `uv run prek run --all-files` (hygiene, ruff, strict pyright) and
   `uv run pytest` must pass. With `uv run prek install` they run automatically on commit/push.
 - Keep the LLM out of arithmetic: prices, totals and quantities are computed in code.

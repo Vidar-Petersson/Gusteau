@@ -28,17 +28,17 @@ repos:
   # environment managed by prek.
   - repo: local
     hooks:
-      # Ruff: lint (fixing what it safely can), then format.
+      # Ruff: lint (fixing what it safely can), then format. Ruff also handles notebooks.
       - id: ruff-check
         name: ruff check
         entry: uv run ruff check --fix --force-exclude
         language: unsupported
-        types_or: [python, pyi]
+        types_or: [python, pyi, jupyter]
       - id: ruff-format
         name: ruff format
         entry: uv run ruff format --force-exclude
         language: unsupported
-        types_or: [python, pyi]
+        types_or: [python, pyi, jupyter]
       # Pyright checks the whole project: a change in one file can break types in another.
       - id: pyright
         name: pyright

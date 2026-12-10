@@ -24,31 +24,33 @@ repos:
 
   # Project tools run through uv, so they use exactly the versions pinned in uv.lock:
   # one source of truth for tool versions, locally, in hooks and in CI.
+  # `unsupported` (formerly `system`) means: run the command as-is, without an
+  # environment managed by prek.
   - repo: local
     hooks:
       # Ruff: lint (fixing what it safely can), then format.
       - id: ruff-check
         name: ruff check
         entry: uv run ruff check --fix --force-exclude
-        language: system
+        language: unsupported
         types_or: [python, pyi]
       - id: ruff-format
         name: ruff format
         entry: uv run ruff format --force-exclude
-        language: system
+        language: unsupported
         types_or: [python, pyi]
       # Pyright checks the whole project: a change in one file can break types in another.
       - id: pyright
         name: pyright
         entry: uv run pyright
-        language: system
+        language: unsupported
         types: [python]
         pass_filenames: false
       # Tests are slower, so they run before a push rather than every commit.
       - id: pytest
         name: pytest
         entry: uv run pytest -q
-        language: system
+        language: unsupported
         types: [python]
         pass_filenames: false
         stages: [pre-push]

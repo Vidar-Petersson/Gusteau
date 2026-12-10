@@ -1,0 +1,28 @@
+name: PR title
+
+# Pull requests are squash-merged, so the PR title becomes the commit message on main.
+# Check that it follows Conventional Commits, like the commit-msg hook does locally.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  conventional:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check title
+        env:
+          # Passed through an environment variable, never pasted into the script,
+          # so a title cannot inject shell commands.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: .+'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "OK: $TITLE"
+          else
+            echo "::error::PR title must follow Conventional Commits, e.g. 'feat(offers): add Coop adapter'. Got: $TITLE"
+            exit 1
+          fi

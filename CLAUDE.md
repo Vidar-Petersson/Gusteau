@@ -11,4 +11,5 @@ for the architecture and roadmap.
 - Keep the LLM out of arithmetic: prices, totals and quantities are computed in code.
 - Tests must not hit the network. Store adapters are tested against saved fixture responses.
 - Never commit fetched offer data, API keys or `.env`.
+- Commit messages and PR titles follow Conventional Commits (`feat(offers): ...`).
 - Small pull requests, one milestone or less each. Explain design choices in the PR description.

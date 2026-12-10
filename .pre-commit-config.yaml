@@ -1,12 +1,14 @@
 # Read by prek (https://github.com/j178/prek), a fast drop-in for pre-commit.
 # Checks that run automatically before each commit (and pytest before each push), so
 # problems are caught locally instead of turning CI red. CI runs the same file.
+# Commit messages must follow Conventional Commits (https://www.conventionalcommits.org):
+# "feat: ...", "fix(offers): ...", "docs: ...", "ci: ...", "chore: ...".
 #
 # Setup, once per clone:   uv sync && uv run prek install
 # Run on everything:       uv run prek run --all-files
 # Update hook versions:    uv run prek update
 
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 
 repos:
@@ -21,6 +23,13 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
       - id: detect-private-key
+
+  # Reject commit messages that are not Conventional Commits.
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
 
   # Project tools run through uv, so they use exactly the versions pinned in uv.lock:
   # one source of truth for tool versions, locally, in hooks and in CI.

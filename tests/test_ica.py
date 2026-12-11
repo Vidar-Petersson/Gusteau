@@ -1,12 +1,10 @@
 from datetime import date
 from decimal import Decimal
 
-import httpx
 import pytest
 
 from gusteau.offers import ica
 from gusteau.offers.errors import OfferSourceError
-from gusteau.offers.http import make_client
 from gusteau.offers.models import Chain, DealKind
 
 
@@ -50,22 +48,5 @@ def test_missing_offers_key_is_a_clear_error() -> None:
         ica.parse_offers("<html>nothing here</html>", "x-1")
 
 
-def test_fetch_page_rejects_bad_store_id() -> None:
-    with make_client() as client, pytest.raises(OfferSourceError, match="store id"):
-        ica.fetch_page(client, "https://evil.example/")
-
-
-def test_search_stores() -> None:
-    sitemap = """<urlset>
-    <url><loc>https://www.ica.se/butiker/maxi/angsby/maxi-ica-stormarknad-angsby-1111111/</loc></url>
-    <url><loc>https://www.ica.se/butiker/supermarket/angsby/ica-supermarket-angsby-2222222/</loc></url>
-    <url><loc>https://www.ica.se/butiker/maxi/ekdala/maxi-ica-stormarknad-ekdala-3333333/</loc></url>
-    </urlset>"""
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        assert str(request.url) == ica.SITEMAP_URL
-        return httpx.Response(200, text=sitemap)
-
-    with make_client(httpx.MockTransport(handler)) as client:
-        matches = ica.search_stores(client, "Maxi Ängsby")
-    assert [m.store_id for m in matches] == ["maxi-ica-stormarknad-angsby-1111111"]
+def test_offers_url() -> None:
+    assert ica.offers_url("ica-exempel-123") == "https://www.ica.se/erbjudanden/ica-exempel-123/"

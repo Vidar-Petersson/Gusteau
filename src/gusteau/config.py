@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     """Directory for the SQLite database and cached downloads. Never committed."""
 
     ica_store_id: str | None = None
-    """ICA store page id, e.g. "ica-supermarket-exempelby-1234567". Find it with
-    ``gusteau stores ica <town>``."""
+    """ICA store id, e.g. "ica-supermarket-exempelby-1234567": the last part of the
+    store's offers page address, https://www.ica.se/erbjudanden/{store id}/."""
 
     coop_ledger: str | None = None
     """Coop store ledger number: the number in the store's flyer link dr.coop.se/butik/{ledger}."""

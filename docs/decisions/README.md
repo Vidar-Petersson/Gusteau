@@ -7,3 +7,4 @@ record that supersedes the old one, so the history of the reasoning is kept.
 | # | Decision |
 |---|---|
 | [0001](0001-offer-ingestion.md) | How weekly offers are fetched, parsed and stored |
+| [0002](0002-ica-offers-from-the-browser.md) | ICA's offers come from the user's browser, not a script |

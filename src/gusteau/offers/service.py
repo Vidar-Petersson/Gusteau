@@ -1,8 +1,10 @@
-"""Fetch, parse and store offers for the configured stores.
+"""Fetch or import, parse and store offers for the configured stores.
 
-The raw download is saved next to the database before parsing. If a store changes its
-format, the parser fails but the raw file is still there to inspect, and
-``gusteau offers parse`` can re-run the parser on it without touching the network.
+Coop is downloaded directly. ICA blocks scripts, so its offers page is imported from the
+browser instead (decision record 0002). Either way the raw input is saved next to the
+database before parsing: if a store changes its format, the parser fails but the raw
+file is still there to inspect, and ``gusteau offers parse`` can re-run the parser on it
+without touching the network.
 """
 
 import json
@@ -28,26 +30,28 @@ def parse_raw(chain: Chain, text: str, store_id: str) -> list[Offer]:
     return coop.parse_offers(json.loads(text), store_id)
 
 
-def fetch_store(client: httpx.Client, chain: Chain, store_id: str, raw_dir: Path) -> list[Offer]:
-    """Download one store's offers, keep the raw download and return the parsed offers.
+def keep_and_parse(raw_dir: Path, chain: Chain, store_id: str, text: str) -> list[Offer]:
+    """Save the raw input, then parse it.
 
     No offers at all is treated as an error, not as an empty week: it almost always means
     the store's format has changed, and saving it would hide this week's offers.
     """
-    if chain is Chain.ICA:
-        text = ica.fetch_page(client, store_id)
-    else:
-        text = json.dumps(coop.fetch_json(client, store_id), ensure_ascii=False)
     path = raw_path(raw_dir, chain, store_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     offers = parse_raw(chain, text, store_id)
     if not offers:
         raise OfferSourceError(
-            f"{chain.value}: the download parsed to no offers. The format has probably "
+            f"{chain.value}: the input parsed to no offers. The format has probably "
             f"changed; inspect {path}."
         )
     return offers
+
+
+def fetch_coop(client: httpx.Client, ledger: str, raw_dir: Path) -> list[Offer]:
+    """Download a Coop store's offers, keep the raw download and return the parsed offers."""
+    text = json.dumps(coop.fetch_json(client, ledger), ensure_ascii=False)
+    return keep_and_parse(raw_dir, Chain.COOP, ledger, text)
 
 
 def now() -> datetime:

@@ -70,6 +70,7 @@ spot and quick to fix.
   can no longer save an empty week silently.
 - In the same run, www.ica.se answered plain HTTP requests with 403 (bot protection),
   both for the offers page and for the store sitemap. ICA's parser works on a page
-  saved from a browser, but how Gusteau gets ICA's offers is an open question.
+  saved from a browser. How Gusteau gets ICA's offers is decided in
+  [0002](0002-ica-offers-from-the-browser.md).
 - Regular (non-offer) prices are not available yet. Coop's product search could add
   them later.

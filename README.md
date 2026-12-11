@@ -66,19 +66,25 @@ uv run gusteau --help
 
 Gusteau needs one id per store, set in `.env`:
 
-- **ICA:** run `uv run gusteau stores ica "<words from the store name or town>"` and copy the id into
-  `GUSTEAU_ICA_STORE_ID`. (ICA's page names have no å, ä or ö.)
+- **ICA:** open your store's offers page on ica.se. Its address ends in the store id,
+  `https://www.ica.se/erbjudanden/{store id}/`. Put it in `GUSTEAU_ICA_STORE_ID`.
 - **Coop:** open the store's page on coop.se and follow the link to its digital flyer,
   `https://dr.coop.se/butik/{ledger}`. Put the number in `GUSTEAU_COOP_LEDGER`.
 
-Then:
+Then, once a week:
 
 ```bash
-uv run gusteau offers fetch     # download and save this week's offers
-uv run gusteau offers show      # list the offers valid today
+uv run gusteau offers fetch                   # download and save Coop's offers
+uv run gusteau offers import ica <saved.html> # save ICA's offers from your browser
+uv run gusteau offers show                    # list the offers valid today
 ```
 
-If a store changes its format, the raw download is kept in `data/raw/`, and
+ica.se blocks scripts, so Gusteau does not download ICA's page itself: open the offers
+page in your browser, save it (Ctrl+S, "Webpage, HTML only" is enough) and import the
+file. A one-click bookmarklet will replace this step once the web page (M5) exists.
+[Decision record 0002](docs/decisions/0002-ica-offers-from-the-browser.md) explains why.
+
+If a store changes its format, the raw input is kept in `data/raw/`, and
 `uv run gusteau offers parse ica data/raw/ica-<store>.html` re-runs the parser on it
 without using the network.
 

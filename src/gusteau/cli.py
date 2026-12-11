@@ -12,16 +12,14 @@ from gusteau.config import Settings
 from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
-from gusteau.offers.service import fetch_store, now, parse_raw
+from gusteau.offers.service import fetch_coop, keep_and_parse, now, parse_raw
 
 app = typer.Typer(
     help="Gusteau: plan a week of meals from local supermarket offers.",
     no_args_is_help=True,
 )
 offers_app = typer.Typer(help="Fetch and inspect weekly offers.", no_args_is_help=True)
-stores_app = typer.Typer(help="Look up store ids.", no_args_is_help=True)
 app.add_typer(offers_app, name="offers")
-app.add_typer(stores_app, name="stores")
 
 
 @app.command()
@@ -42,13 +40,13 @@ def config() -> None:
 # --- offers ----------------------------------------------------------------------------
 
 
-def _configured_stores(settings: Settings) -> list[tuple[Chain, str]]:
-    stores: list[tuple[Chain, str]] = []
-    if settings.ica_store_id:
-        stores.append((Chain.ICA, settings.ica_store_id))
-    if settings.coop_ledger:
-        stores.append((Chain.COOP, settings.coop_ledger))
-    return stores
+def _store_id(settings: Settings, chain: Chain) -> str | None:
+    return settings.ica_store_id if chain is Chain.ICA else settings.coop_ledger
+
+
+def _report_saved(chain: Chain, store_id: str, offers: list[Offer]) -> None:
+    member = sum(offer.member_only for offer in offers)
+    typer.echo(f"{chain.value} {store_id}: {len(offers)} offers saved ({member} member prices)")
 
 
 def _print_offers(offers: list[Offer]) -> None:
@@ -63,30 +61,55 @@ def _print_offers(offers: list[Offer]) -> None:
 
 @offers_app.command("fetch")
 def offers_fetch() -> None:
-    """Download this week's offers from every configured store and save them."""
+    """Download this week's Coop offers and save them. (ICA: see `offers import`.)"""
     settings = Settings()
-    stores = _configured_stores(settings)
-    if not stores:
-        typer.echo("No stores configured. Set GUSTEAU_ICA_STORE_ID and/or GUSTEAU_COOP_LEDGER.")
-        raise typer.Exit(1)
+    if settings.ica_store_id:
+        typer.echo(
+            "ica: ica.se blocks scripts, so ICA offers are imported from your browser.\n"
+            f"     Open {ica.offers_url(settings.ica_store_id)}, save the page (Ctrl+S) and run\n"
+            "     `gusteau offers import ica <saved file>`."
+        )
+    if not settings.coop_ledger:
+        typer.echo("coop: no store configured. Set GUSTEAU_COOP_LEDGER to fetch Coop offers.")
+        raise typer.Exit(0 if settings.ica_store_id else 1)
 
-    failed = False
     conn = db.connect(settings.db_path)
-    with make_client() as client:
-        for chain, store_id in stores:
-            try:
-                offers = fetch_store(client, chain, store_id, settings.raw_dir)
-            except (OfferSourceError, httpx.HTTPError) as error:
-                typer.echo(f"{chain.value} {store_id}: FAILED: {error}", err=True)
-                failed = True
-                continue
-            save_offers(conn, chain, store_id, offers, fetched_at=now())
-            member = sum(offer.member_only for offer in offers)
-            typer.echo(f"{chain.value} {store_id}: {len(offers)} offers ({member} member prices)")
-    conn.close()
-    if failed:
+    try:
+        with make_client() as client:
+            offers = fetch_coop(client, settings.coop_ledger, settings.raw_dir)
+        save_offers(conn, Chain.COOP, settings.coop_ledger, offers, fetched_at=now())
+    except (OfferSourceError, httpx.HTTPError) as error:
+        typer.echo(f"coop {settings.coop_ledger}: FAILED: {error}", err=True)
         typer.echo(f"Raw downloads are kept in {settings.raw_dir} for debugging.", err=True)
+        raise typer.Exit(1) from error
+    finally:
+        conn.close()
+    _report_saved(Chain.COOP, settings.coop_ledger, offers)
+
+
+@offers_app.command("import")
+def offers_import(
+    chain: Chain,
+    path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+) -> None:
+    """Save offers from a file: an ICA offers page saved from your browser (or a Coop answer)."""
+    settings = Settings()
+    store_id = _store_id(settings, chain)
+    if not store_id:
+        variable = "GUSTEAU_ICA_STORE_ID" if chain is Chain.ICA else "GUSTEAU_COOP_LEDGER"
+        typer.echo(f"No {chain.value} store configured. Set {variable} first.", err=True)
         raise typer.Exit(1)
+    try:
+        offers = keep_and_parse(settings.raw_dir, chain, store_id, path.read_text(encoding="utf-8"))
+    except OfferSourceError as error:
+        typer.echo(f"FAILED: {error}", err=True)
+        raise typer.Exit(1) from error
+    conn = db.connect(settings.db_path)
+    try:
+        save_offers(conn, chain, store_id, offers, fetched_at=now())
+    finally:
+        conn.close()
+    _report_saved(chain, store_id, offers)
 
 
 @offers_app.command("show")
@@ -99,7 +122,9 @@ def offers_show(
     offers = current_offers(conn, on=date.today(), chain=chain)
     conn.close()
     if not offers:
-        typer.echo("No current offers saved. Run `gusteau offers fetch` first.")
+        typer.echo(
+            "No current offers saved. Run `gusteau offers fetch` or `gusteau offers import` first."
+        )
         return
     _print_offers(offers)
 
@@ -118,21 +143,3 @@ def offers_parse(
         raise typer.Exit(1) from error
     _print_offers(offers)
     typer.echo(f"\n{len(offers)} offers parsed.")
-
-
-# --- stores ----------------------------------------------------------------------------
-
-
-_STORE_QUERY_HELP = 'Words from the store name or town, e.g. "maxi angsby".'
-
-
-@stores_app.command("ica")
-def stores_ica(query: Annotated[str, typer.Argument(help=_STORE_QUERY_HELP)]) -> None:
-    """Search ICA's store list for a store id to put in GUSTEAU_ICA_STORE_ID."""
-    with make_client() as client:
-        matches = ica.search_stores(client, query)
-    if not matches:
-        typer.echo("No matching stores. ICA writes town names without å, ä and ö.")
-        return
-    for match in matches:
-        typer.echo(f"{match.store_id}  ({match.town})")

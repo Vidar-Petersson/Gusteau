@@ -7,16 +7,18 @@ contain ``undefined``, which JSON does not have. So we cut out only the offers l
 replace ``undefined`` with ``null`` and parse that.
 
 ``store_id`` is the last part of the store's page address, such as
-``ica-supermarket-exempelby-1234567``. ``search_stores`` finds it.
+``ica-supermarket-exempelby-1234567``.
+
+ica.se answers scripts with HTTP 403 (bot protection), so Gusteau does not download the
+page itself. You open it in your browser and hand the page to Gusteau; see decision
+record 0002. This module only parses.
 """
 
 import hashlib
 import json
 import re
-from dataclasses import dataclass
 from datetime import date
 
-import httpx
 from pydantic import BaseModel, ValidationError
 
 from gusteau.offers.deals import parse_deal_text
@@ -24,15 +26,10 @@ from gusteau.offers.errors import OfferSourceError
 from gusteau.offers.models import Chain, Offer
 
 ORIGIN = "https://www.ica.se"
-SITEMAP_URL = f"{ORIGIN}/butiker/sitemap.xml"
 
 _OFFERS_KEY = '"weeklyOffers":'
 # `undefined` only where a JSON value would start or end, so text inside strings is safe.
 _UNDEFINED = re.compile(r"(?<=[:,\[])\s*undefined(?=\s*[,\]}])")
-_STORE_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*-\d+$")
-_SITEMAP_ENTRY = re.compile(
-    r"<loc>https://www\.ica\.se/butiker/[a-z0-9-]+/(?P<town>[a-z0-9-]+)/(?P<id>[a-z0-9-]+-\d+)/</loc>"
-)
 
 
 # --- The shape of ICA's data -------------------------------------------------------
@@ -133,42 +130,6 @@ def parse_offers(page: str, store_id: str) -> list[Offer]:
     return offers
 
 
-# --- Fetching -------------------------------------------------------------------------
-
-
 def offers_url(store_id: str) -> str:
+    """The store's offers page, to open in a browser."""
     return f"{ORIGIN}/erbjudanden/{store_id}/"
-
-
-def fetch_page(client: httpx.Client, store_id: str) -> str:
-    """Download a store's offers page."""
-    if not _STORE_ID.match(store_id):
-        raise OfferSourceError(
-            f"ICA: {store_id!r} does not look like a store id such as 'ica-maxi-exempel-1234567'."
-        )
-    response = client.get(offers_url(store_id))
-    if response.status_code != 200:
-        raise OfferSourceError(f"ICA: {offers_url(store_id)} answered HTTP {response.status_code}.")
-    return response.text
-
-
-@dataclass(frozen=True)
-class StoreMatch:
-    store_id: str
-    town: str
-
-
-def search_stores(client: httpx.Client, query: str) -> list[StoreMatch]:
-    """Find ICA stores whose page name or town contains every word in ``query``.
-
-    ICA's page names have no å, ä or ö ("Ängsby" is "angsby"), so neither should the query.
-    """
-    response = client.get(SITEMAP_URL)
-    response.raise_for_status()
-    words = query.lower().replace("å", "a").replace("ä", "a").replace("ö", "o").split()
-    matches: list[StoreMatch] = []
-    for entry in _SITEMAP_ENTRY.finditer(response.text):
-        haystack = f"{entry['town']}-{entry['id']}"
-        if all(word in haystack for word in words):
-            matches.append(StoreMatch(store_id=entry["id"], town=entry["town"]))
-    return matches

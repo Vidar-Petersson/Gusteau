@@ -15,8 +15,8 @@ def test_parse_offers(coop_json_text: str) -> None:
     offers = coop.parse_offers(json.loads(coop_json_text), "123456")
     by_id = {offer.offer_id: offer for offer in offers}
 
-    # c-5 has no price; c-4 appears twice but is kept once.
-    assert [o.offer_id for o in offers] == ["c-1", "c-2", "c-3", "c-4"]
+    # c-5 has no price; c-2 appears twice but is kept once.
+    assert [o.offer_id for o in offers] == ["c-1", "c-2", "c-3", "c-4", "c-6"]
 
     salmon = by_id["c-1"]
     assert salmon.chain is Chain.COOP
@@ -24,13 +24,17 @@ def test_parse_offers(coop_json_text: str) -> None:
     assert salmon.member_only
     assert salmon.package == "ca 500 g"
     assert salmon.comparison_price == "Jfr-pris 159,00/kg"
-    assert salmon.category == "Fisk"
+    # categoryTeam "Färskt Protein" is listed as "färskt protein" under this group.
+    assert salmon.category == "Fågel, fisk & kött"
     assert salmon.deal.kind is DealKind.PER_UNIT
     assert salmon.deal.text == "159 kr/kg"
     assert salmon.valid_from == date(2026, 12, 7)
     assert salmon.valid_to == date(2026, 12, 13)
 
     pasta = by_id["c-2"]
+    assert pasta.name == "Pasta"
+    assert pasta.category == "Skafferi"
+    assert not pasta.member_only
     assert pasta.deal.kind is DealKind.FIXED
     assert pasta.deal.quantity == 2
     assert pasta.deal.price_per_item == Decimal("15.00")
@@ -42,13 +46,20 @@ def test_parse_offers(coop_json_text: str) -> None:
     assert sweets.deal.text == "25 % rabatt"
 
     yoghurt = by_id["c-4"]
-    assert yoghurt.category == "Mejeri"  # taken from its own group, not "alla"
+    assert yoghurt.category == "Mejeri & ägg"  # its own group, not "alla"
     assert yoghurt.deal.quantity == 2
     assert yoghurt.deal.text == "2 för 20 kr, 3 för 27 kr"
 
+    brush = by_id["c-6"]
+    assert brush.category == "Hemmet"  # in no group: the categoryTeam name is kept
+    assert brush.deal.kind is DealKind.BUY_X_PAY_Y
+    assert brush.deal.quantity == 3
+    assert brush.deal.pay_quantity == 2
+    assert brush.deal.text == "Köp 3 betala för 2"
+
 
 def test_unexpected_shape_is_a_clear_error() -> None:
-    with pytest.raises(OfferSourceError, match="sortingGroups"):
+    with pytest.raises(OfferSourceError, match="'offers'"):
         coop.parse_offers({"something": []}, "123456")
 
 
@@ -73,7 +84,7 @@ def _transport(api_status: int, coop_json_text: str) -> httpx.MockTransport:
 def test_fetch_json_sends_key_from_page(coop_json_text: str) -> None:
     with make_client(_transport(200, coop_json_text)) as client:
         data = coop.fetch_json(client, "123456")
-    assert len(coop.parse_offers(data, "123456")) == 4
+    assert len(coop.parse_offers(data, "123456")) == 5
 
 
 def test_fetch_json_rejected_key(coop_json_text: str) -> None:

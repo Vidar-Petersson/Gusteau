@@ -1,54 +1,59 @@
 {
   "sortingGroups": [
+    {"id": "alla", "name": "Alla erbjudanden", "teamCategories": ["färskt protein", "mejeri", "skafferi", "konfektyr", "hemmet"]},
+    {"id": "fagel-fisk-kott", "name": "Fågel, fisk & kött", "teamCategories": ["färskt protein"]},
+    {"id": "mejeri-agg", "name": "Mejeri & ägg", "teamCategories": ["mejeri"]},
+    {"id": "skafferi", "name": "Skafferi", "teamCategories": ["skafferi"]},
+    {"id": "godis-snacks", "name": "Godis & snacks", "teamCategories": ["konfektyr"]}
+  ],
+  "offers": [
     {
-      "id": "alla",
-      "name": "Alla erbjudanden",
-      "offers": [
-        {
-          "id": "c-1",
-          "content": {"title": "Färsk laxfilé", "brand": "Coop", "amountInformation": "ca 500 g.", "comparativePriceText": "Jfr-pris 159,00/kg."},
-          "priceInformation": {"discountValue": 159, "unit": "kg", "isMemberPrice": true, "isPercentageDiscount": false},
-          "campaignStartDate": "2026-12-07T00:00:00",
-          "campaignEndDate": "2026-12-13T00:00:00",
-          "categoryTeam": {"name": "Fisk"}
-        },
-        {
-          "id": "c-2",
-          "content": {"title": "Pasta", "brand": "Barilla", "amountInformation": "500 g."},
-          "priceInformation": {"discountValue": 30, "quantity": 2, "unit": "st", "isMemberPrice": false},
-          "campaignEndDate": "2026-12-13T00:00:00"
-        },
-        {
-          "id": "c-3",
-          "content": {"title": "Lösgodis", "brand": "."},
-          "priceInformation": {"discountValue": 25, "isPercentageDiscount": true},
-          "campaignEndDate": "2026-12-13T00:00:00"
-        },
-        {
-          "id": "c-4",
-          "content": {"title": "Yoghurt", "brand": "Arla"},
-          "priceInformation": {"steps": [{"discountValue": 20, "quantity": 2}, {"discountValue": 27, "quantity": 3}]},
-          "campaignEndDate": "2026-12-13T00:00:00"
-        },
-        {
-          "id": "c-5",
-          "content": {"title": "Utan pris"},
-          "priceInformation": {},
-          "campaignEndDate": "2026-12-13T00:00:00"
-        }
-      ]
+      "id": "c-1",
+      "content": {"title": "Färsk laxfilé", "brand": "Coop", "amountInformation": "ca 500 g.", "comparativePriceText": "Jfr-pris 159,00/kg."},
+      "priceInformation": {"discountValue": 159, "unit": "kg", "isMemberPrice": true, "isItemPriceDiscount": true, "dealType": "styckpris", "termStyle": "Discount Price", "quantity": 1},
+      "campaignStartDate": "2026-12-07T00:00:00",
+      "campaignEndDate": "2026-12-13T23:59:59",
+      "categoryTeam": {"name": "Färskt Protein"}
     },
     {
-      "id": "mejeri",
-      "name": "Mejeri",
-      "offers": [
-        {
-          "id": "c-4",
-          "content": {"title": "Yoghurt", "brand": "Arla"},
-          "priceInformation": {"steps": [{"discountValue": 20, "quantity": 2}, {"discountValue": 27, "quantity": 3}]},
-          "campaignEndDate": "2026-12-13T00:00:00"
-        }
-      ]
+      "id": "c-2",
+      "content": {"title": "Pasta", "brand": "Barilla", "amountInformation": "500 g."},
+      "priceInformation": {"discountValue": 30, "minimumAmount": 2, "quantity": 2, "unit": "st", "dealType": "pris", "termStyle": "Discount Price"},
+      "campaignEndDate": "2026-12-13T23:59:59",
+      "categoryTeam": {"name": "Skafferi"}
+    },
+    {
+      "id": "c-3",
+      "content": {"title": "Lösgodis", "brand": "."},
+      "priceInformation": {"discountValue": 25, "isPercentageDiscount": true},
+      "campaignEndDate": "2026-12-13T23:59:59",
+      "categoryTeam": {"name": "Konfektyr"}
+    },
+    {
+      "id": "c-4",
+      "content": {"title": "Yoghurt", "brand": "Arla"},
+      "priceInformation": {"dealType": "Ladder Deal", "termStyle": "Ladder Deal", "steps": [{"discountValue": 20, "quantity": 2, "unit": "st"}, {"discountValue": 27, "quantity": 3, "unit": "st"}]},
+      "campaignEndDate": "2026-12-13T23:59:59",
+      "categoryTeam": {"name": "Mejeri"}
+    },
+    {
+      "id": "c-5",
+      "content": {"title": "Utan pris"},
+      "priceInformation": {"dealType": "pris"},
+      "campaignEndDate": "2026-12-13T23:59:59"
+    },
+    {
+      "id": "c-6",
+      "content": {"title": "Diskborste"},
+      "priceInformation": {"unit": "st", "dealType": "pris", "termStyle": "Buy X, Pay Y", "buyAmount": 3, "payAmount": 2, "claim": "Billigaste på köpet"},
+      "campaignEndDate": "2026-12-13T23:59:59",
+      "categoryTeam": {"name": "Hemmet"}
+    },
+    {
+      "id": "c-2",
+      "content": {"title": "Pasta (listed twice)"},
+      "priceInformation": {"discountValue": 30, "quantity": 2},
+      "campaignEndDate": "2026-12-13T23:59:59"
     }
   ]
 }

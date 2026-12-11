@@ -34,10 +34,39 @@ def test_parse_known_formats(
 
 
 def test_unknown_format_keeps_text() -> None:
-    deal = parse_deal_text("Köp 3  betala för 2")
+    deal = parse_deal_text("Halva  priset")
     assert deal.kind is DealKind.UNKNOWN
     assert deal.amount is None
-    assert deal.text == "Köp 3 betala för 2"
+    assert deal.text == "Halva priset"
+
+
+@pytest.mark.parametrize("text", ["Köp 3 betala för 2", "köp 3 st betala för 2 st"])
+def test_buy_x_pay_y(text: str) -> None:
+    deal = parse_deal_text(text)
+    assert deal.kind is DealKind.BUY_X_PAY_Y
+    assert deal.quantity == 3
+    assert deal.pay_quantity == 2
+    assert deal.amount is None
+    assert deal.price_per_item is None
+
+
+@pytest.mark.parametrize(
+    ("text", "amount", "quantity"),
+    [("26,90 kr +pant", "26.90", 1), ("2 för 40 kr +pant", "40", 2), ("95:- + Pant", "95", 1)],
+)
+def test_deposit_is_flagged_and_left_out_of_the_price(
+    text: str, amount: str, quantity: int
+) -> None:
+    deal = parse_deal_text(text)
+    assert deal.kind is DealKind.FIXED
+    assert deal.amount == Decimal(amount)
+    assert deal.quantity == quantity
+    assert deal.deposit
+    assert deal.text == text
+
+
+def test_no_deposit_by_default() -> None:
+    assert not parse_deal_text("26,90 kr").deposit
 
 
 def test_price_per_item() -> None:

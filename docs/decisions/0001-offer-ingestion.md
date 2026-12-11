@@ -62,5 +62,14 @@ spot and quick to fix.
 - The parsers were written against documented field names and synthetic fixtures, not
   a live response, because the development environment cannot reach ica.se or coop.se.
   The first live fetch may need small fixes; the saved raw file makes that quick.
+- The first live run (2026-12-11) confirmed this. Coop's answer lists every offer once
+  under `offers`, and `sortingGroups[].teamCategories` names the `categoryTeam` values
+  each group holds, so the adapter was changed to read that. ICA's data has no start
+  date, and both chains have "Köp 3 betala för 2" deals and ICA "+pant" prices, which
+  are now parsed. A fetch that parses to no offers is now an error, so a format change
+  can no longer save an empty week silently.
+- In the same run, www.ica.se answered plain HTTP requests with 403 (bot protection),
+  both for the offers page and for the store sitemap. ICA's parser works on a page
+  saved from a browser, but how Gusteau gets ICA's offers is an open question.
 - Regular (non-offer) prices are not available yet. Coop's product search could add
   them later.

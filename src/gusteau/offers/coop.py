@@ -1,7 +1,9 @@
 """Coop: weekly offers from Coop's offers API (the one coop.se itself uses).
 
 ``GET https://external.api.coop.se/dke/offers/sorting-groups/{ledger}`` returns a store's
-offers grouped into categories. It needs an ``Ocp-Apim-Subscription-Key`` header. That
+offers as one list, ``offers``, plus the categories coop.se sorts them into,
+``sortingGroups``. Each group lists the names of the ``categoryTeam`` values it holds, in
+lower case, under ``teamCategories``. It needs an ``Ocp-Apim-Subscription-Key`` header. That
 key is not a secret: coop.se puts it in plain text in its own pages (``"dkeKey"``). Coop
 can rotate it, so we read it fresh from there on every run instead of storing it. It is
 never committed.
@@ -45,6 +47,8 @@ class _PriceInformation(BaseModel):
     unit: str | None = None
     isMemberPrice: bool = False
     isPercentageDiscount: bool = False
+    buyAmount: int | None = None
+    payAmount: int | None = None
     steps: list[_PriceInformation] | None = None
 
 
@@ -64,11 +68,12 @@ class _RawOffer(BaseModel):
 class _SortingGroup(BaseModel):
     id: str | None = None
     name: str | None = None
-    offers: list[object] = []
+    teamCategories: list[str] = []
 
 
 class _SortingGroupsResponse(BaseModel):
-    sortingGroups: list[_SortingGroup]
+    offers: list[object]
+    sortingGroups: list[_SortingGroup] = []
 
 
 # --- Parsing ---------------------------------------------------------------------------
@@ -90,6 +95,14 @@ def _deal(price: _PriceInformation) -> Deal:
         first = steps[0]
         return first.model_copy(update={"text": ", ".join(step.text for step in steps)})
 
+    if price.buyAmount and price.payAmount:
+        return Deal(
+            kind=DealKind.BUY_X_PAY_Y,
+            quantity=price.buyAmount,
+            pay_quantity=price.payAmount,
+            unit="st",
+            text=f"Köp {price.buyAmount} betala för {price.payAmount}",
+        )
     value = price.discountValue
     if value is None:
         return Deal(kind=DealKind.UNKNOWN, text="")
@@ -140,26 +153,34 @@ def _offer_id(raw: _RawOffer) -> str:
     return hashlib.sha1(key.encode()).hexdigest()[:12]
 
 
-def _grouped_items(data: object) -> list[tuple[object, str | None]]:
-    """Each raw offer with the category it is sorted under, each offer once."""
+def _read_response(data: object) -> _SortingGroupsResponse:
     try:
-        response = _SortingGroupsResponse.model_validate(data)
+        return _SortingGroupsResponse.model_validate(data)
     except ValidationError as error:
         raise OfferSourceError(
-            "Coop: the answer has no 'sortingGroups' list. The API has probably changed."
+            "Coop: the answer has no 'offers' list. The API has probably changed; "
+            "inspect the raw download in data/raw."
         ) from error
-    items: list[tuple[object, str | None]] = []
-    for group in response.sortingGroups:
+
+
+def _group_names(groups: list[_SortingGroup]) -> dict[str, str]:
+    """Map each ``categoryTeam`` name (lower case) to the coop.se group it is shown under."""
+    names: dict[str, str] = {}
+    for group in groups:
         # "alla" is the group holding every offer; it says nothing about the category.
-        category = None if group.id == "alla" else group.name
-        items.extend((item, category) for item in group.offers)
-    return items
+        if group.id == "alla" or not group.name:
+            continue
+        for team in group.teamCategories:
+            names.setdefault(team.casefold(), group.name)
+    return names
 
 
 def parse_offers(data: object, ledger: str) -> list[Offer]:
     """Parse Coop's sorting-groups answer. Skips offers that lack a name, price or end date."""
+    response = _read_response(data)
+    group_names = _group_names(response.sortingGroups)
     offers: dict[str, Offer] = {}
-    for item, group_name in _grouped_items(data):
+    for item in response.offers:
         try:
             raw = _RawOffer.model_validate(item)
         except ValidationError:
@@ -170,11 +191,9 @@ def parse_offers(data: object, ledger: str) -> list[Offer]:
         deal = _deal(raw.priceInformation)
         if not name or valid_to is None or deal.kind is DealKind.UNKNOWN:
             continue
-        category = group_name or (raw.categoryTeam.name if raw.categoryTeam else None)
-        if offer_id in offers:
-            # The same offer appears both in "alla" and in its category. Keep the category.
-            if category and not offers[offer_id].category:
-                offers[offer_id] = offers[offer_id].model_copy(update={"category": category})
+        team = raw.categoryTeam.name if raw.categoryTeam else None
+        category = group_names.get(team.casefold(), team) if team else None
+        if offer_id in offers:  # keep the first if an offer is listed twice
             continue
         offers[offer_id] = Offer(
             chain=Chain.COOP,

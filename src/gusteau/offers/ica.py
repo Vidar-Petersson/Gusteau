@@ -54,7 +54,6 @@ class _Category(BaseModel):
 class _RawOffer(BaseModel):
     id: str | int | None = None
     details: _Details = _Details()
-    validFrom: str | None = None
     validTo: str | None = None
     comparisonPrice: str | None = None
     category: _Category | None = None
@@ -126,7 +125,8 @@ def parse_offers(page: str, store_id: str) -> list[Offer]:
                 deal=parse_deal_text(raw.details.mechanicInfo),
                 comparison_price=(raw.comparisonPrice or "").strip() or None,
                 member_only="Stammis" in (raw.traits or []),
-                valid_from=_day(raw.validFrom),
+                # ICA's data has no start date, only ``validTo``.
+                valid_from=None,
                 valid_to=valid_to,
             )
         )

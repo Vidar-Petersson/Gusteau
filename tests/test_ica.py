@@ -26,13 +26,12 @@ def test_parse_offers(ica_page: str) -> None:
     assert chicken.member_only
     assert chicken.deal.kind is DealKind.PER_UNIT
     assert chicken.deal.amount == Decimal("89.90")
-    assert chicken.valid_from == date(2026, 12, 7)
+    assert chicken.valid_from is None  # ICA's data has no start date
     assert chicken.valid_to == date(2026, 12, 13)
 
     tomatoes = offers["1002"]  # numeric id in the source
     assert tomatoes.deal.quantity == 3
     assert not tomatoes.member_only
-    assert tomatoes.valid_from is None
 
     onion = offers["1003"]  # mostly `undefined` fields
     assert onion.brand is None
@@ -43,7 +42,7 @@ def test_parse_offers(ica_page: str) -> None:
 def test_undefined_inside_strings_is_untouched(ica_page: str) -> None:
     coffee = next(o for o in ica.parse_offers(ica_page, "x-1") if o.offer_id == "1004")
     assert coffee.name == 'Kaffe "undefined" blend'
-    assert coffee.deal.kind is DealKind.UNKNOWN
+    assert coffee.deal.kind is DealKind.BUY_X_PAY_Y
 
 
 def test_missing_offers_key_is_a_clear_error() -> None:

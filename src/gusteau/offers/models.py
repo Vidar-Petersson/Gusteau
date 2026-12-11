@@ -28,6 +28,9 @@ class DealKind(StrEnum):
     PERCENT = "percent"
     """A percentage off the regular price: "25 % rabatt"."""
 
+    BUY_X_PAY_Y = "buy_x_pay_y"
+    """Buy ``quantity`` items and pay for ``pay_quantity`` of them: "Köp 3 betala för 2"."""
+
     UNKNOWN = "unknown"
     """A deal we could not interpret. The original text is kept for the LLM to read."""
 
@@ -41,7 +44,13 @@ class Deal(BaseModel):
     amount: Decimal | None = None
     """Kronor for FIXED (the total for ``quantity`` items) and PER_UNIT; percent for PERCENT."""
     quantity: int = 1
-    """How many items ``amount`` buys, for multi-buy deals such as "3 för 50 kr"."""
+    """How many items ``amount`` buys, for multi-buy deals such as "3 för 50 kr".
+
+    For BUY_X_PAY_Y, how many items you take."""
+    pay_quantity: int | None = None
+    """For BUY_X_PAY_Y, how many of the ``quantity`` items you pay for."""
+    deposit: bool = False
+    """True if a deposit ("pant") is charged on top of ``amount``."""
     unit: str | None = None
     """"kg", "l" or "st"."""
     text: str

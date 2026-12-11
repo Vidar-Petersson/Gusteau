@@ -12,6 +12,7 @@ from pathlib import Path
 import httpx
 
 from gusteau.offers import coop, ica
+from gusteau.offers.errors import OfferSourceError
 from gusteau.offers.models import Chain, Offer
 
 
@@ -28,7 +29,11 @@ def parse_raw(chain: Chain, text: str, store_id: str) -> list[Offer]:
 
 
 def fetch_store(client: httpx.Client, chain: Chain, store_id: str, raw_dir: Path) -> list[Offer]:
-    """Download one store's offers, keep the raw download and return the parsed offers."""
+    """Download one store's offers, keep the raw download and return the parsed offers.
+
+    No offers at all is treated as an error, not as an empty week: it almost always means
+    the store's format has changed, and saving it would hide this week's offers.
+    """
     if chain is Chain.ICA:
         text = ica.fetch_page(client, store_id)
     else:
@@ -36,7 +41,13 @@ def fetch_store(client: httpx.Client, chain: Chain, store_id: str, raw_dir: Path
     path = raw_path(raw_dir, chain, store_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-    return parse_raw(chain, text, store_id)
+    offers = parse_raw(chain, text, store_id)
+    if not offers:
+        raise OfferSourceError(
+            f"{chain.value}: the download parsed to no offers. The format has probably "
+            f"changed; inspect {path}."
+        )
+    return offers
 
 
 def now() -> datetime:

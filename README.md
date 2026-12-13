@@ -77,6 +77,7 @@ Then, once a week:
 uv run gusteau offers fetch                   # download and save Coop's offers
 uv run gusteau offers import ica <saved.html> # save ICA's offers from your browser
 uv run gusteau offers show                    # list the offers valid today
+uv run gusteau season                         # Swedish produce in season this month
 ```
 
 ica.se blocks scripts, so Gusteau does not download ICA's page itself: open the offers

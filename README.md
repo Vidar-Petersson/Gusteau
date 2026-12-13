@@ -80,6 +80,19 @@ uv run gusteau offers show                    # list the offers valid today
 uv run gusteau season                         # Swedish produce in season this month
 ```
 
+### Preferences and pantry
+
+```bash
+uv run gusteau prefs edit                     # opens your preferences as YAML in $EDITOR
+uv run gusteau prefs show
+uv run gusteau pantry add ris olivolja "krossade tomater"
+uv run gusteau pantry remove ris              # when something runs out
+uv run gusteau pantry list
+```
+
+Each preference is explained by a comment in the YAML. Invalid values are caught when
+you save, and the file reopens with the error at the top.
+
 ica.se blocks scripts, so Gusteau does not download ICA's page itself: open the offers
 page in your browser, save it (Ctrl+S, "Webpage, HTML only" is enough) and import the
 file. A one-click bookmarklet will replace this step once the web page (M5) exists.
@@ -138,7 +151,7 @@ personal use only. Fetched data is never committed to this repository or publish
 
 - [x] **M0** Project skeleton, tooling and CI
 - [x] **M1** Fetch weekly offers from ICA and Coop into SQLite
-- [ ] **M2** Seasonal produce table, pantry and preferences
+- [x] **M2** Seasonal produce table, pantry and preferences
 - [ ] **M3** LLM layer: Claude and Ollama with tool calling
 - [ ] **M4** Weekly planner: recipes and shopping list per store with cost
 - [ ] **M5** Web page for setup and preferences

@@ -67,3 +67,53 @@ def test_season_lists_produce_for_a_month() -> None:
     assert result.exit_code == 0, result.output
     assert "In season:" in result.stdout
     assert "Jordgubbar" in result.stdout
+
+
+@pytest.fixture
+def data_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GUSTEAU_DATA_DIR", str(tmp_path / "data"))
+    return tmp_path
+
+
+def test_prefs_edit_saves_valid_changes(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def add_people(text: str, suffix: str) -> str:
+        return text.replace("people: 1", "people: 2")
+
+    monkeypatch.setattr("gusteau.cli.edit_text", add_people)
+    result = runner.invoke(app, ["prefs", "edit"])
+    assert result.exit_code == 0, result.output
+    assert "Preferences saved." in result.stdout
+    assert "people: 2" in runner.invoke(app, ["prefs", "show"]).stdout
+
+
+def test_prefs_edit_reopens_with_the_error(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[str] = []
+
+    def fake_editor(text: str, suffix: str) -> str:
+        seen.append(text)
+        return "people: 0\n" if len(seen) == 1 else "people: 4\n"
+
+    monkeypatch.setattr("gusteau.cli.edit_text", fake_editor)
+    result = runner.invoke(app, ["prefs", "edit"], input="y\n")
+    assert result.exit_code == 0, result.output
+    assert seen[1].startswith("# ERROR: people")
+    assert "people: 4" in runner.invoke(app, ["prefs", "show"]).stdout
+
+
+def test_prefs_edit_without_changes(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def unchanged(text: str, suffix: str) -> str:
+        return text
+
+    monkeypatch.setattr("gusteau.cli.edit_text", unchanged)
+    result = runner.invoke(app, ["prefs", "edit"])
+    assert "No changes." in result.stdout
+
+
+def test_pantry_commands(data_dir: Path) -> None:
+    assert "Added: ris, olivolja" in runner.invoke(app, ["pantry", "add", "ris", "olivolja"]).stdout
+    assert runner.invoke(app, ["pantry", "list"]).stdout.split() == ["olivolja", "ris"]
+    result = runner.invoke(app, ["pantry", "remove", "ris", "mjöl"])
+    assert "Not in the pantry: mjöl" in result.output
+    assert "Removed 1 items." in runner.invoke(app, ["pantry", "clear"]).stdout
+    assert "The pantry is empty." in runner.invoke(app, ["pantry", "list"]).stdout

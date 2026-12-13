@@ -9,10 +9,19 @@ import typer
 
 from gusteau import __version__, db
 from gusteau.config import Settings
+from gusteau.editor import edit_text
 from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
 from gusteau.offers.service import fetch_coop, keep_and_parse, now, parse_raw
+from gusteau.pantry import add_to_pantry, clear_pantry, list_pantry, remove_from_pantry
+from gusteau.preferences import (
+    PreferencesError,
+    from_yaml,
+    load_preferences,
+    save_preferences,
+    to_yaml,
+)
 from gusteau.seasonal import Availability, produce_by_availability
 
 app = typer.Typer(
@@ -20,7 +29,11 @@ app = typer.Typer(
     no_args_is_help=True,
 )
 offers_app = typer.Typer(help="Fetch and inspect weekly offers.", no_args_is_help=True)
+prefs_app = typer.Typer(help="Show and edit your preferences.", no_args_is_help=True)
+pantry_app = typer.Typer(help="What you already have at home.", no_args_is_help=True)
 app.add_typer(offers_app, name="offers")
+app.add_typer(prefs_app, name="prefs")
+app.add_typer(pantry_app, name="pantry")
 
 
 @app.command()
@@ -157,3 +170,91 @@ def offers_parse(
         raise typer.Exit(1) from error
     _print_offers(offers)
     typer.echo(f"\n{len(offers)} offers parsed.")
+
+
+# --- prefs ---------------------------------------------------------------------------
+
+
+@prefs_app.command("show")
+def prefs_show() -> None:
+    """Print your preferences as YAML."""
+    conn = db.connect(Settings().db_path)
+    try:
+        typer.echo(to_yaml(load_preferences(conn)), nl=False)
+    finally:
+        conn.close()
+
+
+@prefs_app.command("edit")
+def prefs_edit() -> None:
+    """Open your preferences in your editor ($EDITOR) and save them if they are valid."""
+    conn = db.connect(Settings().db_path)
+    try:
+        original = to_yaml(load_preferences(conn))
+        text = original
+        while True:
+            edited = edit_text(text, suffix=".yaml")
+            if edited == original:
+                typer.echo("No changes.")
+                return
+            try:
+                preferences = from_yaml(edited)
+            except PreferencesError as error:
+                typer.echo(f"Not saved: {error}", err=True)
+                if not typer.confirm("Edit again?", default=True):
+                    raise typer.Exit(1) from error
+                text = f"# ERROR: {error}\n{edited}"
+                continue
+            save_preferences(conn, preferences, now=now())
+            typer.echo("Preferences saved.")
+            return
+    finally:
+        conn.close()
+
+
+# --- pantry --------------------------------------------------------------------------
+
+
+@pantry_app.command("list")
+def pantry_list() -> None:
+    """List what is in the pantry."""
+    conn = db.connect(Settings().db_path)
+    try:
+        items = list_pantry(conn)
+    finally:
+        conn.close()
+    typer.echo("\n".join(items) if items else "The pantry is empty.")
+
+
+@pantry_app.command("add")
+def pantry_add(names: list[str]) -> None:
+    """Add items, e.g. `gusteau pantry add ris "krossade tomater" olivolja`."""
+    conn = db.connect(Settings().db_path)
+    try:
+        added = add_to_pantry(conn, names)
+    finally:
+        conn.close()
+    typer.echo(f"Added: {', '.join(added)}" if added else "Already in the pantry.")
+
+
+@pantry_app.command("remove")
+def pantry_remove(names: list[str]) -> None:
+    """Remove items that are used up."""
+    conn = db.connect(Settings().db_path)
+    try:
+        missing = remove_from_pantry(conn, names)
+    finally:
+        conn.close()
+    if missing:
+        typer.echo(f"Not in the pantry: {', '.join(missing)}", err=True)
+
+
+@pantry_app.command("clear")
+def pantry_clear() -> None:
+    """Empty the pantry."""
+    conn = db.connect(Settings().db_path)
+    try:
+        removed = clear_pantry(conn)
+    finally:
+        conn.close()
+    typer.echo(f"Removed {removed} items.")

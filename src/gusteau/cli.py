@@ -13,6 +13,7 @@ from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
 from gusteau.offers.service import fetch_coop, keep_and_parse, now, parse_raw
+from gusteau.seasonal import Availability, produce_by_availability
 
 app = typer.Typer(
     help="Gusteau: plan a week of meals from local supermarket offers.",
@@ -26,6 +27,19 @@ app.add_typer(offers_app, name="offers")
 def version() -> None:
     """Print the installed version."""
     typer.echo(__version__)
+
+
+@app.command()
+def season(
+    month: Annotated[
+        int | None, typer.Option(min=1, max=12, help="Month 1-12 (default: this month).")
+    ] = None,
+) -> None:
+    """List Swedish produce in season (and from storage) this month."""
+    groups = produce_by_availability(month or date.today().month)
+    for kind, label in [(Availability.SEASON, "In season"), (Availability.STORED, "Stored")]:
+        names = ", ".join(item.name for item in groups[kind])
+        typer.echo(f"{label}: {names or '-'}")
 
 
 @app.command()

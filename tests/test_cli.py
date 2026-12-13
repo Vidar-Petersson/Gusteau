@@ -60,3 +60,10 @@ def test_fetch_explains_how_to_import_ica(ica_only: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "https://www.ica.se/erbjudanden/ica-exempel-123/" in result.stdout
     assert "gusteau offers import ica" in result.stdout
+
+
+def test_season_lists_produce_for_a_month() -> None:
+    result = runner.invoke(app, ["season", "--month", "7"])
+    assert result.exit_code == 0, result.output
+    assert "In season:" in result.stdout
+    assert "Jordgubbar" in result.stdout

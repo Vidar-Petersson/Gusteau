@@ -8,3 +8,4 @@ record that supersedes the old one, so the history of the reasoning is kept.
 |---|---|
 | [0001](0001-offer-ingestion.md) | How weekly offers are fetched, parsed and stored |
 | [0002](0002-ica-offers-from-the-browser.md) | ICA's offers come from the user's browser, not a script |
+| [0003](0003-preferences-and-pantry.md) | Preferences, pantry and seasonal data |

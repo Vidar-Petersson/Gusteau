@@ -27,6 +27,18 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX offer_fetch_store ON offer_fetch (chain, store_id, fetched_at);
     """,
+    # 2: preferences (one JSON document, like offers) and the pantry (a list of names).
+    """
+    CREATE TABLE preferences (
+        id          INTEGER PRIMARY KEY CHECK (id = 1),
+        data        TEXT NOT NULL,
+        updated_at  TEXT NOT NULL
+    );
+    CREATE TABLE pantry_item (
+        key         TEXT PRIMARY KEY,  -- casefolded name, so "Ägg" and "ägg" are one item
+        name        TEXT NOT NULL
+    );
+    """,
 ]
 
 

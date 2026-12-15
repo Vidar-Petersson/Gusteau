@@ -8,6 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Vidar Petersson" }]
 requires-python = ">=3.14"
 dependencies = [
+    "anthropic>=2.21.0",
     "httpx>=0.29.0",
     "pydantic>=2.10",
     "pydantic-settings>=2.7",
@@ -55,3 +56,4 @@ typeCheckingMode = "strict"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["live: calls a real model; skipped unless GUSTEAU_LIVE_TESTS=1"]

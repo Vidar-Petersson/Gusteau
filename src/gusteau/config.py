@@ -8,10 +8,21 @@ Personal preferences (stores, diet, pantry) are *not* settings: they are user da
 that the web page edits, so they will live in the database instead.
 """
 
+from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from gusteau.llm.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
+from gusteau.llm.claude import Effort
+
+
+class Backend(StrEnum):
+    """Where the language model runs."""
+
+    CLAUDE = "claude"
 
 
 class Settings(BaseSettings):
@@ -31,6 +42,19 @@ class Settings(BaseSettings):
 
     coop_ledger: str | None = None
     """Coop store ledger number: the number in the store's flyer link dr.coop.se/butik/{ledger}."""
+
+    llm_backend: Backend = Backend.CLAUDE
+    """Which language model to use."""
+
+    claude_model: str = DEFAULT_CLAUDE_MODEL
+    """Claude model id, e.g. claude-haiku-5-5, claude-sonnet-5-5 or claude-opus-5-5."""
+
+    claude_effort: Effort | None = None
+    """How hard Claude thinks: low, medium, high, xhigh or max. Unset: the model's default."""
+
+    anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
+    """Claude API key, read from ANTHROPIC_API_KEY (no GUSTEAU_ prefix, as in Anthropic's
+    own tools)."""
 
     @cached_property
     def db_path(self) -> Path:

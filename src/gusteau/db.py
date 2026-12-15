@@ -39,6 +39,25 @@ MIGRATIONS: list[str] = [
         name        TEXT NOT NULL
     );
     """,
+    # 3: one row per call to a language model, for cost and speed comparisons.
+    """
+    CREATE TABLE llm_call (
+        id                  INTEGER PRIMARY KEY,
+        started_at          TEXT NOT NULL,
+        backend             TEXT NOT NULL,  -- "claude", "ollama" or "fake"
+        model               TEXT NOT NULL,
+        purpose             TEXT NOT NULL,  -- what the call was for, e.g. "plan"
+        stop_reason         TEXT,           -- NULL when the call failed
+        input_tokens        INTEGER NOT NULL,
+        output_tokens       INTEGER NOT NULL,
+        cache_read_tokens   INTEGER NOT NULL,
+        cache_write_tokens  INTEGER NOT NULL,
+        duration_ms         INTEGER NOT NULL,
+        cost_usd            TEXT,           -- exact decimal; NULL if the price is unknown
+        error               TEXT            -- NULL when the call succeeded
+    );
+    CREATE INDEX llm_call_started ON llm_call (started_at);
+    """,
 ]
 
 

@@ -3,6 +3,8 @@ name = "gusteau"
 version = "0.1.0"
 description = "An AI meal planner that builds a weekly plan from local supermarket offers."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Vidar Petersson" }]
 requires-python = ">=3.14"
 dependencies = [

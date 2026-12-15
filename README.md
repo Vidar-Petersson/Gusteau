@@ -144,6 +144,11 @@ personal use only. Fetched data is never committed to this repository or publish
 - [ ] **M6** Weekly email and scheduled run
 - [ ] Later: evals, Docker, deployment to a Raspberry Pi
 
+## Licence
+
+Gusteau is released under the [MIT Licence](LICENSE). The licence covers the code
+only, not the store data it fetches.
+
 ## Acknowledgements
 
 Inspired by [chef-gaston](https://repos.nchagnet.eu/repos/chef-gaston).

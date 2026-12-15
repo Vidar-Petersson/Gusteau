@@ -5,6 +5,7 @@ import pytest
 from gusteau.config import Backend, Settings
 from gusteau.llm.claude import ClaudeModel
 from gusteau.llm.factory import make_model
+from gusteau.llm.ollama import OllamaModel
 
 
 def test_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -41,3 +42,12 @@ def test_llm_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     assert isinstance(model, ClaudeModel)
     assert (model.model, model.effort) == ("claude-sonnet-5-5", "high")
     assert make_model(settings, model="claude-opus-5-5").model == "claude-opus-5-5"
+
+
+def test_ollama_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GUSTEAU_LLM_BACKEND", "ollama")
+    monkeypatch.setenv("GUSTEAU_OLLAMA_HOST", "http://desktop.local:11434")
+    model = make_model(Settings())
+    assert isinstance(model, OllamaModel)
+    assert (model.model, model.host) == ("qwen3.5:4b", "http://desktop.local:11434")

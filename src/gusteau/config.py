@@ -17,12 +17,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from gusteau.llm.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
 from gusteau.llm.claude import Effort
+from gusteau.llm.ollama import DEFAULT_CONTEXT_TOKENS, DEFAULT_HOST
+from gusteau.llm.ollama import DEFAULT_MODEL as DEFAULT_OLLAMA_MODEL
 
 
 class Backend(StrEnum):
     """Where the language model runs."""
 
     CLAUDE = "claude"
+    OLLAMA = "ollama"
 
 
 class Settings(BaseSettings):
@@ -55,6 +58,15 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     """Claude API key, read from ANTHROPIC_API_KEY (no GUSTEAU_ prefix, as in Anthropic's
     own tools)."""
+
+    ollama_model: str = DEFAULT_OLLAMA_MODEL
+    """A model you have pulled with `ollama pull`, e.g. qwen3.5:4b or qwen3.5:9b."""
+
+    ollama_host: str = DEFAULT_HOST
+    """Where Ollama listens. Another computer on your network works too."""
+
+    ollama_context_tokens: int = DEFAULT_CONTEXT_TOKENS
+    """How much text the local model can see at once. More needs more memory."""
 
     @cached_property
     def db_path(self) -> Path:

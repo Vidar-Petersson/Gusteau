@@ -18,3 +18,11 @@ def test_claude_answers_with_a_tool_call() -> None:
     print("\n".join(steps), answer, sep="\n")
     assert any("tool call: produce_in_season" in step for step in steps)
     assert answer
+
+
+def test_ollama_answers_with_a_tool_call() -> None:
+    steps: list[str] = []
+    answer = run_demo(make_model(Settings(), Backend.OLLAMA), month=12, report=steps.append)
+    print("\n".join(steps), answer, sep="\n")
+    assert any("tool call: produce_in_season" in step for step in steps)
+    assert answer

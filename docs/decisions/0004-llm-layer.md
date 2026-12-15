@@ -55,6 +55,15 @@ comparison is, how the plan comes back, and what can be tested without a network
    responses (VCR cassettes) were rejected: they go stale when an API changes and could
    end up committing data.
 
+7. **Ollama is called through its HTTP API with httpx**, not through the `ollama`
+   package. The package rebuilds tool schemas with its own models and silently drops
+   nested objects, unions (`anyOf`) and references (`$ref`), so a tool like
+   `submit_plan` would reach the model without most of its schema. Posting to
+   `/api/chat` sends the schema as it is, and httpx is already a dependency. The
+   context size is set explicitly (32k tokens by default), because Ollama's default is a
+   few thousand tokens and it drops older text without warning. The default local model,
+   `qwen3.5:4b`, can call tools and runs on a laptop without a graphics card.
+
 ## Consequences
 
 - Adding a backend means writing one translation module; the planner does not change.

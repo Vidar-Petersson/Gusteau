@@ -127,6 +127,20 @@ uv run gusteau llm usage    # calls, tokens, time and cost per model
 The default model is Claude Haiku 5.5, which costs a fraction of a cent per call. Set
 `GUSTEAU_CLAUDE_MODEL` to try another, such as `claude-sonnet-5-5`.
 
+To use a local model instead, install [Ollama](https://ollama.com), pull a model that
+can call tools and point Gusteau at it:
+
+```bash
+ollama pull qwen3.5:4b
+uv run gusteau llm demo --backend ollama
+```
+
+`qwen3.5:4b` (about 4 GB) runs on a laptop without a graphics card, slowly; `qwen3.5:9b`
+is better and needs more memory. Set `GUSTEAU_LLM_BACKEND=ollama` to make the local model
+the default, `GUSTEAU_OLLAMA_MODEL` to choose another one, and `GUSTEAU_OLLAMA_HOST` if
+Ollama runs on another computer on your network. A Raspberry Pi is too small for a useful
+local model, so it uses Claude.
+
 ## Development
 
 Install the Git hooks once per clone:
@@ -168,7 +182,8 @@ in `tests/fixtures/`, and the agent code against a scripted `FakeModel`. A few t
 real models; they are skipped unless you ask for them, and never run in CI:
 
 ```bash
-GUSTEAU_LIVE_TESTS=1 uv run pytest -m live
+GUSTEAU_LIVE_TESTS=1 uv run pytest -m live            # both Claude and Ollama
+GUSTEAU_LIVE_TESTS=1 uv run pytest -m live -k ollama  # only the local model
 ```
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
@@ -185,7 +200,7 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M0** Project skeleton, tooling and CI
 - [x] **M1** Fetch weekly offers from ICA and Coop into SQLite
 - [x] **M2** Seasonal produce table, pantry and preferences
-- [ ] **M3** LLM layer: Claude and Ollama with tool calling
+- [x] **M3** LLM layer: Claude and Ollama with tool calling
 - [ ] **M4** Weekly planner: recipes and shopping list per store with cost
 - [ ] **M5** Web page for setup and preferences
 - [ ] **M6** Weekly email and scheduled run

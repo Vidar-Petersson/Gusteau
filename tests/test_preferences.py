@@ -53,6 +53,7 @@ def test_missing_keys_use_defaults() -> None:
         ("cooking_days: []", "at least one cooking day"),
         ("people: [1", "not valid YAML"),
         ("- just a list", "key: value"),
+        ("people: 1\nfreezer: true\npeople: 2", r"`people` appears twice \(lines 1 and 3\)"),
     ],
 )
 def test_invalid_yaml_is_reported_readably(text: str, message: str) -> None:

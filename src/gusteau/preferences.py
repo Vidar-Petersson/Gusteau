@@ -11,9 +11,10 @@ the file explains itself. The web page (M5) will edit the same model.
 
 import sqlite3
 import textwrap
+from collections.abc import Hashable
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -134,6 +135,25 @@ def _str(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
 _Dumper.add_representer(str, _str)
 
 
+class _Loader(yaml.SafeLoader):
+    """Rejects a key that appears twice. Plain YAML keeps the last value without a word,
+    so a forgotten line further down would quietly override the one being edited."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Hashable, Any]:
+        first_line: dict[Hashable, int] = {}
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)  # pyright: ignore[reportUnknownMemberType]
+            if not isinstance(key, Hashable):
+                continue  # PyYAML itself reports unhashable keys below.
+            line = key_node.start_mark.line + 1
+            if key in first_line:
+                raise PreferencesError(
+                    f"`{key}` appears twice (lines {first_line[key]} and {line}); keep one"
+                )
+            first_line[key] = line
+        return super().construct_mapping(node, deep=deep)
+
+
 def to_yaml(preferences: Preferences) -> str:
     """Preferences as YAML, with each field's description as a comment above it."""
     values = preferences.model_dump(mode="json")
@@ -158,7 +178,7 @@ def to_yaml(preferences: Preferences) -> str:
 def from_yaml(text: str) -> Preferences:
     """Parse and validate preferences YAML. Raises PreferencesError with a readable message."""
     try:
-        data = yaml.safe_load(text)
+        data = yaml.load(text, Loader=_Loader)
     except yaml.YAMLError as error:
         raise PreferencesError(f"not valid YAML: {error}") from error
     if data is None:

@@ -1,6 +1,6 @@
 """Command-line entry point: ``uv run gusteau --help``."""
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
@@ -10,6 +10,7 @@ import typer
 from gusteau import __version__, db
 from gusteau.config import Settings
 from gusteau.editor import edit_text
+from gusteau.llm import usage_summary
 from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
@@ -31,9 +32,11 @@ app = typer.Typer(
 offers_app = typer.Typer(help="Fetch and inspect weekly offers.", no_args_is_help=True)
 prefs_app = typer.Typer(help="Show and edit your preferences.", no_args_is_help=True)
 pantry_app = typer.Typer(help="What you already have at home.", no_args_is_help=True)
+llm_app = typer.Typer(help="Language models: what the calls cost.", no_args_is_help=True)
 app.add_typer(offers_app, name="offers")
 app.add_typer(prefs_app, name="prefs")
 app.add_typer(pantry_app, name="pantry")
+app.add_typer(llm_app, name="llm")
 
 
 @app.command()
@@ -258,3 +261,30 @@ def pantry_clear() -> None:
     finally:
         conn.close()
     typer.echo(f"Removed {removed} items.")
+
+
+# --- llm -----------------------------------------------------------------------------
+
+
+@llm_app.command("usage")
+def llm_usage(
+    days: Annotated[int, typer.Option(min=1, help="How many days back to count.")] = 30,
+) -> None:
+    """Calls, tokens, time and cost per model."""
+    conn = db.connect(Settings().db_path)
+    try:
+        summaries = usage_summary(conn, since=datetime.now(UTC) - timedelta(days=days))
+    finally:
+        conn.close()
+    if not summaries:
+        typer.echo(f"No model calls in the last {days} days.")
+        return
+    for s in summaries:
+        cost = "price unknown" if s.cost_usd is None else f"${s.cost_usd:.4f}"
+        failed = f" ({s.failed} failed)" if s.failed else ""
+        cached = f", {s.cache_read_tokens:,} from cache" if s.cache_read_tokens else ""
+        typer.echo(
+            f"{s.backend}:{s.model}  {s.calls} calls{failed}  "
+            f"{s.input_tokens + s.cache_read_tokens + s.cache_write_tokens:,} tokens in{cached}, "
+            f"{s.output_tokens:,} out  {s.seconds:.1f} s  {cost}"
+        )

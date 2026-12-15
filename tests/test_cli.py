@@ -3,8 +3,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from gusteau import __version__
+from gusteau import __version__, db
 from gusteau.cli import app
+from gusteau.llm import FakeModel, LoggedModel, Usage
 
 runner = CliRunner()
 
@@ -117,3 +118,22 @@ def test_pantry_commands(data_dir: Path) -> None:
     assert "Not in the pantry: mjöl" in result.output
     assert "Removed 1 items." in runner.invoke(app, ["pantry", "clear"]).stdout
     assert "The pantry is empty." in runner.invoke(app, ["pantry", "list"]).stdout
+
+
+def test_llm_usage_reports_logged_calls(data_dir: Path) -> None:
+    result = runner.invoke(app, ["llm", "usage"])
+    assert result.exit_code == 0, result.output
+    assert "No model calls in the last 30 days." in result.stdout
+
+    conn = db.connect(data_dir / "data" / "gusteau.db")
+    usage = Usage(input_tokens=1_000, output_tokens=500, cache_read_tokens=9_000)
+    fake = FakeModel([FakeModel.text("Hi", usage)], backend="claude", model="claude-haiku-5-5")
+    LoggedModel(fake, conn, purpose="test").complete(system="", messages=[])
+    conn.close()
+
+    result = runner.invoke(app, ["llm", "usage"])
+    assert result.exit_code == 0, result.output
+    assert "claude:claude-haiku-5-5  1 calls  10,000 tokens in, 9,000 from cache, 500 out" in (
+        result.stdout
+    )
+    assert "$0.0004" in result.stdout

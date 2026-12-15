@@ -32,8 +32,15 @@ def test_overlapping_months_are_rejected() -> None:
         Produce(name="X", name_en="x", category=Category.VEGETABLE, season=[1, 2], stored=[2, 3])
 
 
-def test_month_out_of_range_is_rejected() -> None:
+def test_month_out_of_range_is_rejected_in_the_table() -> None:
     with pytest.raises(ValueError):
         Produce(name="X", name_en="x", category=Category.VEGETABLE, season=[13])
+
+
+@pytest.mark.parametrize("month", [0, 13, -1])
+def test_month_out_of_range_is_rejected_in_lookups(month: int) -> None:
+    carrot = next(item for item in load_produce() if item.name == "Morot")
     with pytest.raises(ValueError, match="1-12"):
-        produce_by_availability(0)
+        carrot.availability(month)
+    with pytest.raises(ValueError, match="1-12"):
+        produce_by_availability(month)

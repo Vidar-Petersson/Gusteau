@@ -21,6 +21,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 type Month = Annotated[int, Field(ge=1, le=12)]
 
 
+def _check_month(month: int) -> None:
+    if not 1 <= month <= 12:
+        raise ValueError(f"month must be 1-12, not {month}")
+
+
 class Availability(StrEnum):
     SEASON = "season"
     """Harvested fresh in Sweden this month."""
@@ -57,6 +62,8 @@ class Produce(BaseModel):
         return self
 
     def availability(self, month: int) -> Availability:
+        """How this item is available in ``month`` (1-12)."""
+        _check_month(month)
         if month in self.season:
             return Availability.SEASON
         if month in self.stored:
@@ -77,8 +84,7 @@ def load_produce() -> tuple[Produce, ...]:
 
 def produce_by_availability(month: int) -> dict[Availability, list[Produce]]:
     """All produce grouped by how it is available in ``month`` (1-12)."""
-    if not 1 <= month <= 12:
-        raise ValueError(f"month must be 1-12, not {month}")
+    _check_month(month)
     groups: dict[Availability, list[Produce]] = {kind: [] for kind in Availability}
     for item in load_produce():
         groups[item.availability(month)].append(item)

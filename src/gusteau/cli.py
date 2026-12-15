@@ -8,9 +8,11 @@ import httpx
 import typer
 
 from gusteau import __version__, db
-from gusteau.config import Settings
+from gusteau.config import Backend, Settings
 from gusteau.editor import edit_text
-from gusteau.llm import usage_summary
+from gusteau.llm import LLMError, LoggedModel, usage_summary
+from gusteau.llm.demo import run_demo
+from gusteau.llm.factory import make_model
 from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
@@ -32,7 +34,7 @@ app = typer.Typer(
 offers_app = typer.Typer(help="Fetch and inspect weekly offers.", no_args_is_help=True)
 prefs_app = typer.Typer(help="Show and edit your preferences.", no_args_is_help=True)
 pantry_app = typer.Typer(help="What you already have at home.", no_args_is_help=True)
-llm_app = typer.Typer(help="Language models: what the calls cost.", no_args_is_help=True)
+llm_app = typer.Typer(help="Language models: try one, see what calls cost.", no_args_is_help=True)
 app.add_typer(offers_app, name="offers")
 app.add_typer(prefs_app, name="prefs")
 app.add_typer(pantry_app, name="pantry")
@@ -264,6 +266,28 @@ def pantry_clear() -> None:
 
 
 # --- llm -----------------------------------------------------------------------------
+
+
+@llm_app.command("demo")
+def llm_demo(
+    backend: Annotated[Backend | None, typer.Option(help="Default: GUSTEAU_LLM_BACKEND.")] = None,
+    model: Annotated[str | None, typer.Option(help="Model name. Default: from settings.")] = None,
+    month: Annotated[
+        int | None, typer.Option(min=1, max=12, help="Month 1-12 (default: this month).")
+    ] = None,
+) -> None:
+    """Ask the model for a seasonal dinner, which needs a tool call, to check the setup."""
+    settings = Settings()
+    conn = db.connect(settings.db_path)
+    try:
+        chat = LoggedModel(make_model(settings, backend, model), conn, purpose="demo")
+        answer = run_demo(chat, month or date.today().month, report=typer.echo)
+    except LLMError as error:
+        typer.echo(f"FAILED: {error}", err=True)
+        raise typer.Exit(1) from error
+    finally:
+        conn.close()
+    typer.echo(f"\n{answer}")
 
 
 @llm_app.command("usage")

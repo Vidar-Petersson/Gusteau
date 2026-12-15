@@ -137,3 +137,34 @@ def test_llm_usage_reports_logged_calls(data_dir: Path) -> None:
         result.stdout
     )
     assert "$0.0004" in result.stdout
+
+
+def test_llm_demo_logs_its_calls(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeModel(
+        [FakeModel.calls(("produce_in_season", {"month": 12})), FakeModel.text("Kale soup.")]
+    )
+
+    def make_model(*_: object) -> FakeModel:
+        return fake
+
+    monkeypatch.setattr("gusteau.cli.make_model", make_model)
+    result = runner.invoke(app, ["llm", "demo", "--month", "12"])
+    assert result.exit_code == 0, result.output
+    assert "tool call: produce_in_season" in result.stdout
+    assert result.stdout.rstrip().endswith("Kale soup.")
+
+    conn = db.connect(data_dir / "data" / "gusteau.db")
+    purposes = [row["purpose"] for row in conn.execute("SELECT purpose FROM llm_call")]
+    conn.close()
+    assert purposes == ["demo", "demo"]
+
+
+def test_llm_demo_reports_failures(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+
+    def make_model(*_: object) -> FakeModel:
+        return FakeModel([])
+
+    monkeypatch.setattr("gusteau.cli.make_model", make_model)
+    result = runner.invoke(app, ["llm", "demo"])
+    assert result.exit_code == 1
+    assert "FAILED: the fake model has no replies left" in result.output

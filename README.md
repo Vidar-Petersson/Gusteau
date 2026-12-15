@@ -103,6 +103,30 @@ uv run gusteau pantry list
 A comment in the YAML explains each preference. If you save an invalid value, the file
 reopens with the error at the top.
 
+### Language models
+
+Gusteau uses Claude by default, which needs credentials from the
+[Claude Console](https://platform.claude.com/). The API has no free tier, so buy some
+credits there first (the minimum is $5). Then create an API key and put it in `.env`:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+A key works everywhere, including a Raspberry Pi that runs unattended. On your own
+computer, signing in with Anthropic's CLI (`ant auth login`) works too, with no key to
+copy.
+
+Check the setup with a small task that needs a tool call:
+
+```bash
+uv run gusteau llm demo     # asks for a seasonal dinner and prints each step and its cost
+uv run gusteau llm usage    # calls, tokens, time and cost per model
+```
+
+The default model is Claude Haiku 5.5, which costs a fraction of a cent per call. Set
+`GUSTEAU_CLAUDE_MODEL` to try another, such as `claude-sonnet-5-5`.
+
 ## Development
 
 Install the Git hooks once per clone:
@@ -140,7 +164,12 @@ Conventional Commits. Ruff and pyright run through `uv run`, which means the hoo
 your editor all use the versions pinned in `uv.lock`.
 
 The tests never use the network. Store adapters are tested against the synthetic examples
-in `tests/fixtures/`.
+in `tests/fixtures/`, and the agent code against a scripted `FakeModel`. A few tests call
+real models; they are skipped unless you ask for them, and never run in CI:
+
+```bash
+GUSTEAU_LIVE_TESTS=1 uv run pytest -m live
+```
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
 

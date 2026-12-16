@@ -9,10 +9,11 @@ As elsewhere, translation lives in plain functions that tests can call without O
 
 import json
 from collections.abc import Sequence
-from typing import Any, cast
+from contextlib import suppress
+from typing import Any
 
 import httpx
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, JsonValue, ValidationError
 
 from gusteau.llm.model import LLMError
 from gusteau.llm.tools import Tool
@@ -81,8 +82,8 @@ def to_ollama_messages(system: str, messages: Sequence[Message]) -> list[dict[st
 
 class _Function(BaseModel):
     name: str
-    arguments: dict[str, Any] | str
-    """An object, though some models send a JSON string."""
+    arguments: JsonValue = None
+    """Should be an object, but models send all sorts; ``_arguments`` sorts it out."""
 
 
 class _ToolCall(BaseModel):
@@ -104,17 +105,24 @@ class _ChatResponse(BaseModel):
     eval_count: int = 0
 
 
-def _arguments(function: _Function) -> dict[str, Any]:
-    if isinstance(function.arguments, dict):
-        return function.arguments
-    try:
-        parsed: object = json.loads(function.arguments)
-    except json.JSONDecodeError:
-        parsed = None
-    if isinstance(parsed, dict):
-        return cast(dict[str, Any], parsed)
-    # Unreadable arguments go to the tool as they are, so validation reports them to the model.
-    return {"unparsed": function.arguments}
+def _arguments(sent: JsonValue) -> dict[str, Any]:
+    """A tool call's arguments as an object, whatever JSON value the model sent.
+
+    - An object is used as it is.
+    - A string is decoded as JSON first, since some models send the object as a string.
+    - Nothing (a missing field, null or a blank string) means no arguments.
+    - Anything else becomes ``{"unparsed": <what the model sent>}``. Tools forbid unknown
+      arguments, so validation reports it to the model instead of the run crashing.
+    """
+    value: JsonValue = sent
+    if isinstance(sent, str):
+        with suppress(json.JSONDecodeError):  # a string that is not JSON stays as it was sent
+            value = json.loads(sent) if sent.strip() else None
+    if value is None:
+        return {}
+    if isinstance(value, dict):
+        return value
+    return {"unparsed": sent}
 
 
 def from_ollama_response(data: object) -> Reply:
@@ -125,7 +133,9 @@ def from_ollama_response(data: object) -> Reply:
         raise LLMError(f"Ollama sent an answer Gusteau does not understand: {error}") from error
     calls = tuple(
         ToolCall(
-            id=call.id or f"call_{n}", name=call.function.name, arguments=_arguments(call.function)
+            id=call.id or f"call_{n}",
+            name=call.function.name,
+            arguments=_arguments(call.function.arguments),
         )
         for n, call in enumerate(response.message.tool_calls, start=1)
     )

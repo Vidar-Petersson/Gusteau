@@ -11,6 +11,7 @@ from gusteau.llm import (
     LLMError,
     StopReason,
     Tool,
+    ToolArgumentsError,
     ToolCall,
     ToolResult,
     Usage,
@@ -63,12 +64,44 @@ def test_stop_reasons(done_reason: str, stop: StopReason) -> None:
     assert (reply.stop, reply.message.text) == (stop, "Soup.")
 
 
-def test_unreadable_arguments_are_left_for_validation() -> None:
-    data = ollama_response(
-        {"content": "", "tool_calls": [{"function": {"name": "x", "arguments": "{oops"}}]}
-    )
+@pytest.mark.parametrize(
+    ("sent", "arguments"),
+    [
+        ({"month": 12}, {"month": 12}),
+        ('{"month": 12}', {"month": 12}),
+        ({}, {}),
+        (None, {}),
+        ("", {}),
+        ("  ", {}),
+        ("null", {}),
+        ("{oops", {"unparsed": "{oops"}),
+        ("[12]", {"unparsed": "[12]"}),
+        ('"12"', {"unparsed": '"12"'}),
+        ([12], {"unparsed": [12]}),
+        (12, {"unparsed": 12}),
+        (1.5, {"unparsed": 1.5}),
+        (True, {"unparsed": True}),
+    ],
+)
+def test_any_json_value_is_accepted_as_arguments(sent: object, arguments: object) -> None:
+    function = {"name": "produce_in_season", "arguments": sent}
+    data = ollama_response({"content": "", "tool_calls": [{"function": function}]})
     [call] = from_ollama_response(data).message.tool_calls
-    assert call.arguments == {"unparsed": "{oops"}
+    assert call.arguments == arguments
+
+
+def test_missing_arguments_mean_none() -> None:
+    data = ollama_response({"content": "", "tool_calls": [{"function": {"name": "x"}}]})
+    [call] = from_ollama_response(data).message.tool_calls
+    assert call.arguments == {}
+
+
+def test_arguments_that_are_not_an_object_are_reported_to_the_model() -> None:
+    function = {"name": "produce_in_season", "arguments": [12]}
+    data = ollama_response({"content": "", "tool_calls": [{"function": function}]})
+    [call] = from_ollama_response(data).message.tool_calls
+    with pytest.raises(ToolArgumentsError, match="unparsed: Extra inputs are not permitted"):
+        SEASON_TOOL.parse(call)
 
 
 def test_an_unexpected_answer_is_an_llm_error() -> None:

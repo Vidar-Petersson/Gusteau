@@ -196,9 +196,13 @@ class OllamaModel:
             ) from error
         except httpx.HTTPError as error:
             raise LLMError(f"Could not talk to Ollama at {self.host}: {error}") from error
-        if response.is_success:
-            return from_ollama_response(response.json())
-        raise LLMError(self._explain(response))
+        if not response.is_success:
+            raise LLMError(self._explain(response))
+        try:
+            data = response.json()
+        except ValueError as error:  # bad JSON, or bytes that are not text
+            raise LLMError(f"Ollama sent an answer that is not valid JSON: {error}") from error
+        return from_ollama_response(data)
 
     def _explain(self, response: httpx.Response) -> str:
         try:

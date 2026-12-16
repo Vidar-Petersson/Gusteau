@@ -169,6 +169,15 @@ def test_ollama_errors_say_what_to_do(response: httpx.Response, message: str) ->
         model.complete(system="", messages=[UserMessage("Hi")])
 
 
+@pytest.mark.parametrize("body", [b'{"model": "qwen3.5:4b", "mess', b"\xff\xfe\x00"])
+def test_invalid_json_in_a_successful_answer_is_an_llm_error(body: bytes) -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=body)
+
+    with pytest.raises(LLMError, match="not valid JSON"):
+        mock_model(handler).complete(system="", messages=[UserMessage("Hi")])
+
+
 def test_ollama_not_running() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("connection refused", request=request)

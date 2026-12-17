@@ -18,6 +18,9 @@ from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
 from gusteau.offers.service import fetch_coop, keep_and_parse, now, parse_raw
 from gusteau.pantry import add_to_pantry, clear_pantry, list_pantry, remove_from_pantry
+from gusteau.planner import Catalogue, PlanContext, SavedPlan, load_plan, recent_dishes, save_plan
+from gusteau.planner.agent import PlanError, default_start, make_plan, used_offers
+from gusteau.planner.render import render_plan
 from gusteau.preferences import (
     PreferencesError,
     from_yaml,
@@ -35,10 +38,12 @@ offers_app = typer.Typer(help="Fetch and inspect weekly offers.", no_args_is_hel
 prefs_app = typer.Typer(help="Show and edit your preferences.", no_args_is_help=True)
 pantry_app = typer.Typer(help="What you already have at home.", no_args_is_help=True)
 llm_app = typer.Typer(help="Language models: try one, see what calls cost.", no_args_is_help=True)
+plan_app = typer.Typer(help="Plan a week of meals and show saved plans.", no_args_is_help=True)
 app.add_typer(offers_app, name="offers")
 app.add_typer(prefs_app, name="prefs")
 app.add_typer(pantry_app, name="pantry")
 app.add_typer(llm_app, name="llm")
+app.add_typer(plan_app, name="plan")
 
 
 @app.command()
@@ -312,3 +317,85 @@ def llm_usage(
             f"{s.input_tokens + s.cache_read_tokens + s.cache_write_tokens:,} tokens in{cached}, "
             f"{s.output_tokens:,} out  {s.seconds:.1f} s  {cost}"
         )
+
+
+# --- plan ----------------------------------------------------------------------------
+
+
+@plan_app.command("new")
+def plan_new(
+    start: Annotated[
+        datetime | None,
+        typer.Option(
+            formats=["%Y-%m-%d"],
+            help="First day of the plan and the shopping day (default: the next "
+            "batch-cooking day).",
+        ),
+    ] = None,
+    backend: Annotated[Backend | None, typer.Option(help="Default: GUSTEAU_LLM_BACKEND.")] = None,
+    model: Annotated[str | None, typer.Option(help="Model name. Default: from settings.")] = None,
+) -> None:
+    """Plan the coming week from the offers, then print it as Markdown.
+
+    Progress goes to stderr, so `gusteau plan new > week.md` saves just the plan.
+    """
+    settings = Settings()
+    conn = db.connect(settings.db_path)
+    try:
+        preferences = load_preferences(conn)
+        first = start.date() if start else default_start(date.today(), preferences)
+        catalogue = Catalogue.build(current_offers(conn, on=first), first, preferences)
+        if not catalogue:
+            typer.echo(
+                f"No usable offers for {first}. Fetch them first: `gusteau offers fetch` "
+                "and `gusteau offers import ica FILE`.",
+                err=True,
+            )
+            raise typer.Exit(1)
+        context = PlanContext(first, preferences, catalogue, tuple(list_pantry(conn)))
+        typer.echo(
+            f"Planning {first} to {first + timedelta(days=6)} from {len(catalogue)} offers.",
+            err=True,
+        )
+        chat = LoggedModel(make_model(settings, backend, model), conn, purpose="plan")
+        result = make_plan(
+            chat,
+            context,
+            recent=recent_dishes(conn, first),
+            report=lambda line: typer.echo(line, err=True),
+        )
+        saved = SavedPlan(
+            start=first,
+            source=result.source,
+            plan=result.plan,
+            offers=used_offers(result.plan, catalogue),
+            preferences=preferences,
+        )
+        plan_id = save_plan(conn, saved, now())
+    except (LLMError, PlanError) as error:
+        typer.echo(f"FAILED: {error}", err=True)
+        raise typer.Exit(1) from error
+    finally:
+        conn.close()
+    typer.echo(render_plan(saved))
+    typer.echo(
+        f"Saved as plan {plan_id}. Show it again with `gusteau plan show {plan_id}`.", err=True
+    )
+
+
+@plan_app.command("show")
+def plan_show(
+    plan_id: Annotated[
+        int | None, typer.Argument(help="Plan number (default: the latest).")
+    ] = None,
+) -> None:
+    """Print a saved plan as Markdown."""
+    conn = db.connect(Settings().db_path)
+    try:
+        found = load_plan(conn, plan_id)
+    finally:
+        conn.close()
+    if found is None:
+        typer.echo("No such plan." if plan_id else "No plans yet: `gusteau plan new`.", err=True)
+        raise typer.Exit(1)
+    typer.echo(render_plan(found[1]))

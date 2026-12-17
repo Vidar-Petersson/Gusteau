@@ -30,9 +30,11 @@ flowchart LR
 
 1. One adapter per store turns that chain's offer data into a common `Offer` model,
    and the offers are cached in SQLite.
-2. An LLM agent reads the offers, the seasonal table and my pantry through tools, and
-   hands back a plan by calling a final `submit_plan` tool. The plan is checked against
-   a Pydantic schema, and an invalid plan goes back to the agent to fix.
+2. An LLM agent gets the week's offers, the seasonal table, my pantry and preferences in
+   its prompt, and hands back a plan by calling a final `submit_plan` tool. Code checks
+   the plan against a Pydantic schema and a set of rules (every meal covered, enough
+   portions, how long food may wait in the fridge, cooking time, foods I avoid), and
+   any problems go back to the agent to fix.
 3. The model picks the meals and plain code does the arithmetic. Prices, totals and the
    per-store shopping list are calculated deterministically from the offer data, so the
    numbers can be trusted and tested.
@@ -141,6 +143,24 @@ the default, `GUSTEAU_OLLAMA_MODEL` to choose another one, and `GUSTEAU_OLLAMA_H
 Ollama runs on another computer on your network. A Raspberry Pi is too small for a useful
 local model, so it uses Claude.
 
+### Planning a week
+
+With the week's offers fetched and a model set up:
+
+```bash
+uv run gusteau plan new              # plan the coming week and print it as Markdown
+uv run gusteau plan new > week.md    # progress goes to the terminal, the plan to the file
+uv run gusteau plan show             # the latest plan again (or `plan show 3`)
+```
+
+A plan starts on the next batch-cooking day in the preferences (choose another with
+`--start 2026-12-20`), and the offers must be valid on that day, since that is when you
+shop. It has the week at a glance, what to cook on which day and what to freeze, a
+shopping list per store, and the recipes. Offers are costed exactly from their package
+sizes and deals. Things that are not on offer are listed without a price, because
+Gusteau does not know regular prices yet. A plan with Claude Haiku 5.5 should cost
+around a cent; `gusteau llm usage` shows what each call cost.
+
 ## Development
 
 Install the Git hooks once per clone:
@@ -184,6 +204,7 @@ real models; they are skipped unless you ask for them, and never run in CI:
 ```bash
 GUSTEAU_LIVE_TESTS=1 uv run pytest -m live            # both Claude and Ollama
 GUSTEAU_LIVE_TESTS=1 uv run pytest -m live -k ollama  # only the local model
+GUSTEAU_LIVE_TESTS=1 uv run pytest -m live -k "planned and claude" -s  # plan a test week
 ```
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
@@ -201,7 +222,7 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M1** Fetch weekly offers from ICA and Coop into SQLite
 - [x] **M2** Seasonal produce table, pantry and preferences
 - [x] **M3** LLM layer: Claude and Ollama with tool calling
-- [ ] **M4** Weekly planner: recipes and shopping list per store with cost
+- [x] **M4** Weekly planner: recipes and shopping list per store with cost
 - [ ] **M5** Web page for setup and preferences
 - [ ] **M6** Weekly email and scheduled run
 - [ ] Later: evals, Docker, deployment to a Raspberry Pi

@@ -9,6 +9,8 @@ for the architecture and roadmap.
 - Before committing, `uv run prek run --all-files` (hygiene, ruff, strict pyright) and
   `uv run pytest` must pass. With `uv run prek install` they run automatically on commit/push.
 - Keep the LLM out of arithmetic: prices, totals and quantities are computed in code.
+- Pass `encoding="utf-8"` whenever a text file is read or written. Windows defaults to
+  cp1252, which garbles å, ä and ö.
 - Tests must not hit the network. Store adapters are tested against saved fixture responses.
 - Never commit fetched offer data, API keys or `.env`.
 - Commit messages and PR titles follow Conventional Commits (`feat(offers): ...`).

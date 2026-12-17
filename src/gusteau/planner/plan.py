@@ -22,7 +22,11 @@ class Ingredient(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     name: str = Field(description="What it is, in Swedish, e.g. 'kycklingfilé' or 'gul lök'.")
-    amount: float = Field(gt=0, description="How much the dish needs, for all its portions.")
+    amount: float = Field(
+        gt=0,
+        allow_inf_nan=False,  # JSON such as 1e400 parses as infinity, which costing cannot use
+        description="How much the dish needs, for all its portions.",
+    )
     unit: Unit = Field(
         description="g, kg, ml, dl, l, msk, tsk, krm, st (pieces) or förp (whole packages "
         "of the offer named in source)."

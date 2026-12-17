@@ -99,7 +99,7 @@ _PACKAGE = re.compile(
     (?P<about>ca\.?\s*)?
     (?:(?P<count>\d+)\s*[x\u00d7]\s*)?          # "6x33 cl": six of them
     (?P<amount>{_NUM})
-    (?:\s*-\s*{_NUM})?                       # "500-650 g": a range, the low end counts
+    (?P<upper>\s*-\s*{_NUM})?              # "500-650 g": a range, the low end counts
     \s*-?\s*
     (?P<unit>{"|".join(sorted(_PACKAGE_UNITS, key=len, reverse=True))})
     (?![a-zåäö])""",
@@ -110,8 +110,9 @@ _PACKAGE = re.compile(
 def parse_package(text: str | None) -> Quantity | None:
     """The size of one package, or None if the text gives none we understand.
 
-    "ca 900 g", "1,5 l", "6x33 cl", "12-pack" and "500-650 g" (the low end, so the
-    shopping list never buys too little) are understood.
+    "ca 900 g", "1,5 l", "6x33 cl", "12-pack" and "500-650 g" are understood. A range
+    counts as its low end, so the shopping list never buys too little, and is approximate
+    like "ca 900 g", so a cost worked out from it is marked as one.
     """
     if not text or not (match := _PACKAGE.match(text)):
         return None
@@ -120,7 +121,8 @@ def parse_package(text: str | None) -> Quantity | None:
     amount = parse_number(match["amount"]) * size * count
     if amount <= 0:
         return None
-    return Quantity(amount, dimension, approximate=bool(match["about"]))
+    approximate = bool(match["about"] or match["upper"])
+    return Quantity(amount, dimension, approximate)
 
 
 def format_number(value: Decimal, places: int = 2) -> str:

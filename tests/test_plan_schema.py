@@ -2,9 +2,12 @@
 
 from typing import Any, cast
 
+import pytest
+from pydantic import ValidationError
+
 from gusteau.llm import Tool
 from gusteau.llm.claude import tool_param
-from gusteau.planner import WeekPlan
+from gusteau.planner import Ingredient, WeekPlan
 
 
 def objects(schema: object) -> list[dict[str, Any]]:
@@ -31,3 +34,14 @@ def test_every_field_is_required_and_unions_are_few() -> None:
         assert node["additionalProperties"] is False
     unions = [prop for node in nodes for prop in node["properties"].values() if "anyOf" in prop]
     assert len(unions) == 1  # cooked_on may be null
+
+
+@pytest.mark.parametrize("amount", ["1e400", "Infinity", "NaN"])
+def test_an_amount_must_be_a_finite_number(amount: str) -> None:
+    sent = f'{{"name": "lök", "amount": {amount}, "unit": "g", "source": "buy"}}'
+    with pytest.raises(ValidationError):
+        Ingredient.model_validate_json(sent)
+    with pytest.raises(ValidationError):
+        Ingredient.model_validate(
+            {"name": "lök", "amount": float(amount), "unit": "g", "source": "buy"}
+        )

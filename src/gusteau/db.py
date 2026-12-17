@@ -58,6 +58,18 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX llm_call_started ON llm_call (started_at);
     """,
+    # 4: weekly plans. The plan, with the offers it uses and the preferences it was made
+    # for, is one JSON document, so it can be shown again after the offers have changed.
+    """
+    CREATE TABLE plan (
+        id          INTEGER PRIMARY KEY,
+        created_at  TEXT NOT NULL,
+        start       TEXT NOT NULL,  -- first day of the plan, ISO date
+        source      TEXT NOT NULL,  -- the model that wrote it, e.g. "claude:claude-haiku-5-5"
+        data        TEXT NOT NULL
+    );
+    CREATE INDEX plan_start ON plan (start);
+    """,
 ]
 
 

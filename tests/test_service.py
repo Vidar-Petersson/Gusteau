@@ -41,4 +41,4 @@ def test_fetch_coop_with_no_offers_is_an_error(tmp_path: Path) -> None:
 def test_keep_and_parse_imports_a_saved_ica_page(tmp_path: Path, ica_page: str) -> None:
     offers = keep_and_parse(tmp_path, Chain.ICA, "ica-exempel-123", ica_page)
     assert {offer.store_id for offer in offers} == {"ica-exempel-123"}
-    assert raw_path(tmp_path, Chain.ICA, "ica-exempel-123").read_text() == ica_page
+    assert raw_path(tmp_path, Chain.ICA, "ica-exempel-123").read_text(encoding="utf-8") == ica_page

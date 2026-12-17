@@ -57,3 +57,6 @@ typeCheckingMode = "strict"
 testpaths = ["tests"]
 addopts = "-ra"
 markers = ["live: calls a real model; skipped unless GUSTEAU_LIVE_TESTS=1"]
+# Text files must name their encoding: Windows reads and writes cp1252 by default.
+# CI sets PYTHONWARNDEFAULTENCODING=1, which makes Python warn when one does not.
+filterwarnings = ["error::EncodingWarning"]

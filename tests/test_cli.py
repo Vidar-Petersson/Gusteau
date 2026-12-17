@@ -1,13 +1,18 @@
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from planning import OFFERS, START, valid_plan
 from typer.testing import CliRunner
 
 from gusteau import __version__, db
 from gusteau.cli import app
-from gusteau.llm import FakeModel, LoggedModel, Usage
+from gusteau.llm import FakeModel, LoggedModel, Reply, Usage
+from gusteau.offers import Chain
+from gusteau.offers.repository import save_offers
 
 runner = CliRunner()
+NOW = datetime(2026, 12, 19, 18, 0, tzinfo=UTC)
 
 
 def test_version() -> None:
@@ -168,3 +173,67 @@ def test_llm_demo_reports_failures(data_dir: Path, monkeypatch: pytest.MonkeyPat
     result = runner.invoke(app, ["llm", "demo"])
     assert result.exit_code == 1
     assert "FAILED: the fake model has no replies left" in result.output
+
+
+def save_test_offers(data_dir: Path) -> None:
+    conn = db.connect(data_dir / "data" / "gusteau.db")
+    for chain in Chain:
+        save_offers(conn, chain, "test", [o for o in OFFERS if o.chain is chain], NOW)
+    conn.close()
+
+
+def fake_planner(monkeypatch: pytest.MonkeyPatch, *replies: Reply) -> FakeModel:
+    fake = FakeModel(list(replies))
+
+    def make_model(*_: object) -> FakeModel:
+        return fake
+
+    monkeypatch.setattr("gusteau.cli.make_model", make_model)
+    return fake
+
+
+def test_plan_new_prints_and_saves_the_plan(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save_test_offers(data_dir)
+    runner.invoke(app, ["pantry", "add", "Havregryn", "Salt"])
+    fake_planner(
+        monkeypatch, FakeModel.calls(("submit_plan", valid_plan().model_dump(mode="json")))
+    )
+    result = runner.invoke(app, ["plan", "new", "--start", START.isoformat()])
+    assert result.exit_code == 0, result.output
+    assert result.stdout.startswith("# Veckomeny 20 december till 26 december 2026")
+    assert "Planning 2026-12-20 to 2026-12-26 from 9 offers." in result.stderr
+    assert "Saved as plan 1." in result.stderr
+
+    shown = runner.invoke(app, ["plan", "show"])
+    assert shown.exit_code == 0, shown.output
+    assert shown.stdout == result.stdout
+
+    conn = db.connect(data_dir / "data" / "gusteau.db")
+    purposes = [row["purpose"] for row in conn.execute("SELECT purpose FROM llm_call")]
+    conn.close()
+    assert purposes == ["plan"]
+
+
+def test_plan_new_needs_offers(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = fake_planner(monkeypatch)
+    result = runner.invoke(app, ["plan", "new", "--start", "2026-12-20"])
+    assert result.exit_code == 1
+    assert "No usable offers for 2026-12-20." in result.stderr
+    assert fake.requests == []
+
+
+def test_plan_new_reports_failures(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    save_test_offers(data_dir)
+    fake_planner(monkeypatch, FakeModel.text("Nej."), FakeModel.text("Nej."))
+    result = runner.invoke(app, ["plan", "new", "--start", "2026-12-20"])
+    assert result.exit_code == 1
+    assert "FAILED: the fake model has no replies left" in result.stderr
+
+
+def test_plan_show_without_plans(data_dir: Path) -> None:
+    result = runner.invoke(app, ["plan", "show"])
+    assert result.exit_code == 1
+    assert "No plans yet" in result.stderr
+    assert runner.invoke(app, ["plan", "show", "3"]).stderr.strip() == "No such plan."

@@ -1,11 +1,12 @@
 from decimal import Decimal
 
 import pytest
-from planning import catalogue, dish, item, offer_id, servings, valid_plan
+from planning import START, catalogue, dish, item, offer, offer_id, servings, valid_plan
 
 from gusteau.offers.models import Chain
-from gusteau.planner import Dimension, Quantity, WeekPlan, shopping_list
+from gusteau.planner import Catalogue, Dimension, Quantity, WeekPlan, shopping_list
 from gusteau.planner.costing import OfferLine, unit_problem
+from gusteau.preferences import Preferences
 
 
 def line_for(name: str, *ingredients: tuple[float, str]) -> OfferLine:
@@ -29,6 +30,17 @@ def line_for(name: str, *ingredients: tuple[float, str]) -> OfferLine:
 def test_price_per_kg_for_a_package_of_about_900_g() -> None:
     line = line_for("Kycklingfilé", (600, "g"))
     assert (line.packages, line.cost, line.approximate) == (1, Decimal("80.91"), True)
+
+
+def test_a_package_size_range_counts_its_low_end_and_is_approximate() -> None:
+    salmon = offer(Chain.COOP, "Laxfilé", "199 kr/kg", "500-650 g", category="Fisk")
+    cat = Catalogue.build([salmon], START, Preferences())
+    plan = WeekPlan(
+        summary="",
+        dishes=[dish("Lax", servings("sunday dinner"), [item("lax", 1, "förp", "c1")])],
+    )
+    [line] = shopping_list(plan, cat.offers).offers
+    assert (line.packages, line.cost, line.approximate) == (1, Decimal("99.50"), True)
 
 
 def test_amounts_in_different_units_add_up() -> None:

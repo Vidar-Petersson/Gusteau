@@ -14,7 +14,7 @@ from gusteau.planner.quantity import format_number, to_quantity
         ("Ca. 1,2 kg", "1200", Dimension.MASS, True),
         ("1 kg", "1000", Dimension.MASS, False),
         ("3 hg", "300", Dimension.MASS, False),
-        ("500-650 g", "500", Dimension.MASS, False),
+        ("500-650 g", "500", Dimension.MASS, True),
         ("1,5 l", "1500", Dimension.VOLUME, False),
         ("33 cl", "330", Dimension.VOLUME, False),
         ("6x33 cl", "1980", Dimension.VOLUME, False),

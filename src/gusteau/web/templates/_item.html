@@ -1,0 +1,7 @@
+<li>
+  <form method="post" action="/plans/{{ plan_id }}/bought" hx-post="/plans/{{ plan_id }}/bought" hx-target="closest li" hx-swap="outerHTML">
+    <input type="hidden" name="item" value="{{ item.key }}">
+    <input type="hidden" name="bought" value="{{ 'false' if is_bought else 'true' }}">
+    <button type="submit" class="tick" aria-pressed="{{ 'true' if is_bought else 'false' }}">{{ item.text }}</button>
+  </form>
+</li>

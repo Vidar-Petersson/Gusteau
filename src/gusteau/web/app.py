@@ -25,7 +25,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from gusteau.config import Settings
 from gusteau.offers import ica
 from gusteau.web.bookmarklet import IMPORT_PATH
-from gusteau.web.routes import home, offers, pantry, preferences
+from gusteau.web.routes import home, offers, pantry, plans, preferences
 
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -72,6 +72,6 @@ def create_app(
         return await call_next(request)
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
-    for module in (home, offers, preferences, pantry):
+    for module in (home, plans, offers, preferences, pantry):
         app.include_router(module.router)
     return app

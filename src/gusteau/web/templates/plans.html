@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Plans{% endblock %}
+{% block content %}
+<h1>Plans</h1>
+{% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
+{% if plans %}
+<table>
+  <thead><tr><th>Week from</th><th>Dishes</th><th>Planned</th></tr></thead>
+  <tbody>
+    {% for plan in plans %}
+    <tr>
+      <td><a href="/plans/{{ plan.id }}">{{ plan.start.isoformat() }}</a></td>
+      <td>{{ plan.dishes | join(", ") }}</td>
+      <td><small>{{ plan.created_at.strftime("%Y-%m-%d %H:%M") }} by {{ plan.source }}</small></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No plans yet. Plan a week with <code>gusteau plan new</code>.</p>
+{% endif %}
+{% endblock %}

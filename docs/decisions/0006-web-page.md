@@ -54,7 +54,19 @@ scheduled run comes in M6.
 
    Reading pages is still allowed from anywhere, so a link from elsewhere works.
 
-6. **The interface is in English; the plan stays in Swedish.** The code, the
+6. **The ICA bookmarklet submits an ordinary form in a new tab.** It finds the
+   `weeklyOffers` list in the page's `window.__INITIAL_DATA__` and posts it, with the
+   page address, to `/offers/ica`. This settles the open detail in decision record 0002:
+   a background `fetch()` from an HTTPS page to a local HTTP server can be stopped by
+   mixed-content rules, CORS, the page's content security policy and the browser's
+   local-network protection, while a page is allowed to navigate to another site. The
+   path accepts posts from `https://www.ica.se` only. The store comes from the page
+   address and must match `GUSTEAU_ICA_STORE_ID` if that is set. Uploading a saved page
+   stays as the fallback, and both end in the same parser as `gusteau offers import`.
+   A week is sent as one form field of a few hundred kilobytes, so the import reads forms
+   of up to 20 MB instead of Starlette's default 1 MB per field.
+
+7. **The interface is in English; the plan stays in Swedish.** The code, the
    documentation and the repository are in English, so the page matches them. The weekly
    plan is read in the kitchen and in the shop next to Swedish product names, so it stays
    Swedish.

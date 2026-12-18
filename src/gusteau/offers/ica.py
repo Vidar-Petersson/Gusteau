@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 from datetime import date
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ValidationError
 
@@ -133,3 +134,15 @@ def parse_offers(page: str, store_id: str) -> list[Offer]:
 def offers_url(store_id: str) -> str:
     """The store's offers page, to open in a browser."""
     return f"{ORIGIN}/erbjudanden/{store_id}/"
+
+
+_STORE_PAGE = re.compile(r"/erbjudanden/(?P<store>[^/]+)/?")
+
+
+def store_id_from_url(url: str) -> str | None:
+    """The store id in an offers page address, or None if it is not one."""
+    parts = urlsplit(url)
+    if f"{parts.scheme}://{parts.netloc}" != ORIGIN:
+        return None
+    match = _STORE_PAGE.fullmatch(parts.path)
+    return match["store"] if match else None

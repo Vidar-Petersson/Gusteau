@@ -50,3 +50,19 @@ def test_missing_offers_key_is_a_clear_error() -> None:
 
 def test_offers_url() -> None:
     assert ica.offers_url("ica-exempel-123") == "https://www.ica.se/erbjudanden/ica-exempel-123/"
+
+
+@pytest.mark.parametrize(
+    ("url", "store_id"),
+    [
+        ("https://www.ica.se/erbjudanden/ica-exempel-123/", "ica-exempel-123"),
+        ("https://www.ica.se/erbjudanden/ica-exempel-123", "ica-exempel-123"),
+        ("https://www.ica.se/erbjudanden/ica-exempel-123/?filter=frukt", "ica-exempel-123"),
+        ("https://www.ica.se/erbjudanden/", None),
+        ("https://www.ica.se/recept/ica-exempel-123/", None),
+        ("https://evil.example/erbjudanden/ica-exempel-123/", None),
+        ("http://www.ica.se/erbjudanden/ica-exempel-123/", None),
+    ],
+)
+def test_store_id_from_url(url: str, store_id: str | None) -> None:
+    assert ica.store_id_from_url(url) == store_id

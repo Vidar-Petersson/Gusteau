@@ -16,13 +16,16 @@ from collections.abc import Awaitable, Callable, Iterable, Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from gusteau.config import Settings
-from gusteau.web.routes import home, pantry, preferences
+from gusteau.offers import ica
+from gusteau.web.bookmarklet import IMPORT_PATH
+from gusteau.web.routes import home, offers, pantry, preferences
 
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -43,16 +46,19 @@ def create_app(
     settings: Settings | None = None,
     allowed_hosts: Iterable[str] = LOOPBACK_HOSTS,
     cross_site: Mapping[str, str] | None = None,
+    http_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
     """The web application.
 
     ``allowed_hosts`` are the host names the page may be reached by. ``cross_site`` maps a
     path to the one other site (an origin such as ``https://www.example.com``) that may
-    send changes to it.
+    send changes to it; by default only the ICA bookmarklet's path, from ica.se.
+    ``http_transport`` replaces the network when fetching offers, for tests.
     """
-    cross_site = dict(cross_site or {})
+    cross_site = dict(cross_site if cross_site is not None else {IMPORT_PATH: ica.ORIGIN})
     app = FastAPI(title="Gusteau", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings or Settings()
+    app.state.http_transport = http_transport
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
 
     @app.middleware("http")
@@ -66,6 +72,6 @@ def create_app(
         return await call_next(request)
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
-    for module in (home, preferences, pantry):
+    for module in (home, offers, preferences, pantry):
         app.include_router(module.router)
     return app

@@ -84,7 +84,7 @@ uv run gusteau season                         # Swedish produce in season this m
 
 ica.se blocks scripts, so Gusteau cannot download ICA's page itself. Instead, open the
 offers page in your browser, save it (Ctrl+S, "Webpage, HTML only" is enough) and import
-the file. Once the web page (M5) exists, a one-click bookmarklet will replace this step.
+the file. The [web page](#web-page) makes this one click with a bookmarklet.
 [Decision record 0002](docs/decisions/0002-ica-offers-from-the-browser.md) explains the
 choice.
 
@@ -111,9 +111,11 @@ reopens with the error at the top.
 uv run gusteau web                   # then open http://127.0.0.1:8000/
 ```
 
-The web page edits the same preferences and pantry as the commands above, and shows how
-many offers are saved. It works without JavaScript; with it, small parts of a page update
-in place. There is no login, so it listens on this computer only. `--host 0.0.0.0` makes
+The web page edits the same preferences and pantry as the commands above, fetches Coop's
+offers, and imports ICA's. For ICA, drag the *Send to Gusteau* link on the Offers page to
+your bookmarks bar, open your store's offers page on ica.se and click the bookmark: the
+offers open in Gusteau in a new tab. Uploading a saved page works too. The page works
+without JavaScript; with it, small parts of a page update in place. There is no login, so it listens on this computer only. `--host 0.0.0.0` makes
 it reachable from your network, and then anyone on that network can change your data.
 
 ### Language models

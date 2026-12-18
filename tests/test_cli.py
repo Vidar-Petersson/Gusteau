@@ -237,3 +237,32 @@ def test_plan_show_without_plans(data_dir: Path) -> None:
     assert result.exit_code == 1
     assert "No plans yet" in result.stderr
     assert runner.invoke(app, ["plan", "show", "3"]).stderr.strip() == "No such plan."
+
+
+# --- web -------------------------------------------------------------------------------
+
+
+def run_web(monkeypatch: pytest.MonkeyPatch, *args: str) -> tuple[dict[str, object], str]:
+    """Run `gusteau web` with uvicorn replaced; returns what uvicorn got and stderr."""
+    called: dict[str, object] = {}
+
+    def fake_run(app: object, host: str, port: int) -> None:
+        called.update(app=app, host=host, port=port)
+
+    monkeypatch.setattr("gusteau.cli.uvicorn.run", fake_run)
+    result = runner.invoke(app, ["web", *args])
+    assert result.exit_code == 0, result.output
+    return called, result.stderr
+
+
+def test_web_listens_on_this_computer_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    called, stderr = run_web(monkeypatch)
+    assert (called["host"], called["port"]) == ("127.0.0.1", 8000)
+    assert "http://127.0.0.1:8000/" in stderr
+    assert "Warning" not in stderr
+
+
+def test_web_warns_when_others_can_reach_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    called, stderr = run_web(monkeypatch, "--host", "0.0.0.0", "--port", "9000")
+    assert (called["host"], called["port"]) == ("0.0.0.0", 9000)
+    assert "no login" in stderr

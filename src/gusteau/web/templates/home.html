@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<article>
+  <header><strong>Offers valid today</strong></header>
+  <ul>
+    {% for chain, count in offers %}
+    <li>{{ chain.value | upper }}: {{ count }} offers</li>
+    {% endfor %}
+  </ul>
+  <footer>
+    <small>Fetch Coop's offers with <code>gusteau offers fetch</code>; import ICA's with
+    <code>gusteau offers import ica &lt;file&gt;</code>.</small>
+  </footer>
+</article>
+<article>
+  <header><strong>Pantry</strong></header>
+  {% if pantry %}
+  <p>{{ pantry | length }} items at home, left off the shopping list.</p>
+  {% else %}
+  <p>The pantry is empty.</p>
+  {% endif %}
+  <footer><a href="/pantry">Edit the pantry</a> · <a href="/preferences">Edit preferences</a></footer>
+</article>
+{% endblock %}

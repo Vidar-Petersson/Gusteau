@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ view.title }}{% endblock %}
+{% block content %}
+<article lang="sv">
+  <h1>{{ view.title }}</h1>
+  {% if view.summary %}<p>{{ view.summary }}</p>{% endif %}
+  <div class="overflow-auto">
+    <table class="striped">
+      <thead><tr>{% for cell in view.week_header %}<th>{{ cell }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in view.week %}
+        <tr><th scope="row">{{ row[0] }}</th>{% for cell in row[1:] %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Matlagning</h2>
+  <ul>
+    {% for day in view.cooking %}
+    <li><strong>{{ day.when }}</strong> ({{ day.minutes }} min): {{ day.dishes | join("; ") }}</li>
+    {% endfor %}
+    {% if view.fresh %}<li><strong>Görs färskt vid måltiden:</strong> {{ view.fresh }}</li>{% endif %}
+  </ul>
+
+  <h2 id="shopping">Inköpslista</h2>
+  {% for section in view.shopping %}
+  <h3>{{ section.name }}</h3>
+  <ul class="shopping">
+    {% for item in section.items %}
+    {% with is_bought = item.key in bought %}{% include "_item.html" %}{% endwith %}
+    {% endfor %}
+  </ul>
+  {% if section.total %}<p>{{ section.total }}</p>{% endif %}
+  {% endfor %}
+  <p><strong>{{ view.total }}</strong>{{ view.total_note }}.</p>
+
+  <h2>Recept</h2>
+  {% for recipe in view.recipes %}
+  <details>
+    <summary>{{ recipe.name }}</summary>
+    <p><small>{{ recipe.about }}</small></p>
+    <ul>{% for ingredient in recipe.ingredients %}<li>{{ ingredient }}</li>{% endfor %}</ul>
+    <ol>{% for step in recipe.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+  </details>
+  {% endfor %}
+
+  <footer><small>Planerad av {{ view.source }}. <a href="/plans/{{ plan_id }}.md" lang="en">Markdown</a></small></footer>
+</article>
+{% endblock %}

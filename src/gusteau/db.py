@@ -70,6 +70,14 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX plan_start ON plan (start);
     """,
+    # 5: what has been bought from a plan's shopping list, ticked off on the web page.
+    """
+    CREATE TABLE plan_bought (
+        plan_id     INTEGER NOT NULL REFERENCES plan(id) ON DELETE CASCADE,
+        item        TEXT NOT NULL,  -- the shopping-list line's key, e.g. "offer:c3"
+        PRIMARY KEY (plan_id, item)
+    );
+    """,
 ]
 
 

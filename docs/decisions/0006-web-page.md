@@ -77,6 +77,13 @@ scheduled run comes in M6.
    plan is read in the kitchen and in the shop next to Swedish product names, so it stays
    Swedish.
 
+8. **A plan is laid out once, as text, and shown as Markdown or HTML.** `plan_view`
+   works out every line of a plan (the week, cooking days, shopping list, recipes), and
+   `render_plan` and the web page only arrange it. The command line and the page cannot
+   drift apart, and the shopping list's lines get stable keys (`offer:c3`, `other:lök`)
+   that the page uses to remember what has been bought (`plan_bought`, migration 5).
+   Each line is a small form with a button, so ticking works without JavaScript too.
+
 ## Consequences
 
 - The web page and the command line share the models and the database, so neither can

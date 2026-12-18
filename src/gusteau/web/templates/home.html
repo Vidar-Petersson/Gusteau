@@ -3,6 +3,15 @@
 {% block content %}
 <h1>Overview</h1>
 <article>
+  <header><strong>This week</strong></header>
+  {% if latest %}
+  <p><a href="/plans/{{ latest[0] }}">The plan for the week from {{ latest[1].start.isoformat() }}</a>:
+  {{ latest[1].plan.dishes | map(attribute="name") | join(", ") }}.</p>
+  {% else %}
+  <p>No plans yet. Plan a week with <code>gusteau plan new</code>.</p>
+  {% endif %}
+</article>
+<article>
   <header><strong>Offers valid today</strong></header>
   <ul>
     {% for chain, count in offers %}

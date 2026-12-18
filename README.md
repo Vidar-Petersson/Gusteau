@@ -111,8 +111,9 @@ reopens with the error at the top.
 uv run gusteau web                   # then open http://127.0.0.1:8000/
 ```
 
-The web page edits the same preferences and pantry as the commands above, fetches Coop's
-offers, and imports ICA's. For ICA, drag the *Send to Gusteau* link on the Offers page to
+The web page shows saved plans, edits the same preferences and pantry as the commands
+above, fetches Coop's offers, and imports ICA's. A plan's shopping list can be ticked off
+line by line in the shop, on a phone on the same network if you start it with `--host`. For ICA, drag the *Send to Gusteau* link on the Offers page to
 your bookmarks bar, open your store's offers page on ica.se and click the bookmark: the
 offers open in Gusteau in a new tab. Uploading a saved page works too. The page works
 without JavaScript; with it, small parts of a page update in place. There is no login, so it listens on this computer only. `--host 0.0.0.0` makes
@@ -236,7 +237,7 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M2** Seasonal produce table, pantry and preferences
 - [x] **M3** LLM layer: Claude and Ollama with tool calling
 - [x] **M4** Weekly planner: recipes and shopping list per store with cost
-- [ ] **M5** Web page for setup and preferences
+- [x] **M5** Web page for setup and preferences
 - [ ] **M6** Weekly email and scheduled run
 - [ ] Later: evals, Docker, deployment to a Raspberry Pi
 

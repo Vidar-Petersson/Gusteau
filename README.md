@@ -105,6 +105,17 @@ uv run gusteau pantry list
 A comment in the YAML explains each preference. If you save an invalid value, the file
 reopens with the error at the top.
 
+### Web page
+
+```bash
+uv run gusteau web                   # then open http://127.0.0.1:8000/
+```
+
+The web page edits the same preferences and pantry as the commands above, and shows how
+many offers are saved. It works without JavaScript; with it, small parts of a page update
+in place. There is no login, so it listens on this computer only. `--host 0.0.0.0` makes
+it reachable from your network, and then anyone on that network can change your data.
+
 ### Language models
 
 Gusteau uses Claude by default, which needs credentials from the

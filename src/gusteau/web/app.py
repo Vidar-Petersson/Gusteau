@@ -12,7 +12,7 @@ cheap checks keep other websites out even so:
   another site is refused, except on the few paths meant for it.
 """
 
-from collections.abc import Awaitable, Callable, Collection, Iterable
+from collections.abc import Awaitable, Callable, Iterable, Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -42,13 +42,15 @@ def _from_this_site(request: Request) -> bool:
 def create_app(
     settings: Settings | None = None,
     allowed_hosts: Iterable[str] = LOOPBACK_HOSTS,
-    cross_site_paths: Collection[str] = (),
+    cross_site: Mapping[str, str] | None = None,
 ) -> FastAPI:
     """The web application.
 
-    ``allowed_hosts`` are the host names the page may be reached by. ``cross_site_paths``
-    accept changes sent from other sites.
+    ``allowed_hosts`` are the host names the page may be reached by. ``cross_site`` maps a
+    path to the one other site (an origin such as ``https://www.example.com``) that may
+    send changes to it.
     """
+    cross_site = dict(cross_site or {})
     app = FastAPI(title="Gusteau", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings or Settings()
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
@@ -57,12 +59,10 @@ def create_app(
     async def refuse_cross_site_changes(  # pyright: ignore[reportUnusedFunction]
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        if (
-            request.method not in SAFE_METHODS
-            and request.url.path not in cross_site_paths
-            and not _from_this_site(request)
-        ):
-            return PlainTextResponse("Changes from other sites are not accepted.", 403)
+        if request.method not in SAFE_METHODS and not _from_this_site(request):
+            welcome = cross_site.get(request.url.path)
+            if welcome is None or request.headers.get("origin") != welcome:
+                return PlainTextResponse("Changes from other sites are not accepted.", 403)
         return await call_next(request)
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

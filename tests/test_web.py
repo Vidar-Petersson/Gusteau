@@ -233,12 +233,18 @@ def test_a_change_typed_by_hand_or_from_the_same_origin_is_accepted(settings: Se
         assert client.post("/pantry", data={"names": "b"}, headers=origin).status_code == 303
 
 
-def test_paths_meant_for_other_sites_accept_them(settings: Settings) -> None:
-    app = create_app(settings, allowed_hosts=["testserver"], cross_site_paths={"/pantry"})
-    with TestClient(app, headers={"Sec-Fetch-Site": "cross-site"}) as client:
-        assert (
-            client.post("/pantry", data={"names": "a"}, follow_redirects=False).status_code == 303
-        )
+def test_a_path_meant_for_one_other_site_accepts_only_that_site(settings: Settings) -> None:
+    app = create_app(
+        settings, allowed_hosts=["testserver"], cross_site={"/pantry": "https://shop.example"}
+    )
+    cross_site = {"Sec-Fetch-Site": "cross-site"}
+    with TestClient(app, headers=cross_site, follow_redirects=False) as client:
+        friend = {"Origin": "https://shop.example"}
+        assert client.post("/pantry", data={"names": "a"}, headers=friend).status_code == 303
+        stranger = {"Origin": "https://evil.example"}
+        assert client.post("/pantry", data={"names": "b"}, headers=stranger).status_code == 403
+        assert client.post("/pantry", data={"names": "c"}).status_code == 403  # no Origin
+    assert pantry(settings) == ["a"]
 
 
 def test_other_host_names_are_refused(settings: Settings) -> None:

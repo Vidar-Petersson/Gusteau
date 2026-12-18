@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Offers{% endblock %}
+{% block content %}
+<h1>Offers</h1>
+{% if outcome %}
+<p class="{{ 'notice' if outcome.ok else 'error' }}" role="{{ 'status' if outcome.ok else 'alert' }}">{{ outcome.message }}</p>
+{% endif %}
+<p>
+  Valid today:
+  {% for chain, count in counts %}{{ chain.value | upper }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}.
+</p>
+
+<article>
+  <header><strong>ICA</strong></header>
+  <p>ica.se does not let programs read its offers, so they come from your browser.</p>
+  <h3>With the bookmarklet</h3>
+  <ol>
+    <li>Drag this link to your bookmarks bar: <a href="{{ bookmarklet }}" role="button" class="outline" draggable="true">Send to Gusteau</a></li>
+    <li>Open {% if ica_page %}<a href="{{ ica_page }}" target="_blank" rel="noopener">your ICA store's offers page</a>{% else %}your ICA store's offers page{% endif %}.</li>
+    <li>Click <em>Send to Gusteau</em> in the bookmarks bar. The result opens here in a new tab.</li>
+  </ol>
+  <h3>With a saved page</h3>
+  <p>Save the offers page (Ctrl+S, "Webpage, HTML only") and choose the file:</p>
+  <form method="post" action="/offers/ica/upload" enctype="multipart/form-data">
+    <fieldset role="group">
+      <input type="file" name="page" accept=".html,.htm,text/html" aria-label="Saved ICA offers page">
+      <button type="submit">Import</button>
+    </fieldset>
+  </form>
+</article>
+
+<article>
+  <header><strong>Coop</strong></header>
+  {% if coop_configured %}
+  <form method="post" action="/offers/coop">
+    <button type="submit">Fetch this week's Coop offers</button>
+  </form>
+  {% else %}
+  <p>No Coop store configured. Set <code>GUSTEAU_COOP_LEDGER</code> in <code>.env</code>.</p>
+  {% endif %}
+</article>
+{% endblock %}

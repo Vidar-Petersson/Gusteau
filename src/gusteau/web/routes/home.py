@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from gusteau.offers import Chain
 from gusteau.offers.repository import current_offers
 from gusteau.pantry import list_pantry
+from gusteau.planner import load_plan
 from gusteau.web.pages import database, render
 
 router = APIRouter()
@@ -19,9 +20,14 @@ def overview(request: Request) -> HTMLResponse:
     with database(request) as conn:
         offers = current_offers(conn, on=date.today())
         pantry = list_pantry(conn)
+        latest = load_plan(conn)
     counts = Counter(offer.chain for offer in offers)
     return render(
         request,
         "home.html",
-        {"offers": [(chain, counts[chain]) for chain in Chain], "pantry": pantry},
+        {
+            "offers": [(chain, counts[chain]) for chain in Chain],
+            "pantry": pantry,
+            "latest": latest,
+        },
     )

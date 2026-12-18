@@ -1,6 +1,7 @@
 """Saved plans, kept so a plan can be shown again and the next one can vary from it."""
 
 import sqlite3
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict
@@ -60,3 +61,45 @@ def recent_dishes(conn: sqlite3.Connection, start: date, days: int = 14) -> list
         for dish in SavedPlan.model_validate_json(row["data"]).plan.dishes:
             names.setdefault(dish.name.casefold(), dish.name)
     return list(names.values())
+
+
+@dataclass(frozen=True, slots=True)
+class PlanListing:
+    id: int
+    created_at: datetime
+    start: date
+    source: str
+    dishes: tuple[str, ...]
+
+
+def list_plans(conn: sqlite3.Connection, limit: int = 50) -> list[PlanListing]:
+    """The latest saved plans, newest first."""
+    rows = conn.execute(
+        "SELECT id, created_at, start, source, data FROM plan ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
+    return [
+        PlanListing(
+            id=row["id"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+            start=date.fromisoformat(row["start"]),
+            source=row["source"],
+            dishes=tuple(d.name for d in SavedPlan.model_validate_json(row["data"]).plan.dishes),
+        )
+        for row in rows
+    ]
+
+
+def bought_items(conn: sqlite3.Connection, plan_id: int) -> set[str]:
+    """Keys of the shopping-list lines ticked off for a plan."""
+    rows = conn.execute("SELECT item FROM plan_bought WHERE plan_id = ?", (plan_id,))
+    return {row["item"] for row in rows}
+
+
+def mark_bought(conn: sqlite3.Connection, plan_id: int, item: str, bought: bool) -> None:
+    with conn:
+        if bought:
+            conn.execute(
+                "INSERT OR IGNORE INTO plan_bought (plan_id, item) VALUES (?, ?)", (plan_id, item)
+            )
+        else:
+            conn.execute("DELETE FROM plan_bought WHERE plan_id = ? AND item = ?", (plan_id, item))

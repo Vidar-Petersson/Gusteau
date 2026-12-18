@@ -14,7 +14,7 @@
     <nav>
       <ul><li><strong><a href="/" class="contrast">Gusteau</a></strong></li></ul>
       <ul>
-        {% for path, label in [("/", "Overview"), ("/preferences", "Preferences"), ("/pantry", "Pantry")] %}
+        {% for path, label in [("/", "Overview"), ("/offers", "Offers"), ("/preferences", "Preferences"), ("/pantry", "Pantry")] %}
         <li><a href="{{ path }}" {% if request.url.path == path %}aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
       </ul>

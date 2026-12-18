@@ -11,3 +11,4 @@ record that supersedes the old one, so the history of the reasoning is kept.
 | [0003](0003-preferences-and-pantry.md) | Preferences, pantry and seasonal data |
 | [0004](0004-llm-layer.md) | The LLM layer: one interface, Claude and a local model |
 | [0005](0005-weekly-planner.md) | The weekly planner: the model chooses, code checks and counts |
+| [0006](0006-web-page.md) | The web page: server-rendered, no login, guarded against other sites |

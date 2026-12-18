@@ -1,0 +1,27 @@
+<section id="pantry">
+  <form method="post" action="/pantry" hx-post="/pantry" hx-target="#pantry" hx-swap="outerHTML">
+    <fieldset role="group">
+      <input type="text" name="names" placeholder="e.g. ris, olivolja, salt" aria-label="Items to add, separated by commas" autofocus>
+      <button type="submit">Add</button>
+    </fieldset>
+  </form>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+  {% if items %}
+  <ul class="pantry">
+    {% for item in items %}
+    <li>
+      <span>{{ item }}</span>
+      <form method="post" action="/pantry/remove" hx-post="/pantry/remove" hx-target="#pantry" hx-swap="outerHTML">
+        <input type="hidden" name="name" value="{{ item }}">
+        <button type="submit" class="outline secondary" aria-label="Remove {{ item }}">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/pantry/clear" hx-post="/pantry/clear" hx-target="#pantry" hx-swap="outerHTML" hx-confirm="Remove everything from the pantry?">
+    <button type="submit" class="outline secondary">Empty the pantry</button>
+  </form>
+  {% else %}
+  <p>The pantry is empty.</p>
+  {% endif %}
+</section>

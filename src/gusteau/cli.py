@@ -6,6 +6,7 @@ from typing import Annotated
 
 import httpx
 import typer
+import uvicorn
 
 from gusteau import __version__, db
 from gusteau.config import Backend, Settings
@@ -29,6 +30,7 @@ from gusteau.preferences import (
     to_yaml,
 )
 from gusteau.seasonal import Availability, produce_by_availability
+from gusteau.web import LOOPBACK_HOSTS, create_app
 
 app = typer.Typer(
     help="Gusteau: plan a week of meals from local supermarket offers.",
@@ -72,6 +74,25 @@ def config() -> None:
     for name, value in settings.model_dump().items():
         typer.echo(f"{name} = {value}")
     typer.echo(f"db_path = {settings.db_path}")
+
+
+@app.command()
+def web(
+    host: Annotated[str, typer.Option(help="Address to listen on.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port to listen on.")] = 8000,
+) -> None:
+    """Start the web page for preferences and the pantry."""
+    allowed = list(LOOPBACK_HOSTS)
+    if host not in allowed:
+        typer.echo(
+            f"Warning: Gusteau has no login, so anyone who can reach {host}:{port} "
+            "can change your preferences and pantry.",
+            err=True,
+        )
+        allowed = ["*"] if host in ("0.0.0.0", "::") else [*allowed, host]
+    shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    typer.echo(f"Gusteau is at http://{shown}:{port}/ (Ctrl+C to stop).", err=True)
+    uvicorn.run(create_app(Settings(), allowed_hosts=allowed), host=host, port=port)
 
 
 # --- offers ----------------------------------------------------------------------------

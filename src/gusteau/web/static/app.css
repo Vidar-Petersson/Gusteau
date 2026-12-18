@@ -1,0 +1,18 @@
+/* Small additions to Pico.css. */
+.error { color: var(--pico-del-color); }
+.notice { color: var(--pico-ins-color); }
+fieldset label { display: inline-flex; margin-right: 1rem; }
+ul.pantry { padding: 0; }
+ul.pantry li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  padding: 0.25rem 0;
+}
+ul.pantry form { margin: 0; }
+ul.pantry button { padding: 0.25rem 0.75rem; margin: 0; }
+fieldset > small { display: block; }
+label:has(> [role="switch"]) + small { display: block; margin-bottom: var(--pico-spacing); }

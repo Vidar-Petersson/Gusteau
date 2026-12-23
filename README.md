@@ -227,10 +227,10 @@ uv run gusteau eval judge                            # Claude Opus scores every 
 uv run gusteau eval report > report.md               # the comparison as Markdown tables
 ```
 
-`eval run` and `eval judge` call real models and cost money. They stop at `--max-usd`
-(5 dollars unless you say otherwise), and carry on where they stopped if you run them
-again. A model whose price is not in `src/gusteau/llm/pricing.py` is not run, since the
-limit could not be kept.
+`eval run` and `eval judge` call real models and cost money. Once they have spent
+`--max-usd` (5 dollars unless you say otherwise) they make no more calls, and a plan or
+review that is not finished then is dropped. Run them again to carry on. A model whose
+price is not in `src/gusteau/llm/pricing.py` is not run, since the limit could not be kept.
 
 Code measures how often a plan is accepted, what the week costs, its energy and protein,
 and how varied it is; the judge scores what code cannot see. Your own scores show how far

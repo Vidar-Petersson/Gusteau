@@ -13,7 +13,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from gusteau.evals.cases import Case
-from gusteau.evals.meter import Meter, price_problem
+from gusteau.evals.meter import Meter, SpendingLimitError, price_problem
 from gusteau.evals.results import Outcome, Round, Run, append_line, read_lines
 from gusteau.llm import (
     ChatModel,
@@ -82,7 +82,10 @@ def _problems(reply: Reply, context: PlanContext, last: bool) -> tuple[str, ...]
 
 
 def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
-    """Plan one example week once. Raises LLMError if the model could not be reached."""
+    """Plan one example week once.
+
+    Raises LLMError if the model could not be reached, and passes on a SpendingLimitError.
+    """
     context = case.context()
     recorder = Meter(model)
     plan: WeekPlan | None = None
@@ -156,14 +159,14 @@ def run_cases(
     if todo and (problem := price_problem(model)):
         report(problem)
         return False
-    meter = Meter(model)  # counts what a run cost even if it fails halfway
+    meter = Meter(model, max_usd)  # counts what a run cost even if it fails halfway
     failures, missing = 0, 0
     for number, (case, repeat) in enumerate(todo, start=1):
-        if meter.spent >= max_usd:
-            report(f"Stopped: ${meter.spent:.2f} spent, and the limit is ${max_usd:.2f}.")
-            return False
         try:
             run = run_case(meter, case, repeat, label)
+        except SpendingLimitError as error:
+            report(f"Stopped: {error}")
+            return False
         except LLMError as error:
             report(f"[{number}/{len(todo)}] {case.name} #{repeat}: not counted. {error}")
             failures, missing = failures + 1, missing + 1

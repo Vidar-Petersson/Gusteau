@@ -237,13 +237,21 @@ def test_a_run_stops_at_the_spending_limit(case: Case, tmp_path: Path) -> None:
     assert "limit" in lines[-1]
 
 
-def test_a_run_that_fails_halfway_counts_towards_the_limit(case: Case, tmp_path: Path) -> None:
-    usage = Usage(output_tokens=1_000_000)
-    model = FakeModel([submit(bad_plan(case), usage)], backend="claude", model="claude-haiku-5-5")
+@pytest.mark.parametrize("name", ["test-week", "march-one-store"])
+def test_the_limit_also_holds_between_the_rounds_of_a_plan(
+    name: str, case: Case, tmp_path: Path
+) -> None:
+    # The first plan breaks a rule. The second only has too little food, so the planner would
+    # settle for it if the model could not be reached, but not if the money is spent.
+    week = {**load_cases(), case.name: case}[name]
+    first = bad_plan(week) if week is case else plain_plan(week)
+    reply = submit(first, Usage(output_tokens=1_000_000))
+    model = FakeModel([reply] * 5, backend="claude", model="claude-haiku-5-5")
     path, lines = tmp_path / "runs.jsonl", list[str]()
-    assert not run_cases(model, "claude:a", [case], 3, path, Decimal("0.4"), lines.append)
-    assert "not counted" in lines[-2]
+    assert not run_cases(model, "claude:a", [week], 3, path, Decimal("0.4"), lines.append)
+    assert len(model.requests) == 1
     assert lines[-1] == "Stopped: $0.50 spent, and the limit is $0.40."
+    assert not list(read_lines(path, Run)), "a plan cut short by the limit is not counted"
 
 
 def test_a_model_without_a_known_price_is_not_run(case: Case, tmp_path: Path) -> None:
@@ -463,6 +471,16 @@ def test_the_judge_stops_at_the_spending_limit(case: Case, tmp_path: Path) -> No
     assert "price of claude-new is unknown" in lines[-1]
     assert len(go("claude-opus-5-6").requests) == 1, "one review costs two dollars"
     assert [r.cost_usd for r in read_lines(path, Review)] == [2]
+
+
+def test_the_limit_also_holds_when_a_review_is_sent_back(case: Case, tmp_path: Path) -> None:
+    reply = FakeModel.text("Looks nice.", usage=Usage(output_tokens=100_000))
+    judge = FakeModel([reply] * 3, backend="claude", model="claude-opus-5-6")
+    path, lines = tmp_path / "reviews.jsonl", list[str]()
+    runs, cases = [a_run(case, "fake:a", 1)], {case.name: case}
+    assert not judge_runs(judge, "claude:j", runs, cases, 0, path, Decimal(1), lines.append)
+    assert len(judge.requests) == 1
+    assert lines[-1] == "Stopped: $2.00 spent, and the limit is $1.00."
 
 
 # --- a person's scores --------------------------------------------------------------------

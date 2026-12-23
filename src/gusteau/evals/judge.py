@@ -17,7 +17,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from gusteau.evals.cases import Case
-from gusteau.evals.meter import Meter, price_problem
+from gusteau.evals.meter import Meter, SpendingLimitError, price_problem
 from gusteau.evals.results import Run, append_line, read_lines
 from gusteau.llm import (
     ChatModel,
@@ -214,14 +214,14 @@ def judge_runs(
     if todo and (problem := price_problem(judge)):
         report(problem)
         return False
-    meter = Meter(judge)
+    meter = Meter(judge, max_usd)
     for number, (run, plan, control) in enumerate(todo, start=1):
         before = meter.spent
-        if before >= max_usd:
-            report(f"Stopped: ${before:.2f} spent, and the limit is ${max_usd:.2f}.")
-            return False
         try:
             scores = review(meter, plan, cases[run.case].context())
+        except SpendingLimitError as error:
+            report(f"Stopped: {error}")
+            return False
         except LLMError as error:
             report(f"Stopped: {error} Run the command again to go on.")
             return False

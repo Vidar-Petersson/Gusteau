@@ -14,6 +14,7 @@ from gusteau.editor import edit_text
 from gusteau.llm import LLMError, LoggedModel, usage_summary
 from gusteau.llm.demo import run_demo
 from gusteau.llm.factory import make_model
+from gusteau.mail import MailError, make_sender, plan_message
 from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
@@ -420,3 +421,48 @@ def plan_show(
         typer.echo("No such plan." if plan_id else "No plans yet: `gusteau plan new`.", err=True)
         raise typer.Exit(1)
     typer.echo(render_plan(found[1]))
+
+
+@plan_app.command("email")
+def plan_email(
+    plan_id: Annotated[
+        int | None, typer.Argument(help="Plan number (default: the latest).")
+    ] = None,
+    to: Annotated[
+        str | None, typer.Option(help="Send to this address instead of GUSTEAU_MAIL_TO.")
+    ] = None,
+    save: Annotated[
+        Path | None,
+        typer.Option(
+            help="Write the mail to this .eml file instead of sending it.", dir_okay=False
+        ),
+    ] = None,
+) -> None:
+    """Email a saved plan (HTML, with a plain-text copy)."""
+    settings = Settings()
+    conn = db.connect(settings.db_path)
+    try:
+        found = load_plan(conn, plan_id)
+    finally:
+        conn.close()
+    if found is None:
+        typer.echo("No such plan." if plan_id else "No plans yet: `gusteau plan new`.", err=True)
+        raise typer.Exit(1)
+    recipient = to or settings.mail_to
+    sender = settings.mail_from or settings.smtp_user
+    if save is None and not recipient:
+        typer.echo("No recipient: set GUSTEAU_MAIL_TO in .env or pass --to.", err=True)
+        raise typer.Exit(1)
+    message = plan_message(
+        found[1], sender=sender or "gusteau@localhost", to=recipient or "you@localhost"
+    )
+    if save is not None:
+        save.write_bytes(bytes(message))
+        typer.echo(f"Saved plan {found[0]} as {save}; open it in a mail program to check it.")
+        return
+    try:
+        make_sender(settings).send(message)
+    except MailError as error:
+        typer.echo(f"Not sent: {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(f"Sent plan {found[0]} to {recipient}.")

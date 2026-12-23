@@ -175,6 +175,27 @@ sizes and deals. Things that are not on offer are listed without a price, becaus
 Gusteau does not know regular prices yet. A plan with Claude Haiku 5.5 should cost
 around a cent; `gusteau llm usage` shows what each call cost.
 
+### Email
+
+Gusteau sends the plan from a mail account of its own. With Gmail: make a new account for
+Gusteau, turn on two-step verification, create an app password (Google Account, Security,
+App passwords) and put it in `.env`:
+
+```bash
+GUSTEAU_SMTP_USER=gusteau.example@gmail.com
+GUSTEAU_SMTP_PASSWORD=abcd efgh ijkl mnop     # the app password, not the account's own
+GUSTEAU_MAIL_TO=you@example.com
+```
+
+```bash
+uv run gusteau plan email                    # mail the latest plan
+uv run gusteau plan email 3 --to a@b.se      # another plan, another address
+uv run gusteau plan email --save week.eml    # write the mail to a file instead, to check it
+```
+
+The mail is the whole plan in HTML (week, cooking, shopping list, recipes), with the
+same plan as plain text for mail programs that do not show HTML.
+
 ## Development
 
 Install the Git hooks once per clone:

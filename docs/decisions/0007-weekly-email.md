@@ -1,0 +1,47 @@
+# 0007: The weekly run: Coop only, by email, from the Raspberry Pi
+
+- **Status:** accepted
+- **Date:** 2026-12-23
+- **Milestone:** M6
+
+## Context
+
+Gusteau's goal is that nobody has to think about what to cook or buy after a long day.
+So far a person runs every step: fetch the offers, plan, read the plan. M6 makes the
+week arrive by itself. ICA's offers can only come in through the user's browser (decision
+record 0002), which a scheduled run cannot do.
+
+## Decisions
+
+1. **The weekly run uses Coop only, fully automatically.** It fetches Coop's offers, plans
+   the week and mails it, with no reminder and no click. ICA's offers are used when they
+   have been imported and are still valid, but nothing waits for them. A reminder mail
+   ("send ICA's offers before Sunday") was the alternative; a step a person must remember
+   every week is the thing Gusteau is meant to remove. Getting ICA's offers without a
+   click is left as future work.
+
+2. **The mail is the whole plan in HTML, with the Markdown as its plain-text part.** It
+   is laid out from the same `plan_view` as the web page and `gusteau plan show`, so the
+   three never disagree. It works in the shop without the home network, which a link to
+   the web page would not. The HTML uses inline styles and tables, because mail programs
+   drop most of what browsers understand.
+
+3. **Sending is SMTP to Gmail with an app password, behind a `Sender` interface.** A
+   separate Gmail account for Gusteau keeps the user's own account out of it. SMTP needs
+   only the standard library; Gmail's API would need OAuth and a Google Cloud project. A
+   `FakeSender` keeps messages for tests, and another way of sending would be one class.
+
+4. **A failed run tries once more after an hour, then mails the error.** A run nobody
+   watches must never fail silently, but most failures (the API busy, a network blip)
+   pass. (Built in the next PR, with `gusteau weekly`.)
+
+5. **It runs on the Raspberry Pi, started by the operating system's scheduler.** The Pi
+   is always on, and the app stays a command plus a web server. (Set up in a later PR.)
+
+## Consequences
+
+- The week's plan uses fewer offers (one store, a few dozen food offers), so it may save
+  less than a plan with both stores.
+- Gmail's app passwords need two-step verification on the sending account.
+- The plan starts on the first cooking day, when the user shops. Coop's offer weeks run
+  Monday to Sunday, so a Sunday plan uses offers on their last valid day.

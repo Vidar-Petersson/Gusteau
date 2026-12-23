@@ -164,6 +164,17 @@ def mock_model(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaMode
     return OllamaModel(host="http://ollama.test:11434/", context_tokens=8_192, client=client)
 
 
+def test_a_long_answer_may_not_push_the_prompt_out_of_the_context() -> None:
+    sent: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json=ollama_response({"content": "Soup."}))
+
+    mock_model(handler).complete(system="", messages=[UserMessage("Hi")], max_tokens=32_000)
+    assert sent[0]["options"] == {"num_ctx": 8_192, "num_predict": 4_096}
+
+
 def test_requests_set_the_context_size_and_tools() -> None:
     sent: list[dict[str, Any]] = []
 

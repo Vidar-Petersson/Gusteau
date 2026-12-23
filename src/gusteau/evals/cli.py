@@ -14,7 +14,7 @@ from gusteau.evals.foods import load_foods
 from gusteau.evals.measures import unknown_ingredients
 from gusteau.evals.report import make_report
 from gusteau.evals.results import Run, read_lines
-from gusteau.evals.runner import prompt_fingerprint, run_cases
+from gusteau.evals.runner import is_current, run_cases
 from gusteau.llm import ChatModel, LoggedModel
 from gusteau.llm.factory import make_model
 
@@ -50,11 +50,13 @@ def _cases(names: list[str] | None) -> list[Case]:
 
 def _current_runs(settings: Settings, cases: list[Case]) -> list[Run]:
     """The saved runs of ``cases`` made with today's prompt. Says how many are older."""
-    current = {case.name: prompt_fingerprint(case) for case in cases}
-    runs = [run for run in read_lines(_runs_file(settings), Run) if run.case in current]
-    kept = [run for run in runs if run.fingerprint == current[run.case]]
+    names = {case.name: case for case in cases}
+    runs = [run for run in read_lines(_runs_file(settings), Run) if run.case in names]
+    kept = [run for run in runs if is_current(run, names[run.case])]
     if old := len(runs) - len(kept):
-        typer.echo(f"Left out {old} runs made with an older prompt or week.", err=True)
+        typer.echo(
+            f"Left out {old} runs made with an older prompt, week or output limit.", err=True
+        )
     if not kept:
         typer.echo("No results yet: `gusteau eval run`.", err=True)
         raise typer.Exit(1)

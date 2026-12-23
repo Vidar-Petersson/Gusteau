@@ -139,6 +139,12 @@ def from_claude_message(response: ClaudeMessage) -> Reply:
     )
 
 
+TIMEOUT_SECONDS = 600.0
+"""The SDK's own default, but said out loud: otherwise the SDK refuses a request with room
+for more than some 21,000 tokens unless it is streamed, on the assumption that it may take
+over ten minutes. In the evals, Haiku and Sonnet wrote 32,000 in less than four."""
+
+
 class ClaudeModel:
     """A ``ChatModel`` backed by the Claude API."""
 
@@ -185,6 +191,7 @@ class ClaudeModel:
                 tools=[tool_param(tool) for tool in tools] if tools else anthropic.omit,
                 cache_control={"type": "ephemeral"},
                 output_config=output_config,
+                timeout=TIMEOUT_SECONDS,
             )
         except anthropic.APIError as error:
             raise LLMError(_explain(error, self.model)) from error

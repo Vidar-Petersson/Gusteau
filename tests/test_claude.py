@@ -170,6 +170,7 @@ def test_requests_cache_the_system_prompt_and_the_conversation() -> None:
     ]
     assert sent["cache_control"] == {"type": "ephemeral"}
     assert sent["output_config"] is anthropic.omit
+    assert sent["timeout"], "without one the SDK refuses a large max_tokens"
     assert [tool["name"] for tool in sent["tools"]] == ["produce_in_season"]
 
 

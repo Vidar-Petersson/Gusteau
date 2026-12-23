@@ -17,10 +17,11 @@ from gusteau.evals.foods import Food, FoodTable, load_foods
 from gusteau.evals.measures import measure, unknown_ingredients
 from gusteau.evals.report import estimate, make_report, share_interval
 from gusteau.evals.results import Outcome, Round, Run, append_line, read_lines
-from gusteau.evals.runner import prompt_fingerprint, run_case, run_cases
+from gusteau.evals.runner import is_current, prompt_fingerprint, run_case, run_cases
 from gusteau.llm import AssistantMessage, FakeModel, Reply, StopReason, Usage
 from gusteau.offers.models import Chain, DealKind
 from gusteau.planner import Catalogue, PlanContext, Quantity, WeekPlan, check_plan
+from gusteau.planner.agent import MAX_TOKENS
 from gusteau.planner.quantity import Dimension
 from gusteau.preferences import Preferences, Weekday
 
@@ -170,6 +171,20 @@ def test_runs_already_made_are_not_made_again(case: Case, tmp_path: Path) -> Non
     assert run_cases(second, "fake:a", [case], 2, path, limit, lines.append)
     assert len(second.requests) == 1
     assert [run.repeat for run in read_lines(path, Run)] == [1, 2]
+
+
+def test_only_answers_cut_off_by_a_lower_limit_are_made_again(case: Case, tmp_path: Path) -> None:
+    path, lines = tmp_path / "runs.jsonl", list[str]()
+    cut_off = a_run(case, "fake:a", 1, ok=False)
+    cut_off = cut_off.model_copy(update={"outcome": Outcome.TRUNCATED})
+    now = cut_off.model_copy(update={"max_tokens": MAX_TOKENS, "repeat": 2})
+    for run in (cut_off, now, a_run(case, "fake:a", 3)):
+        append_line(path, run)
+    model = FakeModel([submit(good_plan(case))])
+    assert run_cases(model, "fake:a", [case], 3, path, Decimal(1), lines.append)
+    *_, made = read_lines(path, Run)
+    assert (made.repeat, made.outcome, made.max_tokens) == (1, Outcome.ACCEPTED, MAX_TOKENS)
+    assert [is_current(run, case) for run in read_lines(path, Run)] == [False, True, True, True]
 
 
 def test_a_model_that_cannot_be_reached_is_not_counted_as_a_bad_plan(

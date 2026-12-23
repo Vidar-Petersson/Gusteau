@@ -28,7 +28,8 @@ questions with numbers, and say how sure the numbers are.
 3. **Results are plans, not scores.** Each run is one JSON line in the data directory, with
    the plan in it. Scores are worked out when the report is made, so a better metric needs
    no new, paid runs. A fingerprint of the full prompt is saved too, and runs made with an
-   older prompt are left out of the comparison.
+   older prompt are left out of the comparison. If the planner's output limit is raised, only
+   the runs that the old limit cut off are made again, since the others never reached it.
 
 4. **A call that fails is not a bad plan.** If the model cannot be reached, the run is left
    out and made again next time. A plan that is rejected, refused or cut off by the

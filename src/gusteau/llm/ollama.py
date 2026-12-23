@@ -189,7 +189,11 @@ class OllamaModel:
             "model": self.model,
             "messages": to_ollama_messages(system, messages),
             "stream": False,
-            "options": {"num_ctx": self.context_tokens, "num_predict": max_tokens},
+            "options": {
+                "num_ctx": self.context_tokens,
+                # The answer shares the context with the prompt, which must not be pushed out.
+                "num_predict": min(max_tokens, self.context_tokens // 2),
+            },
         }
         if tools:
             payload["tools"] = [tool_spec(tool) for tool in tools]

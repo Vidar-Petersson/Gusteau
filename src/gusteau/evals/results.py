@@ -56,6 +56,8 @@ class Run(BaseModel):
     """Identifies the exact prompt. Runs of an older prompt or week are left out."""
     finished_at: datetime
     outcome: Outcome
+    max_tokens: int = 16_000
+    """The planner's output limit. The default is what it was before it was saved here."""
     rounds: tuple[Round, ...]
     plan: WeekPlan | None
 

@@ -40,9 +40,9 @@ SUBMIT_PLAN = Tool(
 )
 
 MAX_ROUNDS = 5
-MAX_TOKENS = 16_000
-"""Enough for a week with recipes, and below the size at which Anthropic's SDK
-insists on streaming."""
+MAX_TOKENS = 32_000
+"""A week with recipes is some 3,000 tokens; the rest is room to think. Haiku often
+thinks for more than 10,000, and with 16,000 in all one answer in four was cut off."""
 
 _REMINDER = "Call submit_plan with the whole plan. Do not answer in text."
 

@@ -29,7 +29,7 @@ from gusteau.llm import (
     price_is_known,
 )
 from gusteau.planner import PlanContext, WeekPlan, check_plan
-from gusteau.planner.agent import MAX_ROUNDS, SUBMIT_PLAN, PlanError, make_plan
+from gusteau.planner.agent import MAX_ROUNDS, MAX_TOKENS, SUBMIT_PLAN, PlanError, make_plan
 from gusteau.planner.prompt import SYSTEM, week_message
 
 MAX_FAILURES_IN_A_ROW = 2
@@ -47,6 +47,15 @@ def prompt_fingerprint(case: Case) -> str:
         week_message(case.context(), list(case.recent)),
     ]
     return sha256("\n".join(parts).encode()).hexdigest()[:12]
+
+
+def is_current(run: Run, case: Case) -> bool:
+    """False if the planner has changed in a way that could change how the run ended.
+
+    A higher output limit only matters to an answer that was cut off by the old one.
+    """
+    outgrown = run.outcome is Outcome.TRUNCATED and run.max_tokens < MAX_TOKENS
+    return run.fingerprint == prompt_fingerprint(case) and not outgrown
 
 
 @dataclass
@@ -129,6 +138,7 @@ def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
         repeat=repeat,
         fingerprint=prompt_fingerprint(case),
         finished_at=datetime.now(UTC),
+        max_tokens=MAX_TOKENS,
         outcome=outcome,
         rounds=rounds,
         plan=plan,
@@ -156,7 +166,12 @@ def run_cases(
     it stopped. Every week is planned once before any is planned twice, so what is there
     after an interruption still covers all weeks. True if no run is missing at the end.
     """
-    done = {run.key for run in read_lines(path, Run)}
+    names = {case.name: case for case in cases}
+    done = {
+        run.key
+        for run in read_lines(path, Run)
+        if run.case in names and is_current(run, names[run.case])
+    }
     todo = [
         (case, repeat)
         for repeat in range(1, repeats + 1)

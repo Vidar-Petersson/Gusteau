@@ -243,7 +243,8 @@ local model):
 | qwen3.5:4b (Ollama) | 0/1 | 0 | 2056 | - | - | - |
 
 - **Sonnet's plans were all accepted at the first attempt.** Haiku's five misses broke no
-  known rule: the answers were longer than the planner's limit of 16,000 tokens.
+  known rule: the answers, most of them thinking, were longer than the planner's limit, which
+  was 16,000 tokens then and is 32,000 now.
 - **Haiku plans too little food.** In the two weeks with an energy goal it reached about two
   thirds of it, while Sonnet landed about a tenth above.
 - **Sonnet costs ten times as much,** which for one plan a week is about 4 dollars a year.

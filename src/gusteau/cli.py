@@ -20,8 +20,8 @@ from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
 from gusteau.offers.service import fetch_coop, keep_and_parse, now, parse_raw
 from gusteau.pantry import add_to_pantry, clear_pantry, list_pantry, remove_from_pantry
-from gusteau.planner import Catalogue, PlanContext, SavedPlan, load_plan, recent_dishes, save_plan
-from gusteau.planner.agent import PlanError, default_start, make_plan, used_offers
+from gusteau.planner import load_plan
+from gusteau.planner.agent import PlanError, default_start
 from gusteau.planner.render import render_plan
 from gusteau.preferences import (
     PreferencesError,
@@ -32,6 +32,7 @@ from gusteau.preferences import (
 )
 from gusteau.seasonal import Availability, produce_by_availability
 from gusteau.web import LOOPBACK_HOSTS, create_app
+from gusteau.weekly import RETRY_AFTER_SECONDS, NoOffersError, Weekly, plan_week
 
 app = typer.Typer(
     help="Gusteau: plan a week of meals from local supermarket offers.",
@@ -355,7 +356,9 @@ def plan_new(
         ),
     ] = None,
     backend: Annotated[Backend | None, typer.Option(help="Default: GUSTEAU_LLM_BACKEND.")] = None,
-    model: Annotated[str | None, typer.Option(help="Model name. Default: from settings.")] = None,
+    model_name: Annotated[
+        str | None, typer.Option("--model", help="Model name. Default: from settings.")
+    ] = None,
 ) -> None:
     """Plan the coming week from the offers, then print it as Markdown.
 
@@ -364,36 +367,16 @@ def plan_new(
     settings = Settings()
     conn = db.connect(settings.db_path)
     try:
-        preferences = load_preferences(conn)
-        first = start.date() if start else default_start(date.today(), preferences)
-        catalogue = Catalogue.build(current_offers(conn, on=first), first, preferences)
-        if not catalogue:
-            typer.echo(
-                f"No usable offers for {first}. Fetch them first: `gusteau offers fetch` "
-                "and `gusteau offers import ica FILE`.",
-                err=True,
-            )
-            raise typer.Exit(1)
-        context = PlanContext(first, preferences, catalogue, tuple(list_pantry(conn)))
-        typer.echo(
-            f"Planning {first} to {first + timedelta(days=6)} from {len(catalogue)} offers.",
-            err=True,
-        )
-        chat = LoggedModel(make_model(settings, backend, model), conn, purpose="plan")
-        result = make_plan(
-            chat,
-            context,
-            recent=recent_dishes(conn, first),
+        first = start.date() if start else default_start(date.today(), load_preferences(conn))
+        plan_id, saved = plan_week(
+            conn,
+            lambda: make_model(settings, backend, model_name),
+            first,
             report=lambda line: typer.echo(line, err=True),
         )
-        saved = SavedPlan(
-            start=first,
-            source=result.source,
-            plan=result.plan,
-            offers=used_offers(result.plan, catalogue),
-            preferences=preferences,
-        )
-        plan_id = save_plan(conn, saved, now())
+    except NoOffersError as error:
+        typer.echo(f"{str(error)[0].upper()}{str(error)[1:]}", err=True)
+        raise typer.Exit(1) from error
     except (LLMError, PlanError) as error:
         typer.echo(f"FAILED: {error}", err=True)
         raise typer.Exit(1) from error
@@ -464,3 +447,45 @@ def plan_email(
         typer.echo(f"Not sent: {error}", err=True)
         raise typer.Exit(1) from error
     typer.echo(f"Sent plan {found[0]} to {recipient}.")
+
+
+@app.command("weekly")
+def weekly(
+    force: Annotated[
+        bool, typer.Option(help="Plan again even if the week already has a plan.")
+    ] = False,
+    retry_after: Annotated[
+        int, typer.Option(help="Seconds to wait before the second attempt.", min=0)
+    ] = RETRY_AFTER_SECONDS,
+) -> None:
+    """The weekly run: fetch Coop's offers, plan the week and mail it.
+
+    Meant for the scheduler (cron or a systemd timer) on the cooking day's morning. The
+    week starts today if today is a batch-cooking day, else on the next one. A failed
+    attempt is tried once more after --retry-after seconds; if that fails too, the error
+    is mailed instead.
+    """
+    settings = Settings()
+    try:
+        sender = make_sender(settings)
+        if not settings.mail_to:
+            raise MailError("no recipient: set GUSTEAU_MAIL_TO in .env.")
+    except MailError as error:  # nowhere to send the plan or the error: stop now
+        typer.echo(f"Not run: {error}", err=True)
+        raise typer.Exit(1) from error
+    conn = db.connect(settings.db_path)
+    try:
+        run = Weekly(
+            settings,
+            conn,
+            make_model=lambda: make_model(settings),
+            sender=sender,
+            today=date.today(),
+            report=lambda line: typer.echo(line, err=True),
+            force=force,
+        )
+        plan_id = run.run(retry_after=retry_after)
+    finally:
+        conn.close()
+    if plan_id is None:
+        raise typer.Exit(1)

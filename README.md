@@ -196,6 +196,20 @@ uv run gusteau plan email --save week.eml    # write the mail to a file instead,
 The mail is the whole plan in HTML (week, cooking, shopping list, recipes), with the
 same plan as plain text for mail programs that do not show HTML.
 
+### The weekly run
+
+```bash
+uv run gusteau weekly            # fetch Coop's offers, plan the week, mail it
+uv run gusteau weekly --force    # plan again even if this week already has a plan
+```
+
+`gusteau weekly` is what the scheduler starts, on the morning of the first batch-cooking day
+(Sunday by default). The week starts on that day, which is also the shopping day, and
+is planned from Coop's offers plus any ICA offers you have imported that are still valid.
+If the week already has a plan, that plan is mailed instead of making a new one. A failed
+run waits an hour and tries once more; if that fails too, you get a mail saying what went
+wrong.
+
 ## Development
 
 Install the Git hooks once per clone:

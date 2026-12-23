@@ -71,6 +71,25 @@ def test_stop_reasons(claude: str, ours: StopReason) -> None:
     assert from_claude_message(response).stop is ours
 
 
+def test_an_answer_that_failed_its_schema_is_thrown_away() -> None:
+    cut_short: dict[str, Any] = {
+        "type": "tool_use",
+        "id": "toolu_01",
+        "name": "produce_in_season",
+        "input": {},
+    }
+    response = claude_response([cut_short])
+    response.stop_reason = cast(Any, "schema_enforcement_failed")
+    reply = from_claude_message(response)
+    assert reply.stop is StopReason.OTHER
+    assert reply.message.tool_calls == ()
+    assert reply.usage.output_tokens == 20  # still billed
+    # The turn is replayed as a plain "no answer", never as a tool call without a result.
+    assert to_claude_messages([reply.message]) == [
+        {"role": "assistant", "content": [{"type": "text", "text": "(no answer)"}]}
+    ]
+
+
 def test_claude_turns_are_replayed_unchanged_with_their_thinking() -> None:
     turn = from_claude_message(TOOL_TURN).message
     [_, assistant] = to_claude_messages([UserMessage("Dinner?"), turn])

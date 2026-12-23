@@ -1,7 +1,7 @@
 """What a model call costs, computed from its token counts.
 
 Prices are US dollars per million tokens, copied from Anthropic's price list on
-2026-12-15 (https://platform.claude.com/docs/en/about-claude/pricing). Check that page
+2026-12-23 (https://platform.claude.com/docs/en/about-claude/pricing). Check that page
 when adding a model. A local model costs nothing per call.
 """
 
@@ -59,7 +59,9 @@ CLAUDE_PRICES: dict[str, _ModelPrices] = {
         long_prompt=_price("0.50", "0.625", "0.05", "2.50"),
     ),
     "claude-sonnet-5-5": _ModelPrices(_price("2", "2.50", "0.10", "10")),
+    "claude-sonnet-5-6": _ModelPrices(_price("2", "2.50", "0.10", "10")),
     "claude-opus-5-5": _ModelPrices(_price("4", "5", "0.20", "20")),
+    "claude-opus-5-6": _ModelPrices(_price("4", "5", "0.20", "20")),
 }
 
 FREE_BACKENDS = frozenset({"ollama", "fake"})

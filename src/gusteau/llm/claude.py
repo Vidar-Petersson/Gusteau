@@ -107,11 +107,18 @@ def to_claude_messages(messages: Sequence[Message]) -> list[MessageParam]:
 
 
 def from_claude_message(response: ClaudeMessage) -> Reply:
-    """Claude's answer in our types."""
-    text = "".join(block.text for block in response.content if block.type == "text")
+    """Claude's answer in our types.
+
+    A model may give up on a strict schema ("schema_enforcement_failed"). Whatever it wrote
+    is then incomplete and must not be used, so the turn comes back empty: the caller sees
+    no tool call and asks again.
+    """
+    failed = str(response.stop_reason) == "schema_enforcement_failed"
+    content = [] if failed else response.content
+    text = "".join(block.text for block in content if block.type == "text")
     calls = tuple(
         ToolCall(id=block.id, name=block.name, arguments=dict(block.input))
-        for block in response.content
+        for block in content
         if block.type == "tool_use"
     )
     usage = response.usage
@@ -120,7 +127,7 @@ def from_claude_message(response: ClaudeMessage) -> Reply:
             text=text,
             tool_calls=calls,
             source=f"claude:{response.model}",
-            raw=tuple(response.content),
+            raw=tuple(content),
         ),
         stop=_STOP_REASONS.get(response.stop_reason or "", StopReason.OTHER),
         usage=Usage(

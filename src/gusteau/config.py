@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     """Which language model to use."""
 
     claude_model: str = DEFAULT_CLAUDE_MODEL
-    """Claude model id, e.g. claude-haiku-5-5, claude-sonnet-5-5 or claude-opus-5-5."""
+    """Claude model id, e.g. claude-haiku-5-5, claude-sonnet-5-6 or claude-opus-5-6."""
 
     claude_effort: Effort | None = None
     """How hard Claude thinks: low, medium, high, xhigh or max. Unset: the model's default."""

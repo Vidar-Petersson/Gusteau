@@ -45,6 +45,12 @@ class Measures:
     """Share of the ingredients that the food table knows, 0 to 1. The rest count as
     nothing in the three numbers above, so a low share makes them too low."""
 
+    @property
+    def kronor_per_1000_kcal(self) -> Decimal:
+        """What the food costs for how much of it there is. A plan with small portions is
+        cheap per day without being good at finding cheap food."""
+        return self.kronor / self.kcal * 1000 if self.kcal else Decimal(0)
+
 
 def _amount(ingredient: Ingredient, offer: Offer | None) -> Quantity | None:
     """How much of it the dish needs, with ``förp`` turned into what the package holds."""

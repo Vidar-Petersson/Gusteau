@@ -16,6 +16,7 @@ from gusteau.evals.cases import Case
 from gusteau.evals.foods import FoodTable
 from gusteau.evals.measures import Measures, measure
 from gusteau.evals.results import Outcome, Run
+from gusteau.planner.agent import MAX_TOKENS
 
 _Z = 1.96
 """Standard errors in a 95 % interval."""
@@ -73,6 +74,11 @@ class _Measured:
     measures: Measures
 
 
+def _first_answer_complete(run: Run) -> bool:
+    """False if the first answer was cut off or refused, so its rule breaks are unknown."""
+    return len(run.rounds) > 1 or run.outcome in {Outcome.ACCEPTED, Outcome.REJECTED}
+
+
 def _by_week(items: list[_Measured], value: Callable[[Measures], Decimal | int]) -> str:
     weeks: dict[str, list[float]] = defaultdict(list)
     for item in items:
@@ -106,13 +112,22 @@ def _reliability(models: dict[str, list[Run]]) -> str:
                 str(len({run.case for run in runs})),
                 _share(accepted, len(runs)),
                 _share(first, len(runs)),
-                _run_average(runs, lambda run: len(run.rounds[0].problems), 1),
+                str(sum(run.outcome is Outcome.TRUNCATED for run in runs)),
+                _run_average(
+                    [run for run in runs if _first_answer_complete(run)],
+                    lambda run: len(run.rounds[0].problems),
+                    1,
+                ),
                 _run_average(runs, lambda run: run.seconds, 0),
                 cost,
             ]
         )
-    head = ["Model", "Weeks", "Accepted", "Accepted at once", "Rule breaks in first answer"]
-    return _table([*head, "Seconds", "API cost per plan"], rows)
+    head = ["Model", "Weeks", "Accepted", "Accepted at once", "Cut off"]
+    head += ["Rule breaks in first answer", "Seconds", "API cost per plan"]
+    return (
+        f"{_table(head, rows)}\n\nCut off: the answer did not fit in the planner's limit of "
+        f"{MAX_TOKENS:,} tokens. Its rule breaks are not known and not counted."
+    )
 
 
 def _food(models: dict[str, list[_Measured]]) -> str:
@@ -122,20 +137,30 @@ def _food(models: dict[str, list[_Measured]]) -> str:
             str(len(items)),
             _by_week(items, lambda m: m.kronor),
             _by_week(items, lambda m: m.kcal),
+            _by_week(items, lambda m: m.kronor_per_1000_kcal),
             _by_week(items, lambda m: m.protein),
             _by_week(items, lambda m: m.dishes),
             _by_week(items, lambda m: m.offers),
             _by_week(items, lambda m: m.recognised * 100) + " %",
         ]
         for model, items in models.items()
+        if items
     ]
-    head = ["Model", "Plans", "kr/person/day", "kcal/person/day", "Protein g/person/day"]
-    return _table([*head, "Dishes", "Offers used", "Ingredients recognised"], rows)
+    head = ["Model", "Plans", "kr/person/day", "kcal/person/day", "kr/1,000 kcal"]
+    head += ["Protein g/person/day", "Dishes", "Offers used", "Ingredients recognised"]
+    return _table(head, rows)
 
 
-def _weeks(models: dict[str, list[Run]], measured: dict[str, list[_Measured]]) -> str:
+def _with_goal(text: str, goal: int | None) -> str:
+    return f"{text} (goal {goal})" if goal else text
+
+
+def _weeks(
+    models: dict[str, list[Run]], measured: dict[str, list[_Measured]], cases: dict[str, Case]
+) -> str:
     rows: list[list[str]] = []
     for case in sorted({run.case for runs in models.values() for run in runs}):
+        wanted = cases[case].preferences
         for model, all_runs in models.items():
             if not (runs := [run for run in all_runs if run.case == case]):
                 continue
@@ -147,8 +172,8 @@ def _weeks(models: dict[str, list[Run]], measured: dict[str, list[_Measured]]) -
                     f"`{model}`",
                     f"{accepted}/{len(runs)}",
                     _by_week(items, lambda m: m.kronor),
-                    _by_week(items, lambda m: m.kcal),
-                    _by_week(items, lambda m: m.protein),
+                    _with_goal(_by_week(items, lambda m: m.kcal), wanted.kcal_per_day),
+                    _with_goal(_by_week(items, lambda m: m.protein), wanted.protein_g_per_day),
                     _by_week(items, lambda m: m.dishes),
                 ]
             )
@@ -172,11 +197,12 @@ def make_report(runs: list[Run], cases: dict[str, Case], foods: FoodTable) -> st
     }
     parts = ["### Following the rules", _reliability(models)]
     parts += ["### The food (accepted plans only)", _food(measured)]
-    if len({frozenset(item.run.case for item in items) for items in measured.values()}) > 1:
+    planned = [items for items in measured.values() if items]
+    if len({frozenset(item.run.case for item in items) for items in planned}) > 1:
         parts.append(
             "The models do not have accepted plans for the same weeks, so these averages are "
             "not comparable. Compare week by week in the last table, or choose common weeks "
             "with `--case`."
         )
-    parts += ["### Week by week", _weeks(models, measured)]
+    parts += ["### Week by week", _weeks(models, measured, cases)]
     return "\n\n".join(parts)

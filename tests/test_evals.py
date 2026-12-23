@@ -378,10 +378,28 @@ def test_a_share_of_few_runs_is_uncertain() -> None:
 def test_the_report_compares_the_models(case: Case) -> None:
     runs = [a_run(case, "fake:a", 1), a_run(case, "fake:a", 2), a_run(case, "fake:b", 1, ok=False)]
     text = make_report(runs, {case.name: case}, load_foods())
-    assert "| `fake:a` | 1 | 2/2 (34% to 100%) | 2/2 (34% to 100%) | 0.0 ± 0.0 |" in text
-    assert "| `fake:b` | 1 | 0/1" in text
-    assert "not comparable" in text, "b has no accepted plan to compare with"
-    assert "not comparable" not in make_report(runs[:2], {case.name: case}, load_foods())
+    assert "| `fake:a` | 1 | 2/2 (34% to 100%) | 2/2 (34% to 100%) | 0 | 0.0 ± 0.0 |" in text
+    assert "| `fake:b` | 1 | 0/1 (0% to 79%) | 0/1 (0% to 79%) | 0 | 1.0 |" in text
+    assert text.count("`fake:b`") == 2, "without a plan, b is not in the table about the food"
+    assert "not comparable" not in text
+
+
+def test_the_report_warns_when_models_planned_different_weeks(case: Case) -> None:
+    other = load_cases()["march-one-store"]
+    runs = [a_run(case, "fake:a", 1), a_run(other, "fake:b", 1)]
+    text = make_report(runs, {case.name: case, other.name: other}, load_foods())
+    assert "not comparable" in text
+    assert "(goal 2400)" in text
+
+
+def test_an_answer_that_was_cut_off_is_not_searched_for_rule_breaks(case: Case) -> None:
+    cut_off = a_run(case, "fake:a", 2, ok=False)
+    cut_off = cut_off.model_copy(
+        update={"outcome": Outcome.TRUNCATED, "rounds": cut_off.rounds[:1]}
+    )
+    runs = [a_run(case, "fake:a", 1), cut_off]
+    text = make_report(runs, {case.name: case}, load_foods())
+    assert "| `fake:a` | 1 | 1/2 (9% to 91%) | 1/2 (9% to 91%) | 1 | 0.0 |" in text
 
 
 def test_results_survive_a_round_trip(case: Case, tmp_path: Path) -> None:

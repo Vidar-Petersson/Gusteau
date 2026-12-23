@@ -235,7 +235,7 @@ def test_a_change_typed_by_hand_or_from_the_same_origin_is_accepted(settings: Se
 
 def test_a_path_meant_for_one_other_site_accepts_only_that_site(settings: Settings) -> None:
     app = create_app(
-        settings, allowed_hosts=["testserver"], cross_site={"/pantry": "https://shop.example"}
+        settings, allowed_hosts=["testserver"], cross_site={"/pantry": ["https://shop.example"]}
     )
     cross_site = {"Sec-Fetch-Site": "cross-site"}
     with TestClient(app, headers=cross_site, follow_redirects=False) as client:

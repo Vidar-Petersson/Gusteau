@@ -185,6 +185,18 @@ def test_plan_email_saves_instead_of_sending(configured: Path, fake_smtp: type[F
     assert fake_smtp.instances == []
     received = message_from_bytes(target.read_bytes(), policy=policy.default)
     assert received["Subject"] == "Veckomeny 20 december till 26 december 2026"
+    assert received["To"] == "me@example.com"
+
+
+def test_a_saved_draft_without_recipient_has_none(
+    configured: Path, fake_smtp: type[FakeSmtp], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GUSTEAU_MAIL_TO")
+    target = configured / "plan.eml"
+    result = runner.invoke(app, ["plan", "email", "--save", str(target)])
+    assert result.exit_code == 0, result.output
+    received = message_from_bytes(target.read_bytes(), policy=policy.default)
+    assert "To" not in received
 
 
 def test_plan_email_reports_failures(

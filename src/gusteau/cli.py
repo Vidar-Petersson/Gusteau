@@ -1,5 +1,6 @@
 """Command-line entry point: ``uv run gusteau --help``."""
 
+import sqlite3
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
@@ -76,6 +77,20 @@ def config() -> None:
     for name, value in settings.model_dump().items():
         typer.echo(f"{name} = {value}")
     typer.echo(f"db_path = {settings.db_path}")
+
+
+@app.command()
+def backup(
+    target: Annotated[Path, typer.Argument(help="File to write the copy to.", dir_okay=False)],
+) -> None:
+    """Copy the database (preferences, pantry, offers, plans), safely even while in use."""
+    settings = Settings()
+    try:
+        db.backup(settings.db_path, target)
+    except (FileNotFoundError, sqlite3.Error) as error:
+        typer.echo(f"Backup failed: {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(f"Copied {settings.db_path} to {target}.")
 
 
 @app.command()

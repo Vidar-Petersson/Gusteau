@@ -266,3 +266,26 @@ def test_web_warns_when_others_can_reach_it(monkeypatch: pytest.MonkeyPatch) -> 
     called, stderr = run_web(monkeypatch, "--host", "0.0.0.0", "--port", "9000")
     assert (called["host"], called["port"]) == ("0.0.0.0", 9000)
     assert "no login" in stderr
+
+
+def test_backup_copies_the_database_while_it_is_open(data_dir: Path) -> None:
+    runner.invoke(app, ["pantry", "add", "Salt"])
+    conn = db.connect(data_dir / "data" / "gusteau.db")  # e.g. the web page, still open
+    conn.execute("BEGIN")
+    conn.execute(
+        "INSERT INTO pantry_item (key, name) VALUES ('peppar', 'Peppar')"
+    )  # not committed: not copied
+    target = data_dir / "backups" / "gusteau.db"
+    result = runner.invoke(app, ["backup", str(target)])
+    conn.rollback()
+    conn.close()
+    assert result.exit_code == 0, result.output
+    copy = db.connect(target)
+    assert [row["name"] for row in copy.execute("SELECT name FROM pantry_item")] == ["Salt"]
+    copy.close()
+
+
+def test_backup_needs_a_database(data_dir: Path) -> None:
+    result = runner.invoke(app, ["backup", str(data_dir / "copy.db")])
+    assert result.exit_code == 1
+    assert "Backup failed: no database at" in result.stderr

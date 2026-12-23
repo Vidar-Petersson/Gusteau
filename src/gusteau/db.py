@@ -6,6 +6,7 @@ a new script; never edit one that has already shipped.
 """
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 MIGRATIONS: list[str] = [
@@ -101,3 +102,17 @@ def connect(path: Path | str) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     migrate(conn)
     return conn
+
+
+def backup(source: Path, target: Path) -> None:
+    """Copy the database at ``source`` to ``target`` with SQLite's backup API.
+
+    Unlike copying the file, this gives a consistent copy even while the web page or a
+    weekly run is writing to it. ``target`` is replaced if it exists.
+    """
+    if not source.exists():
+        raise FileNotFoundError(f"no database at {source}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.unlink(missing_ok=True)
+    with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)

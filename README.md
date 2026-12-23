@@ -246,7 +246,8 @@ local model):
   known rule: the answers, most of them thinking, were longer than the planner's limit, which
   was 16,000 tokens then and is 32,000 now.
 - **Haiku plans too little food.** In the two weeks with an energy goal it reached about two
-  thirds of it, while Sonnet landed about a tenth above.
+  thirds of it, while Sonnet landed about a tenth above. Since then, code adds up the energy
+  and [sends such a week back](docs/decisions/0009-energy-goal.md).
 - **Sonnet costs ten times as much,** which for one plan a week is about 4 dollars a year.
 - **The small local model** did not manage a plan in the right format in five attempts.
 
@@ -323,7 +324,7 @@ personal use only. Fetched data is never committed to this repository or publish
 ## Licence
 
 Gusteau is released under the [MIT Licence](LICENSE). The licence covers the code
-only, not the store data it fetches. Energy and protein values in the evals' food table come
+only, not the store data it fetches. Energy and protein values in the food table come
 from the Swedish Food Agency's food database (Livsmedelsverket), used under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

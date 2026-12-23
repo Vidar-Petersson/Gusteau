@@ -10,13 +10,13 @@ import typer
 from gusteau import db
 from gusteau.config import Backend, Settings
 from gusteau.evals.cases import Case, CaseError, load_cases, pick_cases
-from gusteau.evals.foods import load_foods
 from gusteau.evals.measures import unknown_ingredients
 from gusteau.evals.report import make_report
 from gusteau.evals.results import Run, read_lines
 from gusteau.evals.runner import is_current, run_cases
 from gusteau.llm import ChatModel, LoggedModel
 from gusteau.llm.factory import make_model
+from gusteau.planner.foods import load_foods
 
 eval_app = typer.Typer(
     help="Compare language models on made-up example weeks.", no_args_is_help=True

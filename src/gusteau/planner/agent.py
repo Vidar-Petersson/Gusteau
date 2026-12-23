@@ -4,6 +4,10 @@ The model has one tool, ``submit_plan``. Newer Claude models cannot be forced to
 particular tool, so a model that answers in text is reminded to call it. A plan with
 problems goes back as an error result listing them all, and the model tries again,
 for at most ``MAX_ROUNDS`` rounds.
+
+A plan with far too little food for the energy goal goes back too, but that rule is
+softer. The numbers behind it are rough, so the model gets ``MAX_ENERGY_REMINDERS`` tries
+and then its plan is accepted anyway: a thin week is better than no plan.
 """
 
 from collections.abc import Callable
@@ -12,6 +16,7 @@ from datetime import date, timedelta
 
 from gusteau.llm import (
     ChatModel,
+    LLMError,
     Message,
     StopReason,
     Tool,
@@ -24,6 +29,7 @@ from gusteau.llm import (
 from gusteau.offers.models import Offer
 from gusteau.planner.catalogue import Catalogue
 from gusteau.planner.check import PlanContext, check_plan
+from gusteau.planner.nutrition import energy_shortage
 from gusteau.planner.plan import WeekPlan
 from gusteau.planner.prompt import SYSTEM, week_message
 from gusteau.preferences import Preferences, Weekday
@@ -40,6 +46,7 @@ SUBMIT_PLAN = Tool(
 )
 
 MAX_ROUNDS = 5
+MAX_ENERGY_REMINDERS = 2
 MAX_TOKENS = 32_000
 """A week with recipes is some 3,000 tokens; the rest is room to think. Haiku often
 thinks for more than 10,000, and with 16,000 in all one answer in four was cut off."""
@@ -100,6 +107,24 @@ def make_plan(
     report: Callable[[str], None],
 ) -> PlanResult:
     """Ask ``model`` for a week's plan until one passes every check. Raises PlanError."""
+    thin: list[PlanResult] = []
+    try:
+        return _ask(model, context, recent, report, thin)
+    except (PlanError, LLMError) as error:
+        if not thin:
+            raise
+        report(f"Keeping the plan from round {thin[-1].rounds}. {error}")
+        return thin[-1]
+
+
+def _ask(
+    model: ChatModel,
+    context: PlanContext,
+    recent: list[str],
+    report: Callable[[str], None],
+    thin: list[PlanResult],
+) -> PlanResult:
+    """The rounds of ``make_plan``. Plans that only lack food are kept in ``thin``."""
     messages: list[Message] = [UserMessage(week_message(context, recent))]
     source = f"{model.backend}:{model.model}"
     last_problems = ""
@@ -128,6 +153,14 @@ def make_plan(
         results: list[ToolResult] = []
         for call in reply.message.tool_calls:
             plan, result, note = _answer(call, context)
+            if (
+                plan is not None
+                and len(thin) < MAX_ENERGY_REMINDERS
+                and (shortage := energy_shortage(plan, context))
+            ):
+                thin.append(PlanResult(plan, source, round_))
+                result = ToolResult(call.id, call.name, shortage, is_error=True)
+                plan, note = None, "too little food"
             report(f"  {call.name}: {note}")
             if plan is not None:
                 return PlanResult(plan, source, round_)

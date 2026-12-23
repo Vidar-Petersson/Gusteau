@@ -8,12 +8,9 @@ they get a rough price from the food table.
 from dataclasses import dataclass
 from decimal import Decimal
 
-from gusteau.evals.foods import Food, FoodTable
-from gusteau.offers.models import DealKind, Offer
+from gusteau.offers.models import DealKind
 from gusteau.planner import (
     BUY,
-    PANTRY,
-    Ingredient,
     OfferLine,
     PlanContext,
     Quantity,
@@ -22,10 +19,10 @@ from gusteau.planner import (
     shopping_list,
 )
 from gusteau.planner.agent import used_offers
-from gusteau.planner.quantity import Dimension, to_quantity
+from gusteau.planner.foods import Food, FoodTable
+from gusteau.planner.nutrition import DAYS, amount_of, nutrition, offer_of
+from gusteau.planner.quantity import Dimension
 from gusteau.preferences import Meal
-
-_DAYS = 7
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,17 +47,6 @@ class Measures:
         """What the food costs for how much of it there is. A plan with small portions is
         cheap per day without being good at finding cheap food."""
         return self.kronor / self.kcal * 1000 if self.kcal else Decimal(0)
-
-
-def _amount(ingredient: Ingredient, offer: Offer | None) -> Quantity | None:
-    """How much of it the dish needs, with ``förp`` turned into what the package holds."""
-    amount = Decimal(str(ingredient.amount))
-    if quantity := to_quantity(amount, ingredient.unit):
-        return quantity
-    package = parse_package(offer.package) if offer else None
-    if package:
-        return Quantity(package.amount * amount, package.dimension)
-    return Quantity(amount, Dimension.COUNT) if offer else None
 
 
 def _price(food: Food | None, quantity: Quantity | None) -> Decimal | None:
@@ -93,55 +79,37 @@ def _unpriced_offer(line: OfferLine, foods: FoodTable) -> Decimal | None:
 
 def measure(plan: WeekPlan, context: PlanContext, foods: FoodTable) -> Measures:
     """Work out the measures of a plan that passed every check."""
-    people = context.preferences.people
     offers = used_offers(plan, context.catalogue)
-    shopping = shopping_list(plan, offers)
     kronor = sum(
         (
             line.cost if line.cost is not None else _unpriced_offer(line, foods) or Decimal(0)
-            for line in shopping.offers
+            for line in shopping_list(plan, offers).offers
         ),
         Decimal(0),
     )
-    kcal = protein = Decimal(0)
-    known = total = 0
-    for dish in plan.dishes:
-        eaten = Decimal(people * len(dish.servings)) / dish.portions
-        for ingredient in dish.ingredients:
-            source = ingredient.source.strip().casefold()
-            offer = None if source in (BUY, PANTRY) else offers.get(source)
-            food = foods.find(ingredient.name) or (foods.find(offer.name) if offer else None)
-            quantity = _amount(ingredient, offer)
-            grams = food.grams(quantity) if food and quantity else None
-            total += 1
-            if food is None or grams is None:
-                continue
-            known += 1
-            portions = grams * food.edible / 100 * eaten  # of 100 g
-            kcal += food.kcal * portions
-            protein += food.protein * portions
-            if source == BUY:
-                kronor += food.kr_per_kg * grams / 1000
+    for ingredient in (i for dish in plan.dishes for i in dish.ingredients):
+        if ingredient.source.strip().casefold() == BUY:
+            quantity = amount_of(ingredient, None)
+            kronor += _price(foods.find(ingredient.name), quantity) or Decimal(0)
+    eaten = nutrition(plan, context, foods)
     main_meals = {Meal.LUNCH, Meal.DINNER}
-    person_days = people * _DAYS
     return Measures(
-        kronor=kronor / person_days,
-        kcal=kcal / person_days,
-        protein=protein / person_days,
+        kronor=kronor / (context.preferences.people * DAYS),
+        kcal=eaten.kcal,
+        protein=eaten.protein,
         dishes=sum(any(s.meal in main_meals for s in dish.servings) for dish in plan.dishes),
         offers=len(offers),
-        recognised=Decimal(known) / total if total else Decimal(0),
+        recognised=eaten.recognised,
     )
 
 
 def unknown_ingredients(plan: WeekPlan, context: PlanContext, foods: FoodTable) -> list[str]:
     """The ingredients the food table is missing, for filling its gaps."""
-    offers = used_offers(plan, context.catalogue)
     missing: list[str] = []
     for ingredient in (i for dish in plan.dishes for i in dish.ingredients):
-        offer = offers.get(ingredient.source.strip().casefold())
+        offer = offer_of(ingredient, context)
         food = foods.find(ingredient.name) or (foods.find(offer.name) if offer else None)
-        quantity = _amount(ingredient, offer)
+        quantity = amount_of(ingredient, offer)
         if food is None:
             missing.append(ingredient.name)
         elif quantity is None or food.grams(quantity) is None:

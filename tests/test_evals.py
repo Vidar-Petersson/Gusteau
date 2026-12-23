@@ -13,7 +13,6 @@ from typer.testing import CliRunner
 from gusteau import db
 from gusteau.cli import app
 from gusteau.evals.cases import Case, CaseError, load_cases, parse_offer, pick_cases
-from gusteau.evals.foods import Food, FoodTable, load_foods
 from gusteau.evals.measures import measure, unknown_ingredients
 from gusteau.evals.report import estimate, make_report, share_interval
 from gusteau.evals.results import Outcome, Round, Run, append_line, read_lines
@@ -22,6 +21,7 @@ from gusteau.llm import AssistantMessage, FakeModel, Reply, StopReason, Usage
 from gusteau.offers.models import Chain, DealKind
 from gusteau.planner import Catalogue, PlanContext, Quantity, WeekPlan, check_plan
 from gusteau.planner.agent import MAX_TOKENS
+from gusteau.planner.foods import Food, FoodTable, load_foods
 from gusteau.planner.quantity import Dimension
 from gusteau.preferences import Preferences, Weekday
 
@@ -185,6 +185,25 @@ def test_only_answers_cut_off_by_a_lower_limit_are_made_again(case: Case, tmp_pa
     *_, made = read_lines(path, Run)
     assert (made.repeat, made.outcome, made.max_tokens) == (1, Outcome.ACCEPTED, MAX_TOKENS)
     assert [is_current(run, case) for run in read_lines(path, Run)] == [False, True, True, True]
+
+
+def test_only_plans_the_energy_check_would_send_back_are_made_again() -> None:
+    week = load_cases()["march-one-store"]
+    before = a_run(week, "fake:a", 1)
+    assert not is_current(before, week), "seven bowls of porridge are far from the goal"
+    assert is_current(before.model_copy(update={"energy_checked": True}), week)
+    no_goal = load_cases()["december-two-stores"]
+    assert is_current(a_run(no_goal, "fake:a", 1), no_goal)
+
+
+def test_a_reminder_about_energy_is_a_problem_in_its_round() -> None:
+    week = load_cases()["march-one-store"]
+    found = run_case(FakeModel([submit(plain_plan(week))] * 3), week, 1, "fake:a")
+    assert found.outcome is Outcome.ACCEPTED
+    first, second, third = found.rounds
+    assert "too little food" in first.problems[0]
+    assert second.problems == first.problems
+    assert not third.problems, "accepted in the end"
 
 
 def test_a_model_that_cannot_be_reached_is_not_counted_as_a_bad_plan(
@@ -460,16 +479,16 @@ def use_model(monkeypatch: pytest.MonkeyPatch, model: FakeModel) -> None:
 
 
 def test_run_and_report(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    week = ["--case", "march-one-store"]
-    plan = submit(plain_plan(load_cases()["march-one-store"]))
+    week = ["--case", "december-two-stores"]
+    plan = submit(plain_plan(load_cases()["december-two-stores"]))
     use_model(monkeypatch, FakeModel([plan] * 2))
     result = CliRunner().invoke(app, ["eval", "run", "--repeats", "2", *week])
     assert result.exit_code == 0, result.output
-    assert "[2/2] march-one-store #2: accepted in 1 round" in result.stdout
+    assert "[2/2] december-two-stores #2: accepted in 1 round" in result.stdout
 
     result = CliRunner().invoke(app, ["eval", "report"])
     assert result.exit_code == 0, result.output
-    assert "| march-one-store | `fake:scripted` | 2/2 |" in result.stdout
+    assert "| december-two-stores | `fake:scripted` | 2/2 |" in result.stdout
 
     with closing(db.connect(data_dir / "gusteau.db")) as conn:
         purposes = [row["purpose"] for row in conn.execute("SELECT purpose FROM llm_call")]

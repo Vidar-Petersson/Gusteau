@@ -58,6 +58,8 @@ class Run(BaseModel):
     outcome: Outcome
     max_tokens: int = 16_000
     """The planner's output limit. The default is what it was before it was saved here."""
+    energy_checked: bool = False
+    """Whether the planner compared the plan with the energy goal. It did not at first."""
     rounds: tuple[Round, ...]
     plan: WeekPlan | None
 

@@ -30,6 +30,7 @@ from gusteau.llm import (
 )
 from gusteau.planner import PlanContext, WeekPlan, check_plan
 from gusteau.planner.agent import MAX_ROUNDS, MAX_TOKENS, SUBMIT_PLAN, PlanError, make_plan
+from gusteau.planner.nutrition import energy_shortage
 from gusteau.planner.prompt import SYSTEM, week_message
 
 MAX_FAILURES_IN_A_ROW = 2
@@ -52,10 +53,16 @@ def prompt_fingerprint(case: Case) -> str:
 def is_current(run: Run, case: Case) -> bool:
     """False if the planner has changed in a way that could change how the run ended.
 
-    A higher output limit only matters to an answer that was cut off by the old one.
+    A higher output limit only matters to an answer that was cut off by the old one, and
+    the energy check only to a plan that it would have sent back.
     """
-    outgrown = run.outcome is Outcome.TRUNCATED and run.max_tokens < MAX_TOKENS
-    return run.fingerprint == prompt_fingerprint(case) and not outgrown
+    if run.fingerprint != prompt_fingerprint(case):
+        return False
+    if run.outcome is Outcome.TRUNCATED:
+        return run.max_tokens >= MAX_TOKENS
+    if run.plan is None or run.energy_checked:
+        return True
+    return energy_shortage(run.plan, case.context()) is None
 
 
 @dataclass
@@ -94,12 +101,19 @@ class _Recorder:
         return reply
 
 
-def _problems(reply: Reply, context: PlanContext) -> tuple[str, ...]:
-    """What the planner objected to in this answer; empty if it held an accepted plan."""
+def _problems(reply: Reply, context: PlanContext, last: bool) -> tuple[str, ...]:
+    """What the planner objected to in this answer; empty if it held an accepted plan.
+
+    A plan that breaks no rule and is not the ``last`` answer was sent back for having too
+    little food.
+    """
     problems: list[str] = []
     for call in reply.message.tool_calls:
         try:
-            found = check_plan(SUBMIT_PLAN.parse(call), context)
+            plan = SUBMIT_PLAN.parse(call)
+            found = check_plan(plan, context)
+            if not found and not last and (shortage := energy_shortage(plan, context)):
+                found = [shortage]
         except ToolArgumentsError as error:
             found = [str(error)]
         if not found:
@@ -124,13 +138,13 @@ def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
         }.get(last, Outcome.REJECTED)
     rounds = tuple(
         Round(
-            problems=_problems(reply, context),
+            problems=_problems(reply, context, last=number == len(recorder.answers)),
             prompt_tokens=reply.usage.prompt_tokens,
             output_tokens=reply.usage.output_tokens,
             seconds=round(seconds, 1),
             cost_usd=cost_usd(model.backend, model.model, reply.usage),
         )
-        for reply, seconds in recorder.answers
+        for number, (reply, seconds) in enumerate(recorder.answers, start=1)
     )
     return Run(
         case=case.name,
@@ -139,6 +153,7 @@ def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
         fingerprint=prompt_fingerprint(case),
         finished_at=datetime.now(UTC),
         max_tokens=MAX_TOKENS,
+        energy_checked=True,
         outcome=outcome,
         rounds=rounds,
         plan=plan,

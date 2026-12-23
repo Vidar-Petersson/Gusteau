@@ -1,10 +1,10 @@
 """A small table of everyday foods: about what they cost, weigh and contain.
 
-It lets the evals put a price on ingredients that are not on offer and add up energy and
-protein, all in code. Nutrition comes from the Swedish Food Agency's food database;
-prices and weights are rough estimates. That is good enough to compare two models'
-plans with the same table, and not good enough to tell anyone what their food will
-cost, so real plans never use it.
+It lets code add up energy and protein, and lets the evals put a price on ingredients
+that are not on offer. Nutrition comes from the Swedish Food Agency's food database;
+prices and weights are rough estimates. That is good enough to compare two models' plans
+and to notice a week with far too little food (see ``nutrition``), and not good enough to
+tell anyone what their food costs or contains, so a plan never shows these numbers.
 """
 
 import re
@@ -85,5 +85,5 @@ class FoodTable:
 @cache
 def load_foods() -> FoodTable:
     """The table, read once from the package."""
-    text = files("gusteau.evals").joinpath("foods.yaml").read_text(encoding="utf-8")
+    text = files("gusteau.planner").joinpath("foods.yaml").read_text(encoding="utf-8")
     return FoodTable(tuple(Food.model_validate(item) for item in yaml.safe_load(text)))

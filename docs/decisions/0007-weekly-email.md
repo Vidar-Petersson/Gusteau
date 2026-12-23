@@ -39,8 +39,17 @@ record 0002), which a scheduled run cannot do.
    for another one; for the same reason a run mails the week's plan if one already exists,
    and `--force` plans again.
 
-5. **It runs on the Raspberry Pi, started by the operating system's scheduler.** The Pi
-   is always on, and the app stays a command plus a web server. (Set up in a later PR.)
+5. **It runs on the Raspberry Pi, straight from a clone with uv, started by cron.** The Pi
+   is always on, and has 1 GB of memory: Docker would add a daemon and images for what
+   is one command and one small web server, so it is left for later. cron was chosen over
+   a systemd timer as the simpler and better-known tool; the price is that a run missed
+   while the Pi is off is not caught up. The repository is public, so the Pi clones it
+   over HTTPS and updates with `git pull`.
+
+6. **The web page runs on the Pi as a systemd user service, reached through an SSH
+   tunnel.** It listens on the Pi's loopback address only, so it still needs no login:
+   only someone who can log in to the Pi can reach it. The Pi keeps its own database
+   and starts empty; preferences and pantry are filled in there.
 
 ## Consequences
 

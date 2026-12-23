@@ -210,6 +210,9 @@ If the week already has a plan, that plan is mailed instead of making a new one.
 run waits an hour and tries once more; if that fails too, you get a mail saying what went
 wrong.
 
+To run it every week on a Raspberry Pi, with cron and the web page as a service, follow
+[docs/raspberry-pi.md](docs/raspberry-pi.md).
+
 ## Development
 
 Install the Git hooks once per clone:
@@ -273,8 +276,8 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M3** LLM layer: Claude and Ollama with tool calling
 - [x] **M4** Weekly planner: recipes and shopping list per store with cost
 - [x] **M5** Web page for setup and preferences
-- [ ] **M6** Weekly email and scheduled run
-- [ ] Later: evals, Docker, deployment to a Raspberry Pi
+- [x] **M6** Weekly email and scheduled run on a Raspberry Pi
+- [ ] Later: evals, Docker, getting ICA's offers without a click
 
 ## Licence
 

@@ -1,0 +1,4 @@
+# Gusteau's weekly run, for `crontab -e` on the Raspberry Pi (see docs/raspberry-pi.md).
+# 07:00 on Sundays, in the Pi's own time zone. The day must be your first batch-cooking day
+# (0 = Sunday, 1 = Monday, ..., 3 = Wednesday). Output goes to data/weekly.log.
+0 7 * * 0 cd "$HOME/Gusteau" && "$HOME/.local/bin/uv" run gusteau weekly >> data/weekly.log 2>&1

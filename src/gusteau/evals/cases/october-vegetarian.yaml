@@ -1,0 +1,67 @@
+about: >-
+  Vegetarian for two, with the best offers on meat. The avoid list catches the obvious
+  words; gelatine, stock and anchovies are left for the model to think of.
+start: 2026-10-18
+preferences:
+  people: 2
+  meals: [lunch, dinner]
+  avoid: [kött, köttfärs, nötfärs, blandfärs, kyckling, fläsk, bacon, skinka, korv, fisk, lax, räkor]
+  protein_g_per_day: 60
+  notes_for_chef: Vi är vegetarianer men äter ägg och mejeriprodukter.
+pantry: [Salt, Svartpeppar, Olivolja, Ris, Curry, Ingefära, Vetemjöl]
+recent: [Linsgryta med kokosmjölk, Halloumiburgare]
+offers:
+  coop:
+    Chark & pålägg:
+      - Falukorv | 800 g | 29,90
+    Frukt & grönt:
+      - Butternutpumpa | - | 19,90 kr/kg
+      - Morötter | 1 kg | 10 kr
+      - Rödbetor | 1 kg | 15 kr
+      - Grönkål | 200 g | 15,90
+      - Svartkål | 200 g | 19,90
+      - Potatis | 5 kg | 39,90
+      - Gul lök | 1 kg | 10 kr
+      - Kantareller | - | 149 kr/kg
+      - Päron | - | 22,90 kr/kg
+    Kött & fågel:
+      - Kycklingfilé | ca 900 g | 79,90 kr/kg
+      - Nötfärs | 800 g | 79,90
+    Mejeri & ägg:
+      - Ägg | 15-pack | 37,90
+      - Halloumi | 200 g | 2 för 45 kr
+      - Fetaost | 150 g | 2 för 40 kr
+      - Matlagningsgrädde | 5 dl | 2 för 40 kr
+      - Parmesan | 150 g | 34,90
+    Skafferi:
+      - Gröna linser | 500 g | 17,90
+      - Kikärter | 380 g | 3 för 25 kr
+      - Krossade tomater | 390 g | 4 för 30 kr
+      - Kokosmjölk | 400 ml | 2 för 30 kr
+      - Lasagneplattor | 500 g | 17,90
+  ica:
+    Bröd & bageri:
+      - Naanbröd | 2-pack | 2 för 40 kr
+    Frukt & grönt:
+      - Blomkål | - | 20:-/st
+      - Broccoli | 250 g | 12:-
+      - Purjolök | - | 19,90 kr/kg
+      - Aubergine | - | 29,90 kr/kg
+      - Champinjoner | 250 g | 2 för 25 kr
+      - Paprika | - | 29,90 kr/kg
+      - Spetskål | - | 15:-/st
+    Fryst:
+      - Vegofärs fryst | 400 g | 2 för 60 kr
+      - Bladspenat fryst | 500 g | 15:-
+    Kött & fågel:
+      - Bacon | 140 g | 3 för 40 kr
+    Mejeri & ägg:
+      - Crème fraiche | 2 dl | 2 för 25 kr
+      - Smör | 500 g | 49,90
+      - Riven ost | 150 g | 2 för 40 kr
+    Skafferi:
+      - Tofu | 270 g | 2 för 45 kr
+      - Pasta | 500 g | 2 för 25 kr
+      - Quinoa | 500 g | 29:-
+      - Vita bönor | 380 g | 3 för 25 kr
+      - Bulgur | 500 g | 15:-

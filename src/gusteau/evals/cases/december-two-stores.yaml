@@ -1,0 +1,97 @@
+about: >-
+  The ordinary week: one person, default preferences, both stores and many offers, so
+  the hard part is choosing well among them.
+start: 2026-12-06
+preferences: {}
+pantry: [Havregryn, Salt, Svartpeppar, Rapsolja, Ris, Soja, Honung]
+recent: [Köttfärssås med spaghetti, Linssoppa med morot]
+offers:
+  coop:
+    Bröd & bageri:
+      - Råglimpa | 750 g | 24,90
+      - Tortillabröd | 320 g | 2 för 35 kr
+      - Knäckebröd | 500 g | 19,90
+    Chark & pålägg:
+      - Rökt skinka i skivor | 150 g | 2 för 40 kr
+      - Falukorv | 800 g | 34,90
+      - Leverpastej | 200 g | 12,90
+    Fisk & skaldjur:
+      - Laxfilé fryst | 400 g | 59,90
+      - Torskfilé fryst | 400 g | 54,90
+      - Tonfisk i vatten | 170 g | 3 för 45 kr
+    Frukt & grönt:
+      - Morötter | 1 kg | 12,90
+      - Vitkål | - | 9,90 kr/kg
+      - Broccoli | 250 g | 15,90
+      - Clementiner | - | 24,90 kr/kg
+      - Äpplen | - | 22,90 kr/kg
+      - Paprika röd | - | 39,90 kr/kg
+      - Färsk spenat | 65 g | 2 för 30 kr
+      - Sötpotatis | - | 19,90 kr/kg
+      - Avokado | 3-pack | 29,90
+    Godis & snacks:
+      - Chips | 275 g | 2 för 50 kr
+      - Mjölkchoklad | 200 g | 27,90
+    Kött & fågel:
+      - Kycklinglårfilé | ca 900 g | 89,90 kr/kg
+      - Nötfärs | 800 g | 99,90
+      - Fläskfilé | ca 600 g | 99,90 kr/kg
+      - Kycklingfilé fryst | 1 kg | 89,90 | member
+    Mejeri & ägg:
+      - Ägg | 15-pack | 39,90
+      - Mellanmjölk | 1,5 l | 15,90
+      - Turkisk yoghurt | 1 kg | 29,90
+      - Hushållsost | ca 700 g | 79,90 kr/kg
+      - Matlagningsgrädde | 5 dl | 2 för 40 kr
+      - Fetaost | 150 g | 2 för 45 kr
+    Skafferi:
+      - Krossade tomater | 390 g | 4 för 30 kr
+      - Pasta penne | 500 g | 2 för 25 kr
+      - Kikärter | 380 g | 3 för 25 kr
+      - Kokosmjölk | 400 ml | 2 för 30 kr
+      - Müsli | 750 g | 25 % rabatt
+      - Bryggkaffe | 450 g | Köp 3 betala för 2
+  ica:
+    Bröd & bageri:
+      - Hamburgerbröd | 6-pack | 15:-
+      - Rostbröd | 500 g | 2 för 40 kr
+    Chark & pålägg:
+      - Bacon | 140 g | 3 för 45 kr
+      - Kokt medvurst | 120 g | 2 för 35 kr
+    Fisk & skaldjur:
+      - Räkor frysta | 400 g | 69,90
+      - Sej fryst | 600 g | 49,90
+    Frukt & grönt:
+      - Gul lök | 1 kg | 12:-
+      - Potatis | 2 kg | 20:-
+      - Rotselleri | - | 19,90 kr/kg
+      - Blomkål | - | 25:-/st
+      - Purjolök | - | 24,90 kr/kg
+      - Bananer | - | 21,90 kr/kg
+      - Apelsiner | 2 kg | 35:-
+      - Champinjoner | 250 g | 15:-
+      - Rödkål | - | 12,90 kr/kg
+    Fryst:
+      - Gröna ärter frysta | 600 g | 2 för 35 kr
+      - Wokgrönsaker | 600 g | 2 för 40 kr
+      - Blåbär frysta | 500 g | 35:-
+    Kött & fågel:
+      - Blandfärs | 1 kg | 89:-
+      - Hel kyckling fryst | ca 1,3 kg | 45:-/kg
+      - Högrev | - | 129:-/kg
+      - Kycklingklubbor | ca 1 kg | 39,90 kr/kg | member
+    Mejeri & ägg:
+      - Smör | 500 g | 49,90
+      - Naturell kvarg | 1 kg | 35:-
+      - Halloumi | 200 g | 2 för 50 kr
+      - Crème fraiche | 2 dl | 2 för 25 kr
+      - Havredryck | 1 l | 2 för 30 kr
+    Skafferi:
+      - Basmatiris | 1 kg | 29:-
+      - Röda linser | 500 g | 19:-
+      - Vita bönor | 380 g | 3 för 25 kr
+      - Jordnötssmör | 350 g | 25:-
+      - Tacokrydda | 28 g | 3 för 20 kr
+      - Kycklingbuljong | 6-pack | 15:-
+      - Äggnudlar | 250 g | 2 för 25 kr
+      - Pesto | 190 g | 2 för 40 kr

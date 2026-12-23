@@ -1,0 +1,53 @@
+about: >-
+  What the scheduled run plans from: one store, a few dozen offers and an energy and a
+  protein goal, so much of the food must be bought at the regular price.
+start: 2026-03-15
+preferences:
+  kcal_per_day: 2400
+  protein_g_per_day: 120
+  coop_member: true
+pantry: [Havregryn, Salt, Svartpeppar, Olivolja, Spaghetti, Krossade tomater, Paprikapulver]
+recent: [Kycklinggryta med curry, Pannkakor]
+offers:
+  coop:
+    Bröd & bageri:
+      - Fullkornslimpa | 700 g | 22,90
+      - Pitabröd | 6-pack | 15,90
+    Chark & pålägg:
+      - Kalkonpålägg | 150 g | 2 för 40 kr
+      - Chorizo | 300 g | 29,90
+    Fisk & skaldjur:
+      - Laxfilé fryst | 500 g | 79,90 | member
+      - Makrill i tomatsås | 125 g | 3 för 40 kr
+    Frukt & grönt:
+      - Morötter | 1 kg | 12,90
+      - Palsternacka | - | 24,90 kr/kg
+      - Vitkål | - | 9,90 kr/kg
+      - Gurka | - | 14,90 kr/st
+      - Äpplen | - | 24,90 kr/kg
+      - Bananer | - | 22,90 kr/kg
+      - Citron | - | 5 kr/st
+      - Potatis | 2 kg | 24,90
+    Fryst:
+      - Broccoli fryst | 600 g | 2 för 40 kr
+      - Hallon frysta | 250 g | 24,90
+    Godis & snacks:
+      - Lösgodis | - | 7,90 kr/hg
+    Kött & fågel:
+      - Kycklingfilé | ca 900 g | 99,90 kr/kg | member
+      - Nötfärs | 500 g | 64,90
+      - Fläskkarré | ca 800 g | 79,90 kr/kg
+    Mejeri & ägg:
+      - Ägg | 12-pack | 34,90
+      - Naturell kvarg | 1 kg | 34,90
+      - Keso | 500 g | 24,90
+      - Standardmjölk | 1,5 l | 16,90
+      - Prästost | ca 500 g | 99,90 kr/kg
+      - Smör | 500 g | 54,90
+    Skafferi:
+      - Bulgur | 1 kg | 24,90
+      - Svarta bönor | 380 g | 3 för 25 kr
+      - Kikärter | 380 g | 3 för 25 kr
+      - Tomatpuré | 200 g | 9,90
+      - Grönsaksbuljong | 12-pack | 19,90
+      - Olivolja | 750 ml | 25 % rabatt

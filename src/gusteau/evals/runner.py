@@ -26,6 +26,7 @@ from gusteau.llm import (
     Tool,
     ToolArgumentsError,
     cost_usd,
+    price_is_known,
 )
 from gusteau.planner import PlanContext, WeekPlan, check_plan
 from gusteau.planner.agent import MAX_ROUNDS, SUBMIT_PLAN, PlanError, make_plan
@@ -62,6 +63,11 @@ class _Recorder:
     @property
     def model(self) -> str:
         return self.inner.model
+
+    @property
+    def spent(self) -> Decimal:
+        costs = (cost_usd(self.backend, self.model, reply.usage) for reply, _ in self.answers)
+        return sum((cost for cost in costs if cost is not None), Decimal(0))
 
     def complete(
         self,
@@ -158,13 +164,20 @@ def run_cases(
         if f"{prompt_fingerprint(case)}/{label}/{repeat}" not in done
     ]
     report(f"{label}: {len(todo)} plans to make, {len(cases) * repeats - len(todo)} already made.")
-    spent, failures, missing = Decimal(0), 0, 0
+    if todo and not price_is_known(model.backend, model.model):
+        report(
+            f"Stopped: the price of {model.model} is unknown, so the spending limit cannot be "
+            "kept. Add the price to src/gusteau/llm/pricing.py."
+        )
+        return False
+    meter = _Recorder(model)  # counts what a run cost even if it fails halfway
+    failures, missing = 0, 0
     for number, (case, repeat) in enumerate(todo, start=1):
-        if spent >= max_usd:
-            report(f"Stopped: ${spent:.2f} spent, and the limit is ${max_usd:.2f}.")
+        if meter.spent >= max_usd:
+            report(f"Stopped: ${meter.spent:.2f} spent, and the limit is ${max_usd:.2f}.")
             return False
         try:
-            run = run_case(model, case, repeat, label)
+            run = run_case(meter, case, repeat, label)
         except LLMError as error:
             report(f"[{number}/{len(todo)}] {case.name} #{repeat}: not counted. {error}")
             failures, missing = failures + 1, missing + 1
@@ -174,7 +187,8 @@ def run_cases(
             continue
         failures = 0
         append_line(path, run)
-        spent += run.cost_usd or Decimal(0)
         report(f"[{number}/{len(todo)}] {case.name} #{repeat}: {_summary(run)}")
-    report(f"Done, ${spent:.4f} spent." + (f" {missing} runs are missing." if missing else ""))
+    report(
+        f"Done, ${meter.spent:.4f} spent." + (f" {missing} runs are missing." if missing else "")
+    )
     return missing == 0

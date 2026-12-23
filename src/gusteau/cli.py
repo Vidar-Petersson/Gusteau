@@ -12,6 +12,7 @@ import uvicorn
 from gusteau import __version__, db
 from gusteau.config import Backend, Settings
 from gusteau.editor import edit_text
+from gusteau.evals.cli import eval_app
 from gusteau.llm import LLMError, LoggedModel, usage_summary
 from gusteau.llm.demo import run_demo
 from gusteau.llm.factory import make_model
@@ -49,6 +50,7 @@ app.add_typer(prefs_app, name="prefs")
 app.add_typer(pantry_app, name="pantry")
 app.add_typer(llm_app, name="llm")
 app.add_typer(plan_app, name="plan")
+app.add_typer(eval_app, name="eval")
 
 
 @app.command()

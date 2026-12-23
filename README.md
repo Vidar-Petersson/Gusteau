@@ -141,7 +141,7 @@ uv run gusteau llm usage    # calls, tokens, time and cost per model
 ```
 
 The default model is Claude Haiku 5.5, which costs a fraction of a cent per call. Set
-`GUSTEAU_CLAUDE_MODEL` to try another, such as `claude-sonnet-5-5`.
+`GUSTEAU_CLAUDE_MODEL` to try another, such as `claude-sonnet-5-6`.
 
 To use a local model instead, install [Ollama](https://ollama.com), pull a model that
 can call tools and point Gusteau at it:
@@ -213,6 +213,25 @@ wrong.
 To run it every week on a Raspberry Pi, with cron and the web page as a service, follow
 [docs/raspberry-pi.md](docs/raspberry-pi.md).
 
+### Comparing models
+
+The evals run the planner on six made-up weeks and compare how well different models do:
+
+```bash
+uv run gusteau eval cases                            # the example weeks
+uv run gusteau eval run                              # each week 3 times with the default model
+uv run gusteau eval run --model claude-sonnet-5-6    # the same with another model
+uv run gusteau eval run --backend ollama --repeats 1 --case march-one-store
+uv run gusteau eval judge                            # Claude Opus reviews the accepted plans
+uv run gusteau eval report > report.md               # the comparison as Markdown tables
+```
+
+`eval run` and `eval judge` call real models and cost money. They stop at `--max-usd`
+(5 dollars unless you say otherwise), and carry on where they stopped if you run them
+again. Code measures how often a plan is accepted, what the week costs, its energy and
+protein, and how varied it is; the judge scores what code cannot see.
+[Decision record 0008](docs/decisions/0008-evals.md) explains the choices and their limits.
+
 ## Development
 
 Install the Git hooks once per clone:
@@ -277,12 +296,15 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M4** Weekly planner: recipes and shopping list per store with cost
 - [x] **M5** Web page for setup and preferences
 - [x] **M6** Weekly email and scheduled run on a Raspberry Pi
-- [ ] Later: evals, Docker, getting ICA's offers without a click
+- [x] Evals: compare models on example weeks
+- [ ] Later: Docker, getting ICA's offers without a click
 
 ## Licence
 
 Gusteau is released under the [MIT Licence](LICENSE). The licence covers the code
-only, not the store data it fetches.
+only, not the store data it fetches. Energy and protein values in the evals' food table come
+from the Swedish Food Agency's food database (Livsmedelsverket), used under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Acknowledgements
 

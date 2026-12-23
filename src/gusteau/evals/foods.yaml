@@ -1,0 +1,201 @@
+# Everyday foods for the evals: see foods.py for what the table is and is not for.
+#
+# kcal and protein (g) are per 100 g of the edible part. They come from the Swedish Food
+# Agency's food database (Livsmedelsverket), fetched on 2026-12-23 and used under CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/). `source` is the food's number there:
+# https://dataportal.livsmedelsverket.se/livsmedel/api/v1/livsmedel/{source}/naringsvarden
+# A few foods the database lacks borrow the numbers of a close relative (spring onion those
+# of leek, say); `source: null` means the values are our own estimate.
+#
+# kr_per_kg, the weights (g_per_dl, g_per_st) and edible (the share that is not peel or
+# bone) are rough estimates drafted with an LLM, not any store's figures; correct them
+# freely. `words` are what recipes call the food; the longest match wins. Find gaps with
+# `gusteau eval report --unknown`.
+- {name: Potatis, words: [potatis, potatisar, färskpotatis, mandelpotatis], source: 4457, kcal: 79, protein: 1.7, kr_per_kg: 13, g_per_st: 90}
+- {name: Sötpotatis, words: [sötpotatis, sötpotatisar], source: 3765, kcal: 71, protein: 1.6, kr_per_kg: 28, g_per_st: 250}
+- {name: Morot, words: [morot, morötter], source: 289, kcal: 36, protein: 0.7, kr_per_kg: 15, g_per_dl: 50, g_per_st: 100}
+- {name: Palsternacka, words: [palsternacka, palsternackor], source: 290, kcal: 71, protein: 1.7, kr_per_kg: 30, g_per_st: 120}
+- {name: Kålrot, words: [kålrot, kålrötter], source: 288, kcal: 37, protein: 1.4, kr_per_kg: 20, g_per_st: 600}
+- {name: Rotselleri, words: [rotselleri], source: 292, kcal: 32, protein: 1, kr_per_kg: 25, g_per_st: 600}
+- {name: Rödbeta, words: [rödbeta, rödbetor], source: 294, kcal: 51, protein: 1.2, kr_per_kg: 22, g_per_st: 100}
+- {name: Rödbeta inlagd, words: [inlagda rödbetor], source: 319, kcal: 58, protein: 1.3, kr_per_kg: 40}
+- {name: Gul lök, words: [lök, lökar, gul lök, gula lökar], source: 344, kcal: 39, protein: 1.2, kr_per_kg: 15, g_per_dl: 60, g_per_st: 150}
+- {name: Rödlök, words: [rödlök, rödlökar, röd lök], source: 4947, kcal: 46, protein: 1.2, kr_per_kg: 20, g_per_dl: 60, g_per_st: 120}
+- {name: Salladslök, words: [salladslök, salladslökar, knipplök], source: 354, kcal: 30, protein: 1.6, kr_per_kg: 100, g_per_dl: 40, g_per_st: 15}
+- {name: Schalottenlök, words: [schalottenlök, schalottenlökar], source: 344, kcal: 39, protein: 1.2, kr_per_kg: 60, g_per_dl: 60, g_per_st: 30}
+- {name: Purjolök, words: [purjolök, purjo], source: 354, kcal: 30, protein: 1.6, kr_per_kg: 35, g_per_dl: 40, g_per_st: 200}
+- {name: Vitlök, words: [vitlök, vitlöksklyfta, vitlöksklyftor, vitlökar], source: 371, kcal: 128, protein: 6.8, kr_per_kg: 100, g_per_dl: 60, g_per_st: 5}
+- {name: Ingefära, words: [ingefära], source: 2269, kcal: 63, protein: 2.2, kr_per_kg: 60, g_per_dl: 50, g_per_st: 30}
+- {name: Vitkål, words: [vitkål], source: 370, kcal: 32, protein: 1.2, kr_per_kg: 15, g_per_dl: 35, g_per_st: 1200}
+- {name: Spetskål, words: [spetskål], source: 370, kcal: 32, protein: 1.2, kr_per_kg: 25, g_per_dl: 35, g_per_st: 700}
+- {name: Rödkål, words: [rödkål], source: 355, kcal: 31, protein: 1.1, kr_per_kg: 20, g_per_dl: 35, g_per_st: 1200}
+- {name: Grönkål, words: [grönkål], source: 337, kcal: 40, protein: 3.4, kr_per_kg: 80, g_per_dl: 20, g_per_st: 200}
+- {name: Svartkål, words: [svartkål], source: 337, kcal: 40, protein: 3.4, kr_per_kg: 90, g_per_dl: 20, g_per_st: 200}
+- {name: Broccoli, words: [broccoli, broccolibuketter], source: 325, kcal: 36, protein: 2.9, kr_per_kg: 45, g_per_dl: 35, g_per_st: 250}
+- {name: Blomkål, words: [blomkål, blomkålsbuketter], source: 322, kcal: 25, protein: 1.7, kr_per_kg: 35, g_per_dl: 40, g_per_st: 700}
+- {name: Brysselkål, words: [brysselkål], source: 327, kcal: 44, protein: 3.4, kr_per_kg: 45, g_per_dl: 50, g_per_st: 15}
+- {name: Paprika, words: [paprika, paprikor], source: 351, kcal: 22, protein: 0.5, kr_per_kg: 50, g_per_dl: 50, g_per_st: 150}
+- {name: Tomat, words: [tomat, tomater], source: 364, kcal: 18, protein: 0.8, kr_per_kg: 40, g_per_dl: 60, g_per_st: 80}
+- {name: Körsbärstomat, words: [körsbärstomat, körsbärstomater, kvisttomater, cocktailtomater], source: 4937, kcal: 25, protein: 0.8, kr_per_kg: 70, g_per_dl: 65, g_per_st: 12}
+- {name: Soltorkad tomat, words: [soltorkad tomat, soltorkade tomater], source: 4938, kcal: 167, protein: 9.4, kr_per_kg: 150, g_per_dl: 50, g_per_st: 8}
+- {name: Gurka, words: [gurka, gurkor, slanggurka], source: 339, kcal: 13, protein: 0.8, kr_per_kg: 35, g_per_dl: 55, g_per_st: 350}
+- {name: Inlagd gurka, words: [inlagd gurka, ättiksgurka, saltgurka, smörgåsgurka, bostongurka], source: 491, kcal: 43, protein: 0.9, kr_per_kg: 50, g_per_dl: 100, g_per_st: 40}
+- {name: Isbergssallad, words: [isbergssallad, sallad, salladsmix, romansallad, salladshuvud, salladsblad], source: 340, kcal: 14, protein: 0.8, kr_per_kg: 45, g_per_dl: 15, g_per_st: 400}
+- {name: Ruccola, words: [ruccola, rucola], source: 2561, kcal: 21, protein: 3.6, kr_per_kg: 150, g_per_dl: 10, g_per_st: 65}
+- {name: Spenat, words: [spenat, bladspenat], source: 4941, kcal: 24, protein: 3.3, kr_per_kg: 60, g_per_dl: 20, g_per_st: 65}
+- {name: Zucchini, words: [zucchini, squash], source: 362, kcal: 14, protein: 0, kr_per_kg: 35, g_per_dl: 50, g_per_st: 250}
+- {name: Aubergine, words: [aubergine, auberginer], source: 372, kcal: 19, protein: 1.1, kr_per_kg: 45, g_per_dl: 35, g_per_st: 300}
+- {name: Pumpa, words: [pumpa, butternutpumpa, butternut], source: 353, kcal: 26, protein: 1, kr_per_kg: 30, g_per_dl: 50, g_per_st: 1000}
+- {name: Champinjon, words: [champinjon, champinjoner, svamp], source: 333, kcal: 27, protein: 2.4, kr_per_kg: 75, g_per_dl: 30, g_per_st: 15}
+- {name: Kantarell, words: [kantarell, kantareller], source: 5007, kcal: 24, protein: 1.7, kr_per_kg: 180, g_per_dl: 30, g_per_st: 10}
+- {name: Avokado, words: [avokado, avokador], source: 320, kcal: 197, protein: 1.9, kr_per_kg: 70, g_per_dl: 60, g_per_st: 140, edible: 0.7}
+- {name: Selleri, words: [selleri, blekselleri, bladselleri, stjälkselleri, selleristjälk, selleristjälkar], source: 321, kcal: 19, protein: 1, kr_per_kg: 45, g_per_dl: 45, g_per_st: 40}
+- {name: Majs, words: [majs, majskorn], source: 400, kcal: 80, protein: 2.1, kr_per_kg: 45, g_per_dl: 65, g_per_st: 100}
+- {name: Majskolv, words: [majskolv, majskolvar], source: 345, kcal: 125, protein: 3.9, kr_per_kg: 50, g_per_st: 200, edible: 0.55}
+- {name: Gröna ärter, words: [ärter, ärtor, gröna ärter], source: 374, kcal: 69, protein: 5.2, kr_per_kg: 35, g_per_dl: 60}
+- {name: Gröna bönor, words: [haricots verts, brytbönor, gröna bönor], source: 332, kcal: 29, protein: 2.2, kr_per_kg: 45, g_per_dl: 50}
+- {name: Wokgrönsaker, words: [wokgrönsaker, wokmix, grönsaksmix, wokblandning], source: 387, kcal: 38, protein: 2.4, kr_per_kg: 40, g_per_dl: 40, g_per_st: 600}
+- {name: Chilifrukt, words: [chili, chilifrukt, röd chili, chilifrukter], source: 380, kcal: 49, protein: 2.4, kr_per_kg: 150, g_per_dl: 50, g_per_st: 15}
+- {name: Persilja, words: [persilja, bladpersilja, kruspersilja], source: 352, kcal: 78, protein: 5.6, kr_per_kg: 250, g_per_dl: 15, g_per_st: 25}
+- {name: Basilika, words: [basilika], source: 379, kcal: 25, protein: 2.5, kr_per_kg: 300, g_per_dl: 15, g_per_st: 25}
+- {name: Koriander, words: [koriander, färsk koriander], source: 7193, kcal: 37, protein: 3.5, kr_per_kg: 300, g_per_dl: 15, g_per_st: 25}
+- {name: Dill, words: [dill], source: 377, kcal: 58, protein: 3.7, kr_per_kg: 300, g_per_dl: 15, g_per_st: 25}
+- {name: Gräslök, words: [gräslök], source: 378, kcal: 28, protein: 2.8, kr_per_kg: 300, g_per_dl: 20, g_per_st: 25}
+- {name: Oliver, words: [oliver], source: 401, kcal: 128, protein: 0.6, kr_per_kg: 100, g_per_dl: 60, g_per_st: 4}
+- {name: Kapris, words: [kapris], source: null, kcal: 25, protein: 2, kr_per_kg: 200, g_per_dl: 60}
+- {name: Surkål, words: [surkål], source: 406, kcal: 17, protein: 0.9, kr_per_kg: 40, g_per_dl: 60}
+- {name: Kimchi, words: [kimchi], source: 406, kcal: 17, protein: 0.9, kr_per_kg: 100, g_per_dl: 60}
+- {name: Äpple, words: [äpple, äpplen], source: 588, kcal: 48, protein: 0, kr_per_kg: 28, g_per_dl: 50, g_per_st: 150}
+- {name: Päron, words: [päron], source: 583, kcal: 54, protein: 0.3, kr_per_kg: 30, g_per_dl: 55, g_per_st: 160}
+- {name: Banan, words: [banan, bananer], source: 553, kcal: 95, protein: 1.1, kr_per_kg: 25, g_per_dl: 60, g_per_st: 120, edible: 0.65}
+- {name: Apelsin, words: [apelsin, apelsiner], source: 551, kcal: 50, protein: 0.8, kr_per_kg: 25, g_per_dl: 70, g_per_st: 200, edible: 0.7}
+- {name: Clementin, words: [clementin, clementiner, mandarin, mandariner], source: 560, kcal: 54, protein: 0.8, kr_per_kg: 30, g_per_dl: 70, g_per_st: 70, edible: 0.75}
+- {name: Citron, words: [citron, citroner], source: 559, kcal: 50, protein: 0.9, kr_per_kg: 40, g_per_dl: 60, g_per_st: 100}
+- {name: Citronsaft, words: [citronsaft, citronjuice, limejuice, limesaft], source: 645, kcal: 29, protein: 0.6, kr_per_kg: 50, g_per_dl: 100, g_per_st: 40}
+- {name: Lime, words: [lime, limefrukt, limefrukter], source: 572, kcal: 47, protein: 0.7, kr_per_kg: 60, g_per_dl: 60, g_per_st: 65}
+- {name: Jordgubbar, words: [jordgubbar], source: 526, kcal: 41, protein: 0.5, kr_per_kg: 90, g_per_dl: 60, g_per_st: 12}
+- {name: Blåbär, words: [blåbär], source: 555, kcal: 53, protein: 0.7, kr_per_kg: 80, g_per_dl: 60}
+- {name: Hallon, words: [hallon], source: 523, kcal: 34, protein: 1.2, kr_per_kg: 90, g_per_dl: 55}
+- {name: Frysta bär, words: [bär, bärmix, skogsbär], source: 597, kcal: 44, protein: 1, kr_per_kg: 70, g_per_dl: 60}
+- {name: Lingonsylt, words: [lingonsylt, lingon, rårörda lingon], source: 1798, kcal: 148, protein: 0.2, kr_per_kg: 40, g_per_dl: 120}
+- {name: Sylt, words: [sylt, jordgubbssylt, hallonsylt], source: 1801, kcal: 171, protein: 0.2, kr_per_kg: 40, g_per_dl: 120}
+- {name: Äppelmos, words: [äppelmos], source: 1809, kcal: 233, protein: 0.2, kr_per_kg: 25, g_per_dl: 110}
+- {name: Rabarber, words: [rabarber], source: 548, kcal: 12, protein: 0.4, kr_per_kg: 45, g_per_dl: 50, g_per_st: 60}
+- {name: Vattenmelon, words: [vattenmelon, melon], source: 549, kcal: 34, protein: 0.6, kr_per_kg: 18, g_per_dl: 60, g_per_st: 4000, edible: 0.6}
+- {name: Nektarin, words: [nektarin, nektariner, persika, persikor], source: 576, kcal: 40, protein: 0.8, kr_per_kg: 40, g_per_dl: 60, g_per_st: 130}
+- {name: Plommon, words: [plommon], source: 582, kcal: 44, protein: 0.7, kr_per_kg: 35, g_per_dl: 70, g_per_st: 40}
+- {name: Russin, words: [russin], source: 610, kcal: 285, protein: 1.9, kr_per_kg: 70, g_per_dl: 65}
+- {name: Kycklingfilé, words: [kyckling, kycklingfilé, kycklingfiléer, kycklingbröst, kycklingbröstfilé, strimlad kyckling], source: 1173, kcal: 104, protein: 23.1, kr_per_kg: 130, g_per_st: 180}
+- {name: Kycklinglårfilé, words: [kycklinglårfilé, kycklinglårfiléer], source: 1174, kcal: 114, protein: 19.6, kr_per_kg: 120, g_per_st: 100}
+- {name: Kycklingklubba, words: [kycklingklubba, kycklingklubbor, kycklinglår, kycklingben], source: 1171, kcal: 198, protein: 19.3, kr_per_kg: 60, g_per_st: 110, edible: 0.65}
+- {name: Hel kyckling, words: [hel kyckling], source: 1165, kcal: 170, protein: 18, kr_per_kg: 60, g_per_st: 1300, edible: 0.65}
+- {name: Kalkonfärs, words: [kalkonfärs, kycklingfärs], source: 1164, kcal: 115, protein: 21.5, kr_per_kg: 110}
+- {name: Nötfärs, words: [nötfärs, köttfärs, färs], source: 963, kcal: 211, protein: 19.4, kr_per_kg: 130}
+- {name: Blandfärs, words: [blandfärs], source: 2499, kcal: 213, protein: 18, kr_per_kg: 110}
+- {name: Fläskfärs, words: [fläskfärs], source: 980, kcal: 242, protein: 16, kr_per_kg: 90}
+- {name: Vegofärs, words: [vegofärs, vegetarisk färs, vegansk färs, sojafärs, sojabitar], source: 2068, kcal: 167, protein: 15.2, kr_per_kg: 110, g_per_dl: 45}
+- {name: Högrev, words: [högrev, grytbitar, nötkött, nötgrytbitar], source: 953, kcal: 145, protein: 20.6, kr_per_kg: 180}
+- {name: Lövbiff, words: [lövbiff, biff, rostbiff, strimlad biff], source: 954, kcal: 111, protein: 23.8, kr_per_kg: 230, g_per_st: 100}
+- {name: Fläskfilé, words: [fläskfilé], source: 970, kcal: 107, protein: 20.6, kr_per_kg: 130, g_per_st: 600}
+- {name: Fläskkarré, words: [fläskkarré, fläskkött, fläskytterfilé, karré], source: 978, kcal: 171, protein: 17.8, kr_per_kg: 100, g_per_st: 150}
+- {name: Fläskkotlett, words: [fläskkotlett, fläskkotletter, kotlett, kotletter], source: 971, kcal: 185, protein: 19.4, kr_per_kg: 100, g_per_st: 150, edible: 0.8}
+- {name: Bacon, words: [bacon], source: 1003, kcal: 344, protein: 13.4, kr_per_kg: 120, g_per_st: 12}
+- {name: Falukorv, words: [falukorv], source: 1488, kcal: 240, protein: 9.1, kr_per_kg: 60, g_per_st: 800}
+- {name: Grillkorv, words: [korv, grillkorv, korvar, varmkorv], source: 1508, kcal: 215, protein: 11, kr_per_kg: 75, g_per_st: 60}
+- {name: Chorizo, words: [chorizo], source: 1513, kcal: 286, protein: 14.3, kr_per_kg: 120, g_per_st: 75}
+- {name: Köttbullar, words: [köttbullar], source: 1102, kcal: 217, protein: 12.3, kr_per_kg: 90, g_per_st: 15}
+- {name: Skinka, words: [skinka, kokt skinka, rökt skinka, skinkpålägg], source: 1010, kcal: 99, protein: 18.4, kr_per_kg: 130, g_per_st: 12}
+- {name: Kalkonpålägg, words: [kalkonpålägg, kalkonskivor], source: 6009, kcal: 98, protein: 18.3, kr_per_kg: 150, g_per_st: 12}
+- {name: Medvurst, words: [medvurst, salami], source: 1496, kcal: 256, protein: 9.9, kr_per_kg: 150, g_per_st: 8}
+- {name: Lufttorkad skinka, words: [lufttorkad skinka, prosciutto], source: 1008, kcal: 245, protein: 31.9, kr_per_kg: 300, g_per_st: 12}
+- {name: Leverpastej, words: [leverpastej], source: 1475, kcal: 278, protein: 11.9, kr_per_kg: 60, g_per_dl: 100}
+- {name: Lax, words: [lax, laxfilé, laxfiléer], source: 1255, kcal: 210, protein: 20.2, kr_per_kg: 180, g_per_st: 125}
+- {name: Torsk, words: [torsk, torskfilé, torskfiléer, torskrygg], source: 1246, kcal: 78, protein: 18.2, kr_per_kg: 170, g_per_st: 125}
+- {name: Sej, words: [sej, sejfilé, vit fisk, fiskfilé, fiskfiléer], source: 1202, kcal: 82, protein: 19.1, kr_per_kg: 110, g_per_st: 125}
+- {name: Räkor, words: [räkor], source: 1395, kcal: 77, protein: 17.6, kr_per_kg: 180, g_per_dl: 55}
+- {name: Tonfisk, words: [tonfisk, tonfisk i vatten], source: 1278, kcal: 106, protein: 24.1, kr_per_kg: 110, g_per_st: 120}
+- {name: Makrill i tomatsås, words: [makrill, makrill i tomatsås], source: 1296, kcal: 186, protein: 11.7, kr_per_kg: 110, g_per_st: 125}
+- {name: Sill, words: [sill], source: 4608, kcal: 235, protein: 9.8, kr_per_kg: 100, g_per_st: 20}
+- {name: Fiskpinnar, words: [fiskpinnar], source: 4602, kcal: 207, protein: 12.3, kr_per_kg: 90, g_per_st: 25}
+- {name: Ägg, words: [ägg], source: 1225, kcal: 136, protein: 12.1, kr_per_kg: 50, g_per_st: 55}
+- {name: Mjölk, words: [mjölk, mellanmjölk, standardmjölk, lättmjölk, minimjölk], source: 150, kcal: 47, protein: 3.6, kr_per_kg: 13, g_per_dl: 103}
+- {name: Havredryck, words: [havredryck, havremjölk, mandelmjölk, växtdryck, sojadryck], source: 700, kcal: 48, protein: 1, kr_per_kg: 20, g_per_dl: 103}
+- {name: Filmjölk, words: [fil, filmjölk], source: 114, kcal: 57, protein: 3.3, kr_per_kg: 16, g_per_dl: 103}
+- {name: Yoghurt, words: [yoghurt, naturell yoghurt], source: 124, kcal: 56, protein: 3.4, kr_per_kg: 22, g_per_dl: 103}
+- {name: Turkisk yoghurt, words: [turkisk yoghurt, grekisk yoghurt], source: 6113, kcal: 109, protein: 3.6, kr_per_kg: 35, g_per_dl: 103}
+- {name: Vaniljyoghurt, words: [vaniljyoghurt, fruktyoghurt], source: 7148, kcal: 77, protein: 2.9, kr_per_kg: 25, g_per_dl: 103}
+- {name: Kvarg, words: [kvarg, naturell kvarg, proteinyoghurt], source: 3243, kcal: 64, protein: 10, kr_per_kg: 40, g_per_dl: 103}
+- {name: Keso, words: [keso, cottage cheese], source: 70, kcal: 100, protein: 13.4, kr_per_kg: 60, g_per_dl: 95}
+- {name: Matlagningsgrädde, words: [matlagningsgrädde, matgrädde, grädde], source: 1717, kcal: 162, protein: 3, kr_per_kg: 45, g_per_dl: 100}
+- {name: Vispgrädde, words: [vispgrädde], source: 1715, kcal: 374, protein: 2.1, kr_per_kg: 65, g_per_dl: 100}
+- {name: Crème fraiche, words: [crème fraiche, creme fraiche, crème fraîche], source: 1719, kcal: 323, protein: 2.3, kr_per_kg: 65, g_per_dl: 100}
+- {name: Gräddfil, words: [gräddfil], source: 1713, kcal: 128, protein: 2.5, kr_per_kg: 45, g_per_dl: 100}
+- {name: Smör, words: [smör], source: 29, kcal: 766, protein: 0.6, kr_per_kg: 110, g_per_dl: 95}
+- {name: Margarin, words: [margarin, bordsmargarin], source: 7165, kcal: 688, protein: 0, kr_per_kg: 50, g_per_dl: 95}
+- {name: Ost, words: [ost, ostar, hushållsost, riven ost, prästost, herrgårdsost, gouda, cheddar, cheddarost, grevé], source: 96, kcal: 358, protein: 26.2, kr_per_kg: 110, g_per_dl: 40, g_per_st: 10}
+- {name: Parmesan, words: [parmesan, parmesanost, grana padano], source: 7142, kcal: 382, protein: 31.8, kr_per_kg: 250, g_per_dl: 40}
+- {name: Fetaost, words: [fetaost, feta, salladsost, vitost], source: 94, kcal: 272, protein: 16.7, kr_per_kg: 110, g_per_dl: 60, g_per_st: 150}
+- {name: Halloumi, words: [halloumi], source: 100, kcal: 292, protein: 22.3, kr_per_kg: 130, g_per_st: 200}
+- {name: Mozzarella, words: [mozzarella, mozzarellaost], source: 2255, kcal: 214, protein: 15.6, kr_per_kg: 100, g_per_dl: 45, g_per_st: 125}
+- {name: Färskost, words: [färskost, philadelphia], source: 107, kcal: 276, protein: 6.1, kr_per_kg: 90, g_per_dl: 100}
+- {name: Tofu, words: [tofu], source: 905, kcal: 70, protein: 6.6, kr_per_kg: 85, g_per_st: 270}
+- {name: Pasta, words: [pasta, spaghetti, penne, fusilli, makaroner, lasagneplattor, tagliatelle, pastaskruvar, snabbmakaroner], source: 845, kcal: 358, protein: 11.9, kr_per_kg: 25, g_per_dl: 40, g_per_st: 17}
+- {name: Ris, words: [ris, jasminris, basmatiris, råris, fullkornsris, arborioris], source: 2481, kcal: 352, protein: 7.8, kr_per_kg: 32, g_per_dl: 85}
+- {name: Couscous, words: [couscous], source: 831, kcal: 361, protein: 12.8, kr_per_kg: 35, g_per_dl: 80}
+- {name: Bulgur, words: [bulgur], source: 829, kcal: 353, protein: 12.3, kr_per_kg: 30, g_per_dl: 80}
+- {name: Quinoa, words: [quinoa], source: 7025, kcal: 356, protein: 14.4, kr_per_kg: 70, g_per_dl: 75}
+- {name: Äggnudlar, words: [nudlar, äggnudlar, risnudlar, glasnudlar], source: 870, kcal: 377, protein: 14, kr_per_kg: 50, g_per_st: 65}
+- {name: Havregryn, words: [havregryn], source: 702, kcal: 375, protein: 9.5, kr_per_kg: 20, g_per_dl: 35}
+- {name: Müsli, words: [müsli, granola], source: 719, kcal: 370, protein: 8.2, kr_per_kg: 60, g_per_dl: 45}
+- {name: Vetemjöl, words: [vetemjöl, mjöl], source: 1941, kcal: 352, protein: 8.5, kr_per_kg: 14, g_per_dl: 60}
+- {name: Maizena, words: [maizena, majsstärkelse, potatismjöl, redning], source: 1945, kcal: 362, protein: 0, kr_per_kg: 40, g_per_dl: 60}
+- {name: Ströbröd, words: [ströbröd, panko], source: 188, kcal: 402, protein: 10.3, kr_per_kg: 40, g_per_dl: 50}
+- {name: Bröd, words: [bröd, brödskiva, brödskivor, rostbröd, formfranska, surdegsbröd, baguette, fralla, frallor, ciabatta], source: 3791, kcal: 249, protein: 8.6, kr_per_kg: 40, g_per_st: 35}
+- {name: Fullkornsbröd, words: [fullkornsbröd, rågbröd, råglimpa, fullkornslimpa, grovt bröd, limpa], source: 3797, kcal: 226, protein: 9.3, kr_per_kg: 35, g_per_st: 40}
+- {name: Knäckebröd, words: [knäckebröd], source: 190, kcal: 349, protein: 9.1, kr_per_kg: 40, g_per_st: 13}
+- {name: Tortillabröd, words: [tortillabröd, tortilla, tortillas, vetetortilla, vetetortillas, tunnbröd, wraps], source: 5974, kcal: 306, protein: 8.4, kr_per_kg: 60, g_per_st: 45}
+- {name: Pitabröd, words: [pitabröd, naanbröd, naan], source: 193, kcal: 274, protein: 8.6, kr_per_kg: 55, g_per_st: 70}
+- {name: Hamburgerbröd, words: [hamburgerbröd, korvbröd], source: 3818, kcal: 290, protein: 8, kr_per_kg: 50, g_per_st: 55}
+- {name: Krossade tomater, words: [krossade tomater, krossad tomat, passerade tomater, hela tomater på burk, körsbärstomater på burk], source: 422, kcal: 22, protein: 0.8, kr_per_kg: 25, g_per_dl: 100, g_per_st: 390}
+- {name: Tomatpuré, words: [tomatpuré, tomatpure], source: 410, kcal: 84, protein: 4.4, kr_per_kg: 45, g_per_dl: 110}
+- {name: Tomatsås, words: [tomatsås, pastasås, salsa, tacosås], source: 461, kcal: 93, protein: 1.1, kr_per_kg: 55, g_per_dl: 105}
+- {name: Ketchup, words: [ketchup], source: 1969, kcal: 91, protein: 1, kr_per_kg: 45, g_per_dl: 110}
+- {name: Kikärter, words: [kikärter, kikärtor], source: 3815, kcal: 128, protein: 7.5, kr_per_kg: 35, g_per_dl: 65, g_per_st: 230}
+- {name: Kidneybönor, words: [kidneybönor, röda bönor], source: 3816, kcal: 110, protein: 8.8, kr_per_kg: 35, g_per_dl: 65, g_per_st: 230}
+- {name: Svarta bönor, words: [svarta bönor, bönor], source: 3817, kcal: 111, protein: 8.1, kr_per_kg: 35, g_per_dl: 65, g_per_st: 230}
+- {name: Vita bönor, words: [vita bönor, cannellinibönor, stora vita bönor], source: 3761, kcal: 107, protein: 6.9, kr_per_kg: 35, g_per_dl: 65, g_per_st: 230}
+- {name: Röda linser, words: [röda linser, linser], source: 884, kcal: 339, protein: 24.4, kr_per_kg: 45, g_per_dl: 85}
+- {name: Gröna linser, words: [gröna linser, belugalinser, svarta linser], source: 884, kcal: 339, protein: 24.4, kr_per_kg: 50, g_per_dl: 85}
+- {name: Gula ärtor, words: [gula ärtor, gula ärter], source: 891, kcal: 317, protein: 21.5, kr_per_kg: 30, g_per_dl: 85}
+- {name: Kokosmjölk, words: [kokosmjölk, kokosgrädde], source: 7266, kcal: 168, protein: 1.2, kr_per_kg: 45, g_per_dl: 100}
+- {name: Hummus, words: [hummus], source: 3051, kcal: 306, protein: 5.8, kr_per_kg: 90, g_per_dl: 105}
+- {name: Pesto, words: [pesto], source: 2004, kcal: 581, protein: 4.2, kr_per_kg: 130, g_per_dl: 100}
+- {name: Majonnäs, words: [majonnäs, majonäs, aioli], source: 50, kcal: 666, protein: 1.3, kr_per_kg: 70, g_per_dl: 95}
+- {name: Olja, words: [olja, rapsolja, olivolja, solrosolja, matolja, sesamolja], source: 2189, kcal: 884, protein: 0, kr_per_kg: 70, g_per_dl: 92}
+- {name: Vinäger, words: [vinäger, ättika, vitvinsvinäger, balsamvinäger, balsamico, äppelcidervinäger, risvinäger], source: 1966, kcal: 30, protein: 0.4, kr_per_kg: 40, g_per_dl: 100}
+- {name: Soja, words: [soja, sojasås, japansk soja], source: 909, kcal: 57, protein: 7.5, kr_per_kg: 60, g_per_dl: 115}
+- {name: Fisksås, words: [fisksås, ostronsås, worcestershiresås], source: 6675, kcal: 48, protein: 9.1, kr_per_kg: 80, g_per_dl: 115}
+- {name: Chilisås, words: [sambal oelek, sambal, sriracha, chilisås, sweet chilisås, sweet chili], source: 1968, kcal: 81, protein: 1.5, kr_per_kg: 80, g_per_dl: 110}
+- {name: Senap, words: [senap, dijonsenap], source: 1972, kcal: 173, protein: 4.5, kr_per_kg: 60, g_per_dl: 105}
+- {name: Socker, words: [socker, strösocker, farinsocker, florsocker], source: 1892, kcal: 405, protein: 0, kr_per_kg: 18, g_per_dl: 85}
+- {name: Honung, words: [honung, sirap, lönnsirap, agavesirap], source: 1896, kcal: 332, protein: 0.3, kr_per_kg: 90, g_per_dl: 140}
+- {name: Buljong, words: [buljong, grönsaksbuljong, kycklingbuljong, köttbuljong, buljongtärning, buljongtärningar, fond, kalvfond, grönsaksfond], source: 1217, kcal: 128, protein: 20, kr_per_kg: 150, g_per_dl: 100, g_per_st: 10}
+- {name: Kryddor, words: [krydda, kryddor, tacokrydda, paprikapulver, rökt paprikapulver, spiskummin, curry, currypulver, chilipulver, chiliflakes, oregano, timjan, rosmarin, kanel, garam masala, gurkmeja, muskotnöt, muskot, lagerblad, kardemumma, vitlökspulver, lökpulver, italiensk kryddblandning, torkad basilika, malen koriander, malen ingefära, mejram, dragon, herbes de provence, kryddblandning], source: null, kcal: 300, protein: 12, kr_per_kg: 400, g_per_dl: 45, g_per_st: 1}
+- {name: Currypasta, words: [currypasta, röd currypasta, grön currypasta], source: null, kcal: 130, protein: 2, kr_per_kg: 150, g_per_dl: 110}
+- {name: Salt, words: [salt, flingsalt, örtsalt, havssalt], source: 2883, kcal: 0, protein: 0, kr_per_kg: 15, g_per_dl: 120}
+- {name: Peppar, words: [peppar, svartpeppar, vitpeppar], source: null, kcal: 300, protein: 11, kr_per_kg: 400, g_per_dl: 50}
+- {name: Bakpulver, words: [bakpulver, bikarbonat, vaniljsocker], source: 1981, kcal: 174, protein: 0.1, kr_per_kg: 80, g_per_dl: 80}
+- {name: Jäst, words: [jäst], source: 1979, kcal: 110, protein: 12.1, kr_per_kg: 50, g_per_st: 50}
+- {name: Jordnötssmör, words: [jordnötssmör], source: 1559, kcal: 615, protein: 22.6, kr_per_kg: 80, g_per_dl: 110}
+- {name: Jordnötter, words: [jordnötter], source: 1562, kcal: 605, protein: 22.4, kr_per_kg: 80, g_per_dl: 60}
+- {name: Cashewnötter, words: [cashewnötter, cashew], source: 1557, kcal: 597, protein: 18, kr_per_kg: 180, g_per_dl: 60}
+- {name: Valnötter, words: [valnötter, nötter], source: 1576, kcal: 680, protein: 13.8, kr_per_kg: 160, g_per_dl: 45}
+- {name: Mandel, words: [mandel, mandlar], source: 1575, kcal: 592, protein: 20.7, kr_per_kg: 140, g_per_dl: 60, g_per_st: 1}
+- {name: Solrosfrön, words: [solrosfrön, pumpafrön, pumpakärnor, solroskärnor, frön], source: 1574, kcal: 618, protein: 20.6, kr_per_kg: 60, g_per_dl: 60}
+- {name: Sesamfrön, words: [sesamfrön], source: 1573, kcal: 644, protein: 20.9, kr_per_kg: 100, g_per_dl: 60}
+- {name: Linfrön, words: [linfrön, chiafrön], source: 1567, kcal: 522, protein: 18.7, kr_per_kg: 60, g_per_dl: 65}
+- {name: Proteinpulver, words: [proteinpulver], source: null, kcal: 380, protein: 75, kr_per_kg: 250, g_per_dl: 40, g_per_st: 30}
+- {name: Chips, words: [chips, tortillachips, nachochips, ostbågar], source: 3334, kcal: 506, protein: 5.6, kr_per_kg: 100, g_per_dl: 10}
+- {name: Mjölkchoklad, words: [choklad, mjölkchoklad, mörk choklad], source: 2055, kcal: 535, protein: 5.2, kr_per_kg: 140, g_per_st: 10}
+- {name: Kaffe, words: [kaffe, bryggkaffe], source: null, kcal: 0, protein: 0, kr_per_kg: 120, g_per_dl: 40}
+- {name: Vatten, words: [vatten, kokvatten], source: null, kcal: 0, protein: 0, kr_per_kg: 0, g_per_dl: 100}

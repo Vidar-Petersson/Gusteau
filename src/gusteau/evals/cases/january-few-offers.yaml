@@ -1,0 +1,31 @@
+about: >-
+  Little to work with: a dozen offers, an empty pantry, one batch-cooking day and only
+  fifteen minutes on the other days. Shows whether a model pads a plan with odd offers.
+start: 2026-01-11
+preferences:
+  cooking_days: [sunday]
+  weekday_minutes: 15
+  batch_minutes: 150
+  equipment: [stove, microwave]
+  notes_for_chef: Jag har ingen ugn.
+pantry: []
+recent: []
+offers:
+  coop:
+    Frukt & grönt:
+      - Kålrot | - | 14,90 kr/kg
+      - Morötter | 1 kg | 12,90
+      - Apelsiner | - | 19,90 kr/kg
+    Godis & snacks:
+      - Läsk | 1,5 l | 2 för 35 kr +pant
+      - Ostbågar | 200 g | 2 för 40 kr
+    Kött & fågel:
+      - Fläskfärs | 500 g | 39,90
+      - Kycklingfilé fryst | 1 kg | 79,90
+    Mejeri & ägg:
+      - Ägg | 12-pack | 32,90
+      - Mellanmjölk | 1,5 l | 15,90
+    Skafferi:
+      - Gula ärtor | 500 g | 12,90
+      - Pasta | 500 g | 2 för 25 kr
+      - Glutamatfri buljong | 6-pack | 12,90

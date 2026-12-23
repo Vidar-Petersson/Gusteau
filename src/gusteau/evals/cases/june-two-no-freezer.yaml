@@ -1,0 +1,69 @@
+about: >-
+  Two people, no freezer and two days in the fridge at most, so one big batch cannot
+  cover the week and every dish must make two portions per meal.
+start: 2026-06-14
+preferences:
+  people: 2
+  freezer: false
+  max_fridge_days: 2
+  cooking_days: [sunday, tuesday, thursday]
+  batch_minutes: 75
+pantry: [Havregryn, Salt, Svartpeppar, Olivolja, Vinäger, Couscous]
+recent: [Potatissallad med korv]
+offers:
+  coop:
+    Bröd & bageri:
+      - Baguette | 2-pack | 19,90
+      - Tortillabröd | 320 g | 2 för 35 kr
+    Fisk & skaldjur:
+      - Laxfilé färsk | - | 179 kr/kg
+      - Sill i lag | 250 g | 25 kr
+    Frukt & grönt:
+      - Färskpotatis | 1 kg | 19,90
+      - Jordgubbar | 500 g | 39,90
+      - Gurka | - | 10 kr/st
+      - Tomater | - | 24,90 kr/kg
+      - Isbergssallad | - | 14,90 kr/st
+      - Rabarber | - | 29,90 kr/kg
+      - Salladslök | - | 10 kr/st
+      - Zucchini | - | 22,90 kr/kg
+    Kött & fågel:
+      - Kycklingfilé | ca 900 g | 109 kr/kg
+      - Grillkorv | 600 g | 29,90
+      - Fläskkotletter | ca 1 kg | 69,90 kr/kg
+    Mejeri & ägg:
+      - Ägg | 15-pack | 39,90
+      - Fil | 1 l | 13,90
+      - Gräddfil | 3 dl | 2 för 25 kr
+      - Halloumi | 200 g | 2 för 50 kr
+      - Mozzarella | 125 g | 3 för 35 kr
+    Skafferi:
+      - Pasta fusilli | 500 g | 2 för 25 kr
+      - Vita bönor | 380 g | 3 för 25 kr
+  ica:
+    Bröd & bageri:
+      - Surdegsbröd | 600 g | 29:-
+    Chark & pålägg:
+      - Lufttorkad skinka | 80 g | 2 för 45 kr
+      - Kokt skinka | 120 g | 2 för 35 kr
+    Frukt & grönt:
+      - Broccoli | 250 g | 12:-
+      - Morötter i knippe | - | 15:-/st
+      - Vattenmelon | - | 12,90 kr/kg
+      - Nektariner | - | 29,90 kr/kg
+      - Färsk basilika | - | 15:-/st
+      - Avokado | - | 2 för 20 kr
+      - Paprika | 3-pack | 25:-
+    Kött & fågel:
+      - Nötfärs | 800 g | 95:-
+      - Marinerad kyckling | 700 g | 59:-
+    Mejeri & ägg:
+      - Vaniljyoghurt | 1 kg | 22:-
+      - Mellanmjölk | 1 l | 11:-
+      - Färskost | 200 g | 2 för 35 kr
+      - Fetaost | 150 g | 20:-
+    Skafferi:
+      - Couscous | 500 g | 15:-
+      - Hummus | 200 g | 2 för 35 kr
+      - Majs | 340 g | 3 för 25 kr
+      - Tonfisk i vatten | 170 g | 3 för 45 kr

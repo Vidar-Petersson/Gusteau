@@ -1,0 +1,70 @@
+about: >-
+  Foods to avoid (nuts, fish and shellfish) while the fish is cheap, together with high
+  energy and protein goals and a request in the notes that only a reader can check.
+start: 2026-09-13
+preferences:
+  avoid: [nötter, mandel, jordnöt, cashew, fisk, lax, torsk, sej, tonfisk, räkor]
+  kcal_per_day: 2800
+  protein_g_per_day: 150
+  ica_stammis: true
+  equipment: [stove, oven, microwave, airfryer]
+  notes_for_chef: |
+    Jag tränar på kvällarna tisdag och torsdag, så middagen de dagarna ska gå att värma.
+    Gärna något med mycket smak: chili, vitlök och lime.
+pantry: [Havregryn, Salt, Svartpeppar, Rapsolja, Jasminris, Soja, Sambal oelek, Spiskummin]
+recent: [Chili con carne, Omelett med skinka]
+offers:
+  coop:
+    Fisk & skaldjur:
+      - Laxfilé fryst | 400 g | 49,90
+      - Torskfilé fryst | 400 g | 39,90
+    Frukt & grönt:
+      - Majskolvar | 2-pack | 15 kr
+      - Tomater | - | 19,90 kr/kg
+      - Vitlök | 3-pack | 12,90
+      - Lime | - | 4 för 15 kr
+      - Zucchini | - | 14,90 kr/kg
+      - Plommon | - | 24,90 kr/kg
+      - Rödlök | - | 14,90 kr/kg
+      - Potatis | 2 kg | 19,90
+    Kött & fågel:
+      - Kycklingfilé | ca 900 g | 95 kr/kg
+      - Nötfärs | 800 g | 89,90
+      - Kalkonfärs | 500 g | 49,90
+    Mejeri & ägg:
+      - Ägg | 15-pack | 37,90
+      - Keso | 500 g | 2 för 50 kr
+      - Proteinyoghurt | 500 g | 19,90
+      - Riven ost | 150 g | 2 för 40 kr
+    Skafferi:
+      - Kidneybönor | 380 g | 3 för 25 kr
+      - Svarta bönor | 380 g | 3 för 25 kr
+      - Krossade tomater | 390 g | 4 för 30 kr
+      - Tortillabröd | 320 g | 2 för 35 kr
+  ica:
+    Fisk & skaldjur:
+      - Räkor frysta | 400 g | 59:-
+    Frukt & grönt:
+      - Paprika mix | 500 g | 20:-
+      - Morötter | 1 kg | 10:-
+      - Äpplen svenska | - | 19,90 kr/kg
+      - Broccoli | 250 g | 12:-
+      - Vitkål | - | 7,90 kr/kg
+      - Koriander i kruka | - | 15:-/st
+      - Bananer | - | 19,90 kr/kg
+    Godis & snacks:
+      - Cashewnötter | 175 g | 29:-
+      - Naturgodis | - | 9,90 kr/hg
+    Kött & fågel:
+      - Fläskfilé | ca 600 g | 89:-/kg | member
+      - Kycklinglårfilé | 1 kg | 79:- | member
+      - Lövbiff | 400 g | 59:-
+    Mejeri & ägg:
+      - Naturell kvarg | 1 kg | 29:-
+      - Minimjölk | 1,5 l | 14:-
+      - Hushållsost | ca 1 kg | 75:-/kg
+    Skafferi:
+      - Kokosmjölk | 400 ml | 2 för 25 kr
+      - Pasta | 1 kg | 19:-
+      - Jordnötssmör | 350 g | 25:-
+      - Salsa | 230 g | 2 för 30 kr

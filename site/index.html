@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Gusteau, an AI meal planner by Vidar Petersson</title>
+  <meta name="description" content="Gusteau plans a week of food from supermarket offers. Claude picks the dishes; Python checks the plan and adds up the prices.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gusteau plans my week from the supermarket offers">
+  <meta property="og:description" content="An AI meal planner: Claude picks the dishes, Python checks the plan and adds up the prices.">
+  <meta property="og:url" content="https://vidar-petersson.github.io/Gusteau/">
+  <meta property="og:image" content="https://vidar-petersson.github.io/Gusteau/preview.png">
+  <meta property="og:image:alt" content="A copper pan with a ring of vegetable slices, one for each meal of a week">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/federo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="name" href="./">Gusteau</a>
+  <nav aria-label="Links">
+    <a href="https://github.com/Vidar-Petersson/Gusteau">GitHub</a>
+    <a href="https://www.linkedin.com/in/vidar-petersson/">LinkedIn</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Gusteau plans my week from the supermarket offers</h1>
+      <p>I built an AI meal planner so that I don't have to think about lunchboxes. On Sunday morning a Raspberry Pi at home collects the week's offers and Claude picks the dishes. Plain Python checks the plan, adds up the prices and emails me the recipes and a shopping list.</p>
+      <p class="note">The pan holds an example week in September, one slice per meal. Its offers and prices are invented, because I don't publish the stores' data.</p>
+    </div>
+    <div class="pan">
+      <svg viewBox="-500 -500 1000 1000" id="pan" role="img" aria-label="A copper pan seen from above with 21 overlapping vegetable slices in a ring, one for each meal of the week">
+        <defs>
+          <symbol id="porridge" viewBox="-100 -100 200 200" overflow="visible"><path d="M97.9 0C97.8 16.2 92.2 34.2 84.1 48.6C76.1 62.9 63.7 77.8 49.7 86C35.6 94.2 16.3 98.4 0 98C-16.3 97.7 -34.1 91.9 -48.4 83.7C-62.6 75.6 -77 63.2 -85.3 49.2C-93.6 35.3 -98.3 16.5 -98.3 0C-98.4 -16.5 -94 -35.5 -85.7 -49.5C-77.3 -63.4 -62.5 -75.5 -48.3 -83.6C-34 -91.6 -16.3 -97.3 0 -97.7C16.3 -98.1 35.5 -94.1 49.6 -86C63.7 -77.8 76.6 -63.2 84.6 -48.8C92.6 -34.5 97.9 -16.2 97.9 0z" fill="#e39d15"/><path d="M90.6 0C90.7 15 85.6 31.9 78.1 45.1C70.6 58.3 58.7 72 45.7 79.2C32.7 86.4 15 88.6 0 88.2C-15 87.9 -31.2 84.2 -44.6 77.2C-57.9 70.2 -72.7 59.1 -80 46.2C-87.4 33.3 -89.2 15.1 -88.7 0C-88.3 -15.1 -84.3 -31.3 -77.1 -44.5C-70 -57.7 -58.6 -71.5 -45.7 -79.2C-32.9 -86.9 -15 -91.1 0 -90.7C15 -90.3 31.4 -84.5 44.3 -76.8C57.2 -69.1 69.7 -57.5 77.4 -44.7C85.1 -31.9 90.5 -15 90.6 0z" fill="#fbe394"/><path d="M52.2 0C52.5 9 52 20 47.7 27.6C43.4 35.2 34.3 42.4 26.4 45.7C18.4 48.9 8.6 47.5 0 47.2C-8.6 46.9 -17.5 47.3 -25.4 43.9C-33.2 40.6 -42.2 34.4 -46.9 27.1C-51.5 19.7 -53.1 9 -53.1 0C-53.2 -9 -51.7 -19.8 -47.1 -27.2C-42.5 -34.6 -33.5 -40.9 -25.6 -44.4C-17.8 -47.9 -8.6 -48.3 0 -48.4C8.6 -48.5 18.3 -48.6 26 -45C33.6 -41.3 41.4 -33.9 45.8 -26.4C50.1 -18.9 51.9 -9 52.2 0z" fill="#f5cc58"/><g fill="#fff6d2"><ellipse cx="34.8" cy="-2.6" rx="7.3" ry="4.7" transform="rotate(-4.3 34.8 -2.6)"/><ellipse cx="30.9" cy="19.5" rx="9.4" ry="4.7" transform="rotate(32.2 30.9 19.5)"/><ellipse cx="15.7" cy="34.7" rx="8.5" ry="4.7" transform="rotate(65.7 15.7 34.7)"/><ellipse cx="-6.6" cy="36.1" rx="7.9" ry="4.7" transform="rotate(100.4 -6.6 36.1)"/><ellipse cx="-30.3" cy="27.5" rx="9.4" ry="4.7" transform="rotate(137.8 -30.3 27.5)"/><ellipse cx="-34.5" cy="8.3" rx="7.8" ry="4.7" transform="rotate(166.5 -34.5 8.3)"/><ellipse cx="-32.6" cy="-7.8" rx="9.2" ry="4.7" transform="rotate(193.5 -32.6 -7.8)"/><ellipse cx="-26.8" cy="-29.4" rx="8.2" ry="4.7" transform="rotate(227.7 -26.8 -29.4)"/><ellipse cx="-1.3" cy="-39.8" rx="7.2" ry="4.7" transform="rotate(268.1 -1.3 -39.8)"/><ellipse cx="14.1" cy="-37.7" rx="8.4" ry="4.7" transform="rotate(290.6 14.1 -37.7)"/><ellipse cx="32.5" cy="-15.9" rx="7.4" ry="4.7" transform="rotate(333.9 32.5 -15.9)"/></g></symbol>
+          <symbol id="chicken" viewBox="-100 -100 200 200" overflow="visible"><path d="M97.7 0C97.7 16.3 92.9 34.7 84.9 49C77 63.4 63.9 78.2 49.8 86.2C35.6 94.2 16.4 97.2 0 96.9C-16.4 96.6 -34.5 92.4 -48.7 84.4C-63 76.5 -77.1 63.3 -85.3 49.3C-93.5 35.2 -97.7 16.4 -97.7 0C-97.7 -16.4 -93.6 -35.3 -85.5 -49.4C-77.3 -63.4 -63 -76.3 -48.7 -84.4C-34.5 -92.6 -16.3 -98.2 0 -98.3C16.3 -98.4 35 -93.3 49.1 -85C63.2 -76.8 76.4 -63 84.5 -48.8C92.6 -34.6 97.6 -16.3 97.7 0z" fill="#2c5f35"/><path d="M91.9 0C91.6 15.2 85.9 31.8 78.3 45.2C70.7 58.6 59.4 72 46.3 80.3C33.3 88.5 15.3 94.8 0 94.5C-15.3 94.3 -32.4 86.9 -45.4 78.7C-58.5 70.5 -70.3 58.2 -78.1 45.1C-86 32 -92.3 15.2 -92.6 0C-92.9 -15.2 -87.8 -32.9 -80 -46.2C-72.3 -59.5 -59.5 -72.3 -46.1 -79.9C-32.8 -87.6 -15.3 -92.2 0 -92.1C15.3 -92 32.5 -87.1 45.8 -79.4C59.2 -71.8 72.3 -59.4 80 -46.2C87.6 -32.9 92.1 -15.2 91.9 0z" fill="#7fae55"/><path d="M86.1 0C85.9 14.5 82 30.9 74.7 43.1C67.4 55.3 54.8 66.3 42.4 73.4C29.9 80.5 14.3 85.3 0 85.7C-14.3 86 -31.2 82.6 -43.6 75.4C-55.9 68.3 -66.9 55.4 -74.1 42.8C-81.3 30.2 -86.7 14.3 -86.7 0C-86.7 -14.3 -81.6 -30.5 -74.3 -42.9C-67 -55.3 -55.2 -67.2 -42.9 -74.2C-30.5 -81.3 -14.3 -85.4 0 -85.4C14.3 -85.4 30.2 -81.2 42.8 -74.2C55.4 -67.3 68.4 -56 75.6 -43.7C82.8 -31.3 86.2 -14.5 86.1 0z" fill="#e9edbd"/><path d="M50.2 0C49.2 8.2 43.8 15.7 39.6 22.9C35.4 30 31.5 38.3 24.9 43.1C18.3 47.8 8.5 51.3 0 51.6C-8.5 51.9 -18.7 49.3 -25.9 44.9C-33.1 40.4 -39.5 32.4 -43.2 25C-46.9 17.5 -48 8.4 -48.1 0C-48.3 -8.4 -48 -18.3 -44.1 -25.4C-40.2 -32.6 -32 -38.9 -24.7 -42.7C-17.3 -46.6 -8.3 -48.5 0 -48.7C8.3 -48.9 17.7 -47.6 25.4 -43.9C33 -40.2 41.8 -33.9 46 -26.5C50.1 -19.2 51.3 -8.2 50.2 0z" fill="#d5e097"/><g fill="#f7f6d9"><ellipse cx="34.3" cy="4" rx="7.4" ry="4.4" transform="rotate(6.7 34.3 4)"/><ellipse cx="29.4" cy="19.6" rx="7.5" ry="4.4" transform="rotate(33.7 29.4 19.6)"/><ellipse cx="19.7" cy="27.3" rx="8.2" ry="4.4" transform="rotate(54.1 19.7 27.3)"/><ellipse cx="2.3" cy="37.1" rx="7.7" ry="4.4" transform="rotate(86.5 2.3 37.1)"/><ellipse cx="-19.5" cy="34.6" rx="8" ry="4.4" transform="rotate(119.4 -19.5 34.6)"/><ellipse cx="-34.2" cy="18.9" rx="7.2" ry="4.4" transform="rotate(151 -34.2 18.9)"/><ellipse cx="-39.2" cy="3.3" rx="8.8" ry="4.4" transform="rotate(175.2 -39.2 3.3)"/><ellipse cx="-30.7" cy="-15.3" rx="8.6" ry="4.4" transform="rotate(206.6 -30.7 -15.3)"/><ellipse cx="-14" cy="-31.4" rx="9.1" ry="4.4" transform="rotate(246.1 -14 -31.4)"/><ellipse cx="3.4" cy="-37.1" rx="7.8" ry="4.4" transform="rotate(275.3 3.4 -37.1)"/><ellipse cx="13.8" cy="-30.3" rx="9.1" ry="4.4" transform="rotate(294.6 13.8 -30.3)"/><ellipse cx="31.6" cy="-21" rx="7.4" ry="4.4" transform="rotate(326.4 31.6 -21)"/></g></symbol>
+          <symbol id="pasta" viewBox="-100 -100 200 200" overflow="visible"><path d="M98.3 0C98.4 16.1 92.4 34.3 84.3 48.7C76.2 63 63.8 77.9 49.8 86.2C35.7 94.5 16.4 98.9 0 98.5C-16.4 98.1 -34.4 92.3 -48.5 84.1C-62.7 75.8 -76.8 63.1 -85 49.1C-93.1 35 -97.4 16.3 -97.4 0C-97.3 -16.3 -92.8 -34.8 -84.7 -48.9C-76.6 -63 -63.1 -76.3 -49 -84.8C-34.8 -93.3 -16.3 -100.1 0 -100.1C16.3 -100 35 -93.4 48.9 -84.7C62.8 -76 75.1 -62.2 83.3 -48.1C91.5 -34 98.1 -16.1 98.3 0z" fill="#b3211a"/><path d="M89.4 0C89.6 15.1 85.9 32.1 78.8 45.5C71.6 58.9 59.6 72.9 46.5 80.5C33.4 88.2 15.3 91.9 0 91.5C-15.3 91.1 -32 85.8 -45.1 78.2C-58.2 70.5 -71.2 58.4 -78.6 45.4C-85.9 32.3 -89 15.3 -89.3 0C-89.5 -15.3 -87.3 -33 -80.1 -46.2C-72.8 -59.5 -59.2 -72 -45.8 -79.4C-32.5 -86.7 -15.3 -90.3 0 -90.4C15.3 -90.5 33.2 -87.6 46.2 -80C59.2 -72.4 70.8 -58.4 78 -45C85.2 -31.7 89.3 -15.1 89.4 0z" fill="#e24a33"/><path d="M24.8 -8.2C28.2 -12 36.5 -20.5 42.8 -24.6C49 -28.8 57 -36.2 62.3 -33C67.7 -29.7 74.5 -14.7 74.9 -5.3C75.4 4.1 69.4 19.3 64.9 23.4C60.5 27.5 54.4 22.4 48.2 19.4C42 16.3 32.2 8.5 27.8 5C23.5 1.5 22.8 0.6 22.3 -1.6C21.8 -3.8 21.4 -4.4 24.8 -8.2z" fill="#b92a1c"/><g fill="#f6c766"><ellipse cx="42.3" cy="-12" rx="5.4" ry="3.2" transform="rotate(-12.5 42.3 -12)"/><ellipse cx="45.7" cy="5.5" rx="5.4" ry="3.2" transform="rotate(-11.7 45.7 5.5)"/><ellipse cx="57.9" cy="-22.3" rx="5.4" ry="3.2" transform="rotate(-4.6 57.9 -22.3)"/><ellipse cx="62" cy="11" rx="5.4" ry="3.2" transform="rotate(28.6 62 11)"/><ellipse cx="53.6" cy="-6.4" rx="5.4" ry="3.2" transform="rotate(-1.3 53.6 -6.4)"/></g><path d="M14.8 23.3C19.3 25.6 28.4 30.1 34.2 35.3C39.9 40.5 51 48.7 49.2 54.6C47.4 60.6 32.6 68.4 23.3 71C13.9 73.5 -1.9 73.4 -7 70C-12 66.6 -8.4 57.7 -6.9 50.7C-5.4 43.7 -0.4 32.9 1.9 28C4.2 23.1 4.9 22.2 7 21.4C9.2 20.6 10.3 21 14.8 23.3z" fill="#b92a1c"/><g fill="#f6c766"><ellipse cx="22" cy="38.1" rx="5.4" ry="3.2" transform="rotate(71.8 22 38.1)"/><ellipse cx="2.3" cy="45.9" rx="5.4" ry="3.2" transform="rotate(81.2 2.3 45.9)"/><ellipse cx="32.3" cy="52.9" rx="5.4" ry="3.2" transform="rotate(74.7 32.3 52.9)"/><ellipse cx="3.4" cy="62.9" rx="5.4" ry="3.2" transform="rotate(83.6 3.4 62.9)"/><ellipse cx="15.3" cy="51.8" rx="5.4" ry="3.2" transform="rotate(88 15.3 51.8)"/></g><path d="M-17.7 20.8C-18.6 25.8 -20.7 36.7 -23.8 43.3C-26.8 50 -29.4 60.2 -36.2 60.6C-42.9 61 -59.4 53.5 -64.3 45.6C-69.3 37.7 -68.1 19.6 -65.7 13.4C-63.3 7.1 -56.6 8.8 -50 8.3C-43.5 7.8 -31.7 9.4 -26.4 10.2C-21.2 11 -20.1 11.4 -18.6 13.2C-17.2 15 -16.9 15.8 -17.7 20.8z" fill="#b92a1c"/><g fill="#f6c766"><ellipse cx="-30" cy="32.2" rx="5.4" ry="3.2" transform="rotate(128.6 -30 32.2)"/><ellipse cx="-42.9" cy="16.5" rx="5.4" ry="3.2" transform="rotate(162.2 -42.9 16.5)"/><ellipse cx="-39.9" cy="47.4" rx="5.4" ry="3.2" transform="rotate(143.6 -39.9 47.4)"/><ellipse cx="-57.2" cy="26.4" rx="5.4" ry="3.2" transform="rotate(165.3 -57.2 26.4)"/><ellipse cx="-42.5" cy="33.3" rx="5.4" ry="3.2" transform="rotate(146 -42.5 33.3)"/></g><path d="M-24.4 -9.7C-29.9 -9 -42.9 -8 -50.2 -8.8C-57.6 -9.6 -66.2 -8.3 -68.5 -14.5C-70.7 -20.8 -69.2 -38.1 -64 -46.2C-58.7 -54.3 -43.6 -63.5 -36.8 -63C-30 -62.4 -26.5 -50.2 -23.1 -43C-19.7 -35.8 -17.4 -24.8 -16.5 -19.7C-15.5 -14.6 -16.2 -14.3 -17.5 -12.6C-18.8 -10.9 -19 -10.3 -24.4 -9.7z" fill="#b92a1c"/><g fill="#f6c766"><ellipse cx="-40.2" cy="-17.8" rx="5.4" ry="3.2" transform="rotate(192 -40.2 -17.8)"/><ellipse cx="-31.4" cy="-33.6" rx="5.4" ry="3.2" transform="rotate(243.1 -31.4 -33.6)"/><ellipse cx="-57.3" cy="-23.7" rx="5.4" ry="3.2" transform="rotate(200.2 -57.3 -23.7)"/><ellipse cx="-39.6" cy="-49" rx="5.4" ry="3.2" transform="rotate(224.1 -39.6 -49)"/><ellipse cx="-43.3" cy="-32.3" rx="5.4" ry="3.2" transform="rotate(204.7 -43.3 -32.3)"/></g><path d="M1.5 -27.8C-0.9 -32.9 -6.1 -44.1 -7.7 -51.5C-9.4 -58.9 -13.3 -68.5 -8.2 -72.2C-3.1 -75.9 13.9 -76.8 23 -73.6C32.1 -70.4 44.7 -59.4 46.5 -53.1C48.3 -46.8 39.1 -40.9 33.7 -35.7C28.2 -30.6 18.2 -24.6 13.6 -22.2C9.1 -19.7 8.6 -20.1 6.6 -21C4.5 -21.9 3.9 -22.7 1.5 -27.8z" fill="#b92a1c"/><g fill="#f6c766"><ellipse cx="4.9" cy="-43.7" rx="5.4" ry="3.2" transform="rotate(290.3 4.9 -43.7)"/><ellipse cx="24.1" cy="-39.2" rx="5.4" ry="3.2" transform="rotate(319.5 24.1 -39.2)"/><ellipse cx="2" cy="-62" rx="5.4" ry="3.2" transform="rotate(258.6 2 -62)"/><ellipse cx="31.5" cy="-54.5" rx="5.4" ry="3.2" transform="rotate(291.1 31.5 -54.5)"/><ellipse cx="14.6" cy="-52" rx="5.4" ry="3.2" transform="rotate(282.3 14.6 -52)"/></g></symbol>
+          <symbol id="tacos" viewBox="-100 -100 200 200" overflow="visible"><path d="M95.4 0C95.2 16.5 93.1 35.1 85.5 49.3C77.8 63.6 63.5 77.3 49.3 85.3C35 93.4 16.4 97.8 0 97.8C-16.4 97.8 -35.2 93.5 -49.2 85.3C-63.3 77.1 -76.4 63 -84.5 48.8C-92.6 34.6 -97.8 16.3 -97.8 0C-97.8 -16.3 -92.5 -34.4 -84.4 -48.8C-76.4 -63.1 -63.8 -78.1 -49.7 -86.1C-35.6 -94.1 -16.5 -96.8 0 -96.6C16.5 -96.5 34.8 -92.9 49.2 -85.1C63.6 -77.4 78.7 -64.1 86.4 -49.9C94.2 -35.7 95.6 -16.5 95.4 0z" fill="#35183a"/><path d="M88.4 0C88.4 15.1 85.9 32.6 78.5 45.3C71.1 58 57 68.9 43.9 76.1C30.8 83.3 14.6 88.7 0 88.6C-14.6 88.5 -30.5 82.7 -43.6 75.5C-56.6 68.3 -70.3 57.8 -78.3 45.2C-86.3 32.6 -92.1 14.8 -91.6 0C-91.1 -14.8 -83.3 -30.6 -75.5 -43.6C-67.7 -56.5 -57.4 -70.4 -44.8 -77.6C-32.3 -84.9 -14.9 -86.9 0 -86.8C14.9 -86.8 31.6 -84.3 44.7 -77.4C57.7 -70.5 71 -58.1 78.3 -45.2C85.6 -32.3 88.4 -15.1 88.4 0z" fill="#f1e8cd"/><path d="M57.1 0C56.7 10.3 56.5 21.3 52 30C47.5 38.7 38.8 47.3 30.2 52.3C21.5 57.3 10.2 59.6 0 59.9C-10.2 60.2 -22.9 59.2 -31.2 54.1C-39.5 48.9 -45.4 37.8 -49.9 28.8C-54.4 19.8 -57.5 10 -58.2 0C-59 -10 -59.1 -22.7 -54.5 -31.5C-49.9 -40.3 -39.6 -48.6 -30.5 -52.8C-21.4 -57 -10.2 -56.5 0 -56.5C10.2 -56.5 21.4 -56.9 30.5 -52.8C39.6 -48.6 50.2 -40.3 54.6 -31.5C59 -22.7 57.5 -10.3 57.1 0z" fill="#e6dbb0"/><g fill="#a98a57"><ellipse cx="45.8" cy="2.4" rx="5" ry="2.8" transform="rotate(3 45.8 2.4)"/><ellipse cx="39.3" cy="24.3" rx="4.2" ry="2.8" transform="rotate(31.7 39.3 24.3)"/><ellipse cx="29.9" cy="26.7" rx="3.9" ry="2.8" transform="rotate(41.8 29.9 26.7)"/><ellipse cx="21.2" cy="41.5" rx="4.2" ry="2.8" transform="rotate(62.9 21.2 41.5)"/><ellipse cx="7.7" cy="41.4" rx="4.9" ry="2.8" transform="rotate(79.5 7.7 41.4)"/><ellipse cx="-12.8" cy="43.5" rx="5" ry="2.8" transform="rotate(106.4 -12.8 43.5)"/><ellipse cx="-27" cy="39.1" rx="5.2" ry="2.8" transform="rotate(124.6 -27 39.1)"/><ellipse cx="-37" cy="32.4" rx="4.9" ry="2.8" transform="rotate(138.8 -37 32.4)"/><ellipse cx="-41.1" cy="14.2" rx="4.8" ry="2.8" transform="rotate(160.9 -41.1 14.2)"/><ellipse cx="-40" cy="-14.5" rx="4.7" ry="2.8" transform="rotate(200 -40 -14.5)"/><ellipse cx="-36.2" cy="-30.9" rx="5.2" ry="2.8" transform="rotate(220.5 -36.2 -30.9)"/><ellipse cx="-28.1" cy="-36.2" rx="4.2" ry="2.8" transform="rotate(232.1 -28.1 -36.2)"/><ellipse cx="-9" cy="-47" rx="4.8" ry="2.8" transform="rotate(259.2 -9 -47)"/><ellipse cx="7.2" cy="-39.9" rx="5.2" ry="2.8" transform="rotate(280.3 7.2 -39.9)"/><ellipse cx="30.3" cy="-39.5" rx="4.7" ry="2.8" transform="rotate(307.5 30.3 -39.5)"/><ellipse cx="34" cy="-24.4" rx="5.2" ry="2.8" transform="rotate(324.3 34 -24.4)"/><ellipse cx="41.1" cy="-9.5" rx="4" ry="2.8" transform="rotate(347 41.1 -9.5)"/></g><g fill="#a98a57"><ellipse cx="23.5" cy="-0.8" rx="4.5" ry="2.5" transform="rotate(-2 23.5 -0.8)"/><ellipse cx="13" cy="12.8" rx="4.6" ry="2.5" transform="rotate(44.6 13 12.8)"/><ellipse cx="6.7" cy="25.1" rx="3.8" ry="2.5" transform="rotate(75 6.7 25.1)"/><ellipse cx="-16.4" cy="20" rx="3.7" ry="2.5" transform="rotate(129.3 -16.4 20)"/><ellipse cx="-22.7" cy="4.8" rx="4.5" ry="2.5" transform="rotate(167.9 -22.7 4.8)"/><ellipse cx="-13.7" cy="-20.8" rx="4.8" ry="2.5" transform="rotate(236.7 -13.7 -20.8)"/><ellipse cx="-0.1" cy="-27.5" rx="3.7" ry="2.5" transform="rotate(269.7 -0.1 -27.5)"/><ellipse cx="13.5" cy="-19" rx="3.9" ry="2.5" transform="rotate(305.4 13.5 -19)"/></g></symbol>
+          <mask id="tuck" maskUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600"><rect x="-260" y="-160" width="260" height="320" transform="rotate(-17.1)" fill="#fff"/></mask>
+        </defs>
+        <g transform="rotate(24)">
+          <path d="M470-34 1500-52v112L470 40z" fill="#241826" opacity=".16" transform="translate(4 26)"/>
+          <path d="M478-46C560-40 600-24 660-25L1500-46V46L660 25C600 24 560 40 478 46z" fill="#453a40"/>
+          <path d="M478-46C560-40 600-24 660-25L1500-46V-22L660-6C600-6 560-16 478-20z" fill="#6b5c62"/>
+        </g>
+        <circle cx="10" cy="24" r="498" fill="#241826" opacity=".16"/>
+        <circle r="496" fill="#91432a"/>
+        <circle cx="-9" cy="-11" r="481" fill="#b35c35"/>
+        <circle r="440" fill="#a5a19d"/>
+        <circle cx="4" cy="7" r="431" fill="#dedbd5"/>
+        <path d="M423.9 0C423.8 43.7 416.7 89.4 403.5 131.1C390.3 172.8 370 214.7 344.6 250.4C319.2 286.1 286.4 319.5 250.9 345.3C215.4 371.1 173.4 391.8 131.6 405.1C89.8 418.4 43.8 425.2 0 425C-43.8 424.9 -89.7 417.9 -131.4 404.3C-173 390.8 -214.5 369.6 -249.8 343.8C-285 317.9 -317.5 284.7 -343 249.2C-368.5 213.7 -389.3 172.4 -402.9 130.9C-416.5 89.4 -424.2 43.7 -424.4 0C-424.6 -43.7 -417.6 -89.7 -404.2 -131.3C-390.8 -173 -369.6 -214.4 -343.9 -249.9C-318.3 -285.4 -285.7 -318.5 -250.3 -344.5C-215 -370.5 -173.6 -392.3 -131.9 -405.9C-90.2 -419.5 -43.8 -426.6 0 -426.2C43.8 -425.9 89.7 -417.6 131.2 -403.7C172.7 -389.8 213.7 -368.5 249.1 -342.8C284.4 -317.1 317.6 -284.7 343.4 -249.5C369.1 -214.2 390.4 -172.8 403.8 -131.2C417.2 -89.6 423.9 -43.7 423.9 0z" fill="#c9472a"/>
+        <path d="M242.8 0C242 34.1 226.6 71.2 210 101.1C193.4 131.1 169.6 158.6 143.2 179.6C116.9 200.6 84.4 218.8 51.8 227.1C19.2 235.5 -18.4 235.6 -52.4 229.5C-86.4 223.4 -124.7 211.6 -152.1 190.8C-179.5 169.9 -203.6 136.2 -216.7 104.4C-229.8 72.6 -231.7 34.4 -230.8 0C-229.9 -34.4 -225.5 -71.2 -211.5 -101.9C-197.5 -132.5 -173.1 -162.7 -146.5 -183.7C-119.9 -204.7 -85.2 -219.8 -52 -227.8C-18.8 -235.8 19.8 -239.3 52.9 -231.9C86 -224.6 119.6 -205.3 146.6 -183.8C173.6 -162.4 198.6 -134 214.7 -103.4C230.7 -72.7 243.6 -34.1 242.8 0z" fill="#dedbd5"/>
+        <g class="days">
+          <path id="d0" d="M-186.3 -418.4A458 458 0 0 1 186.3 -418.4" fill="none"/><text><textPath href="#d0" startOffset="50%">Sunday</textPath></text>
+          <path id="d1" d="M211 -406.5A458 458 0 0 1 443.3 -115.2" fill="none"/><text><textPath href="#d1" startOffset="50%">Monday</textPath></text>
+          <path id="d2" d="M382.5 286.7A478 478 0 0 0 469 -92.4" fill="none"/><text><textPath href="#d2" startOffset="50%">Tuesday</textPath></text>
+          <path id="d3" d="M14.3 477.8A478 478 0 0 0 364.6 309.1" fill="none"/><text><textPath href="#d3" startOffset="50%">Wednesday</textPath></text>
+          <path id="d4" d="M-364.6 309.1A478 478 0 0 0 -14.3 477.8" fill="none"/><text><textPath href="#d4" startOffset="50%">Thursday</textPath></text>
+          <path id="d5" d="M-469 -92.4A478 478 0 0 0 -382.5 286.7" fill="none"/><text><textPath href="#d5" startOffset="50%">Friday</textPath></text>
+          <path id="d6" d="M-443.3 -115.2A458 458 0 0 1 -211 -406.5" fill="none"/><text><textPath href="#d6" startOffset="50%">Saturday</textPath></text>
+        </g>
+        <g id="slices">
+          <g class="slice" data-i="0" data-day="Sunday" data-meal="breakfast" data-dish="porridge" transform="translate(-97.3 -315.3)"><g style="--x:-0.3;--y:-1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(197)"/></g></g>
+          <g class="slice" data-i="1" data-day="Sunday" data-meal="lunch" data-dish="chicken" transform="translate(0 -330)"><g style="--x:0;--y:-1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#chicken" x="-100" y="-100" width="200" height="200" transform="rotate(165)"/></g></g>
+          <g class="slice" data-i="2" data-day="Sunday" data-meal="dinner" data-dish="chicken" transform="translate(97.3 -315.3)"><g style="--x:0.3;--y:-1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#chicken" x="-100" y="-100" width="200" height="200" transform="rotate(54)"/></g></g>
+          <g class="slice" data-i="3" data-day="Monday" data-meal="breakfast" data-dish="porridge" transform="translate(185.9 -272.7)"><g style="--x:0.6;--y:-0.8"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(84)"/></g></g>
+          <g class="slice" data-i="4" data-day="Monday" data-meal="lunch" data-dish="chicken" transform="translate(258 -205.8)"><g style="--x:0.8;--y:-0.6"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#chicken" x="-100" y="-100" width="200" height="200" transform="rotate(57)"/></g></g>
+          <g class="slice" data-i="5" data-day="Monday" data-meal="dinner" data-dish="chicken" transform="translate(307.2 -120.6)"><g style="--x:0.9;--y:-0.4"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#chicken" x="-100" y="-100" width="200" height="200" transform="rotate(280)"/></g></g>
+          <g class="slice" data-i="6" data-day="Tuesday" data-meal="breakfast" data-dish="porridge" transform="translate(329.1 -24.7)"><g style="--x:1;--y:-0.1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(327)"/></g></g>
+          <g class="slice" data-i="7" data-day="Tuesday" data-meal="lunch" data-dish="chicken" transform="translate(321.7 73.4)"><g style="--x:1;--y:0.2"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#chicken" x="-100" y="-100" width="200" height="200" transform="rotate(34)"/></g></g>
+          <g class="slice" data-i="8" data-day="Tuesday" data-meal="dinner" data-dish="chicken" transform="translate(285.8 165)"><g style="--x:0.9;--y:0.5"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#chicken" x="-100" y="-100" width="200" height="200" transform="rotate(286)"/></g></g>
+          <g class="slice" data-i="9" data-day="Wednesday" data-meal="breakfast" data-dish="porridge" transform="translate(224.5 241.9)"><g style="--x:0.7;--y:0.7"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(227)"/></g></g>
+          <g class="slice" data-i="10" data-day="Wednesday" data-meal="lunch" data-dish="pasta" transform="translate(143.2 297.3)"><g style="--x:0.4;--y:0.9"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#pasta" x="-100" y="-100" width="200" height="200" transform="rotate(60)"/></g></g>
+          <g class="slice" data-i="11" data-day="Wednesday" data-meal="dinner" data-dish="pasta" transform="translate(49.2 326.3)"><g style="--x:0.1;--y:1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#pasta" x="-100" y="-100" width="200" height="200" transform="rotate(129)"/></g></g>
+          <g class="slice" data-i="12" data-day="Thursday" data-meal="breakfast" data-dish="porridge" transform="translate(-49.2 326.3)"><g style="--x:-0.1;--y:1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(145)"/></g></g>
+          <g class="slice" data-i="13" data-day="Thursday" data-meal="lunch" data-dish="pasta" transform="translate(-143.2 297.3)"><g style="--x:-0.4;--y:0.9"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#pasta" x="-100" y="-100" width="200" height="200" transform="rotate(42)"/></g></g>
+          <g class="slice" data-i="14" data-day="Thursday" data-meal="dinner" data-dish="pasta" transform="translate(-224.5 241.9)"><g style="--x:-0.7;--y:0.7"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#pasta" x="-100" y="-100" width="200" height="200" transform="rotate(182)"/></g></g>
+          <g class="slice" data-i="15" data-day="Friday" data-meal="breakfast" data-dish="porridge" transform="translate(-285.8 165)"><g style="--x:-0.9;--y:0.5"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(302)"/></g></g>
+          <g class="slice" data-i="16" data-day="Friday" data-meal="lunch" data-dish="pasta" transform="translate(-321.7 73.4)"><g style="--x:-1;--y:0.2"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#pasta" x="-100" y="-100" width="200" height="200" transform="rotate(246)"/></g></g>
+          <g class="slice" data-i="17" data-day="Friday" data-meal="dinner" data-dish="tacos" transform="translate(-329.1 -24.7)"><g style="--x:-1;--y:-0.1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#tacos" x="-100" y="-100" width="200" height="200" transform="rotate(146)"/></g></g>
+          <g class="slice" data-i="18" data-day="Saturday" data-meal="breakfast" data-dish="porridge" transform="translate(-307.2 -120.6)"><g style="--x:-0.9;--y:-0.4"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(293)"/></g></g>
+          <g class="slice" data-i="19" data-day="Saturday" data-meal="lunch" data-dish="tacos" transform="translate(-258 -205.8)"><g style="--x:-0.8;--y:-0.6"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#tacos" x="-100" y="-100" width="200" height="200" transform="rotate(252)"/></g></g>
+          <g class="slice" data-i="20" data-day="Saturday" data-meal="dinner" data-dish="pasta" transform="translate(-185.9 -272.7)"><g style="--x:-0.6;--y:-0.8"><circle cx="-12" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#pasta" x="-100" y="-100" width="200" height="200" transform="rotate(48)"/></g></g>
+          <g class="slice" data-i="0" data-day="Sunday" data-meal="breakfast" data-dish="porridge" transform="translate(-97.3 -315.3)" mask="url(#tuck)" aria-hidden="true"><g style="--x:-0.3;--y:-1"><circle cx="-5" cy="7" r="98" fill="#3a0d10" opacity=".28"/><use href="#porridge" x="-100" y="-100" width="200" height="200" transform="rotate(197)"/></g></g>
+        </g>
+      </svg>      <div class="centre" id="meal" aria-live="polite">
+        <p class="big">21 meals</p>
+        <p>from four dishes.<span class="js"> Pick a slice to see what it is.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="menu">
+  <div class="lead">
+    <h2 id="menu">Four dishes for the week</h2>
+    <p>The brief was one person who needs 2,800 kcal and 150 g of protein a day and eats no nuts, fish or shellfish. They train on Tuesday and Thursday evenings, so dinner on those days has to be something to reheat. Claude Haiku had 41 offers to choose from.</p>
+  </div>
+
+  <details class="dish" id="chicken-recipe" open>
+    <summary>
+      <svg viewBox="-104 -104 208 208" aria-hidden="true"><use href="#chicken" x="-100" y="-100" width="200" height="200"/></svg>
+      <span><strong>Lime chicken with chilli and rice</strong> <span>Cooked on Sunday in 50 minutes. Lunch and dinner until Tuesday.</span></span>
+    </summary>
+    <div class="recipe">
+      <ul>
+        <li>1 kg chicken thigh fillets</li>
+        <li>900 g jasmine rice</li>
+        <li>400 g mixed peppers</li>
+        <li>200 g red onion</li>
+        <li>2 limes</li>
+        <li>3 garlic bulbs</li>
+        <li>1 pot of coriander</li>
+        <li>1 tbsp sambal oelek</li>
+        <li>3 tbsp soy sauce</li>
+        <li>3 tbsp rapeseed oil</li>
+        <li>1 tsp ground cumin</li>
+        <li>1 tsp salt and a pinch of black pepper</li>
+      </ul>
+      <ol>
+        <li>Cook the rice as the packet says.</li>
+        <li>Cut the chicken into pieces and fry it in the oil until it is cooked through.</li>
+        <li>Add the red onion, peppers and crushed garlic, and fry for 3 minutes.</li>
+        <li>Mix the sambal, soy sauce, cumin and the juice of 2 limes, and toss the chicken in it.</li>
+        <li>Serve with the rice, coriander and lime. Chill the other portions quickly.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="dish" id="pasta-recipe">
+    <summary>
+      <svg viewBox="-104 -104 208 208" aria-hidden="true"><use href="#pasta" x="-100" y="-100" width="200" height="200"/></svg>
+      <span><strong>Pasta with beef sauce and parmesan</strong> <span>Cooked on Wednesday in 60 minutes. Six portions, the last one on Saturday.</span></span>
+    </summary>
+    <div class="recipe">
+      <ul>
+        <li>800 g minced beef</li>
+        <li>800 g pasta</li>
+        <li>780 g chopped tomatoes</li>
+        <li>200 g carrots</li>
+        <li>150 g yellow onion</li>
+        <li>2 garlic bulbs</li>
+        <li>100 g grated cheese</li>
+        <li>1 tbsp rapeseed oil</li>
+        <li>1 tsp salt and a pinch of black pepper</li>
+      </ul>
+      <ol>
+        <li>Cook the pasta al dente.</li>
+        <li>Soften the chopped onion, grated carrot and crushed garlic in the oil.</li>
+        <li>Brown the mince and salt it.</li>
+        <li>Add the chopped tomatoes and simmer for 20 minutes.</li>
+        <li>Mix with the pasta and top with the cheese. Divide into boxes, then chill or freeze.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="dish" id="tacos-recipe">
+    <summary>
+      <svg viewBox="-104 -104 208 208" aria-hidden="true"><use href="#tacos" x="-100" y="-100" width="200" height="200"/></svg>
+      <span><strong>Black bean tacos with lime</strong> <span>Cooked on Friday in 25 minutes. Friday dinner and Saturday lunch.</span></span>
+    </summary>
+    <div class="recipe">
+      <ul>
+        <li>760 g black beans</li>
+        <li>640 g tortillas</li>
+        <li>230 g salsa</li>
+        <li>200 g tomatoes</li>
+        <li>150 g cottage cheese</li>
+        <li>50 g red onion</li>
+        <li>1 lime</li>
+        <li>1 pot of coriander</li>
+        <li>1 tsp ground cumin</li>
+        <li>1 tsp salt</li>
+      </ul>
+      <ol>
+        <li>Warm the beans with the cumin and salt in a saucepan.</li>
+        <li>Chop the tomatoes, red onion and coriander, and mix with lime juice.</li>
+        <li>Warm the tortillas in a frying pan.</li>
+        <li>Fill them with beans, salsa, cottage cheese and the tomato salad.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="dish" id="porridge-recipe">
+    <summary>
+      <svg viewBox="-104 -104 208 208" aria-hidden="true"><use href="#porridge" x="-100" y="-100" width="200" height="200"/></svg>
+      <span><strong>Porridge with yoghurt, banana and plums</strong> <span>Made fresh in 8 minutes. Breakfast every day.</span></span>
+    </summary>
+    <div class="recipe">
+      <ul>
+        <li>700 g oats</li>
+        <li>2.1 l skimmed milk</li>
+        <li>700 g bananas</li>
+        <li>500 g protein yoghurt</li>
+        <li>300 g plums</li>
+        <li>a pinch of salt</li>
+      </ul>
+      <ol>
+        <li>Simmer the oats in the milk with the salt for 4 minutes, stirring.</li>
+        <li>Serve with a spoonful of yoghurt, sliced banana and plums.</li>
+      </ol>
+      <p class="note">Amounts are for all seven breakfasts.</p>
+    </div>
+  </details>
+
+  <details class="table">
+    <summary>The whole week as a table</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Breakfast</th><th scope="col">Lunch</th><th scope="col">Dinner</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sunday</th><td>Porridge</td><td>Lime chicken</td><td>Lime chicken</td></tr>
+          <tr><th scope="row">Monday</th><td>Porridge</td><td>Lime chicken, boxed</td><td>Lime chicken</td></tr>
+          <tr><th scope="row">Tuesday</th><td>Porridge</td><td>Lime chicken, boxed</td><td>Lime chicken</td></tr>
+          <tr><th scope="row">Wednesday</th><td>Porridge</td><td>Pasta, boxed</td><td>Pasta</td></tr>
+          <tr><th scope="row">Thursday</th><td>Porridge</td><td>Pasta, boxed</td><td>Pasta</td></tr>
+          <tr><th scope="row">Friday</th><td>Porridge</td><td>Pasta, boxed</td><td>Tacos</td></tr>
+          <tr><th scope="row">Saturday</th><td>Porridge</td><td>Tacos</td><td>Pasta</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section class="wrap" aria-labelledby="shopping">
+  <div class="lead">
+    <h2 id="shopping">The shopping list comes to 575.71 kr</h2>
+    <p>Claude only says which ingredients a dish needs and how much. Code turns that into packages, applies the deals and splits the list by store. Where an offer means buying more than the recipes need, the list says so.</p>
+  </div>
+  <div class="stores">
+    <div>
+      <h3>Coop</h3>
+      <ul class="list" data-total="345.78">
+        <li><label><input type="checkbox" id="limes"><span>4 limes <small>4 for 15 kr, one more than needed</small></span><b>15.00</b></label></li>
+        <li><label><input type="checkbox" id="plums"><span>300 g plums <small>24.90 kr/kg</small></span><b>7.47</b></label></li>
+        <li><label><input type="checkbox" id="red-onions"><span>250 g red onions <small>14.90 kr/kg</small></span><b>3.73</b></label></li>
+        <li><label><input type="checkbox" id="tomatoes"><span>200 g tomatoes <small>19.90 kr/kg</small></span><b>3.98</b></label></li>
+        <li><label><input type="checkbox" id="garlic"><span>2 three-packs of garlic <small>12.90 kr each</small></span><b>25.80</b></label></li>
+        <li><label><input type="checkbox" id="beef"><span>800 g minced beef</span><b>89.90</b></label></li>
+        <li><label><input type="checkbox" id="cottage-cheese"><span>2 × 500 g cottage cheese <small>2 for 50 kr, one more than needed</small></span><b>50.00</b></label></li>
+        <li><label><input type="checkbox" id="yoghurt"><span>500 g protein yoghurt</span><b>19.90</b></label></li>
+        <li><label><input type="checkbox" id="cheese"><span>2 × 150 g grated cheese <small>2 for 40 kr, one more than needed</small></span><b>40.00</b></label></li>
+        <li><label><input type="checkbox" id="chopped-tomatoes"><span>4 × 390 g chopped tomatoes <small>4 for 30 kr, two more than needed</small></span><b>30.00</b></label></li>
+        <li><label><input type="checkbox" id="black-beans"><span>3 × 380 g black beans <small>3 for 25 kr, one more than needed</small></span><b>25.00</b></label></li>
+        <li><label><input type="checkbox" id="tortillas"><span>2 × 320 g tortillas <small>2 for 35 kr</small></span><b>35.00</b></label></li>
+      </ul>
+      <p class="sum"><span>Coop</span><b>345.78 kr</b></p>
+    </div>
+    <div>
+      <h3>ICA</h3>
+      <ul class="list" data-total="229.93">
+        <li><label><input type="checkbox" id="chicken-thighs"><span>1 kg chicken thigh fillets <small>member price</small></span><b>79.00</b></label></li>
+        <li><label><input type="checkbox" id="bananas"><span>700 g bananas <small>19.90 kr/kg</small></span><b>13.93</b></label></li>
+        <li><label><input type="checkbox" id="coriander"><span>2 pots of coriander <small>15 kr each</small></span><b>30.00</b></label></li>
+        <li><label><input type="checkbox" id="carrots"><span>1 kg carrots</span><b>10.00</b></label></li>
+        <li><label><input type="checkbox" id="peppers"><span>500 g mixed peppers</span><b>20.00</b></label></li>
+        <li><label><input type="checkbox" id="milk"><span>2 × 1.5 l skimmed milk <small>14 kr each</small></span><b>28.00</b></label></li>
+        <li><label><input type="checkbox" id="pasta-pack"><span>1 kg pasta</span><b>19.00</b></label></li>
+        <li><label><input type="checkbox" id="salsa"><span>2 × 230 g salsa <small>2 for 30 kr, one more than needed</small></span><b>30.00</b></label></li>
+      </ul>
+      <p class="sum"><span>ICA</span><b>229.93 kr</b></p>
+      <h3>Not on offer</h3>
+      <ul class="list">
+        <li><label><input type="checkbox" id="yellow-onion"><span>150 g yellow onion <small>regular price, not in the total</small></span></label></li>
+      </ul>
+      <p class="aside">About the garlic: Claude asked for "3 garlic" and "2 garlic". It most likely meant cloves, but the code read bulbs, so six of them ended up on the list.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="refused">
+  <div class="wrap split">
+    <div>
+      <h2 id="refused">The first plan was sent back</h2>
+      <p>It followed the rules but had two thirds of the energy asked for. The code adds up each plan from a food table, and below 85% of the goal it returns the plan and tells Claude what is wrong:</p>
+      <blockquote>The plan follows the rules but has too little food: about 1832 kcal per person and day, and the goal is 2800. The week needs about 53% more. Make the portions larger and add filling sides, such as potatoes, rice, pasta or bread, mostly where a portion is small.</blockquote>
+      <p>The second plan was accepted. Both answers together took 68 seconds and cost about one US cent.</p>
+    </div>
+    <div>
+      <h3>Energy per day, kcal</h3>
+      <dl class="bars">
+        <div><dt>First plan</dt><dd style="--w:65.4%"><span>1,832</span></dd></div>
+        <div><dt>Second plan</dt><dd style="--w:92.6%"><span>2,591</span></dd></div>
+        <div class="goal"><dt>Goal</dt><dd style="--w:100%"><span>2,800</span></dd></div>
+      </dl>
+      <p>Claude took the advice literally: a portion of tacos went from about 940 to 1,640 kcal. The week also has 130 g of protein a day, 20 g short of the goal, which the code doesn't check.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="models">
+  <div class="lead">
+    <h2 id="models">Which model plans best?</h2>
+    <p>I tested three models on six invented weeks, with three plans per week for each Claude model and one plan in all for the local one. Haiku often needs a second try, but it costs an eighth as much as Sonnet, so Haiku plans my weeks.</p>
+  </div>
+  <table class="models">
+    <thead><tr><th scope="col">Model</th><th scope="col">Plans accepted</th><th scope="col">At the first try</th><th scope="col">Time per plan</th><th scope="col">Cost per plan</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude Haiku 5.5</th><td data-l="Plans accepted">18 of 18</td><td data-l="At the first try">10</td><td data-l="Time per plan">76 s</td><td data-l="Cost per plan">$0.010</td></tr>
+      <tr><th scope="row">Claude Sonnet 5.6</th><td data-l="Plans accepted">18 of 18</td><td data-l="At the first try">18</td><td data-l="Time per plan">48 s</td><td data-l="Cost per plan">$0.081</td></tr>
+      <tr><th scope="row">qwen3.5:4b, run locally</th><td data-l="Plans accepted">0 of 1</td><td data-l="At the first try">0</td><td data-l="Time per plan">34 min</td><td data-l="Cost per plan">free</td></tr>
+    </tbody>
+  </table>
+  <p>Haiku's figures are from after I raised its output limit and added the energy check. Before that, 13 of its 18 plans were accepted. The <a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/docs/eval-results.md">full results</a> have every week, with margins of error.</p>
+</section>
+
+<section class="wrap" aria-labelledby="built">
+  <div class="lead">
+    <h2 id="built">How it is built</h2>
+    <p>The agent loop is about 150 lines of my own Python. I skipped the frameworks because I wanted to see how one works and be able to debug it.</p>
+  </div>
+  <ol class="flow">
+    <li><h3>Offers</h3><p>One adapter per store turns its offers into a common model, saved in SQLite.</p></li>
+    <li class="agent"><h3>Agent</h3><p>Claude, or a local model through Ollama, gets the offers, the season, my pantry and my preferences. It hands in a plan by calling a tool.</p></li>
+    <li class="checks"><h3>Checks</h3><p>Pydantic and a set of rules look for missed meals, food kept too long, things I avoid and too little energy. Problems go back to the agent.</p></li>
+    <li><h3>Costing</h3><p>Code works out packages, deals and totals. The model does no arithmetic.</p></li>
+    <li><h3>Email</h3><p>The plan arrives at seven on Sunday morning. A small FastAPI page has the settings and old plans.</p></li>
+  </ol>
+  <p>Every merge that passes the tests becomes a Docker image. The Raspberry Pi fetches the newest one each Saturday and goes back to the old one if it doesn't start. The <a href="https://github.com/Vidar-Petersson/Gusteau">code</a> is on GitHub, with <a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/docs/decisions">a record of each design decision</a>.</p>
+</section>
+</main>
+
+<footer>
+  <div class="wrap split">
+    <div>
+      <p class="big">Vidar Petersson</p>
+      <p><a href="https://github.com/Vidar-Petersson">GitHub</a> <a href="https://www.linkedin.com/in/vidar-petersson/">LinkedIn</a></p>
+    </div>
+    <div class="small">
+      <p>Claude Haiku wrote the example week in Swedish on 23 December 2026. This is a translation.</p>
+      <p>Energy and protein come from the Swedish Food Agency's food database, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>The name is a nod to the chef in Ratatouille. The project has no connection to the film, ICA or Coop.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

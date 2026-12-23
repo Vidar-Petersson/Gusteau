@@ -10,6 +10,9 @@ It is also a learning project: a small, end-to-end AI application with tool-usin
 agents, switchable LLM backends (Claude and a local model via Ollama), evaluations,
 and deployment to a Raspberry Pi.
 
+**[See an example week on the demo page](https://vidar-petersson.github.io/Gusteau/)**, with
+the recipes, the shopping list and how the agent got there.
+
 > Gusteau is in early development. The [roadmap](#roadmap) shows what works so far.
 
 ## How it works
@@ -345,6 +348,14 @@ GUSTEAU_IMAGE=gusteau:test docker compose up -d
 tests/docker/update.sh gusteau:test      # install, update and roll back in a temporary folder
 ```
 
+### The demo page
+
+The [demo page](https://vidar-petersson.github.io/Gusteau/) is the folder `site/`, published
+by GitHub Pages when it changes on `main`. It is plain HTML with no build step; to see a
+change, run `uv run python -m http.server --directory site 8080` and open
+http://127.0.0.1:8080/.
+[Decision record 0012](docs/decisions/0012-demo-page.md) explains the choices.
+
 ## Data and terms
 
 The offer data comes from unofficial endpoints that ICA and Coop use for their own
@@ -363,7 +374,8 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M6** Weekly email and scheduled run on a Raspberry Pi
 - [x] Evals: compare models on example weeks
 - [x] Docker and automatic deployment
-- [ ] Later: a public demo page, getting ICA's offers without a click
+- [x] Public demo page
+- [ ] Later: getting ICA's offers without a click
 
 ## Licence
 

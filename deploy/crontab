@@ -1,4 +1,9 @@
-# Gusteau's weekly run, for `crontab -e` on the Raspberry Pi (see docs/raspberry-pi.md).
-# 07:00 on Sundays, in the Pi's own time zone. The day must be your first batch-cooking day
-# (0 = Sunday, 1 = Monday, ..., 3 = Wednesday). Output goes to data/weekly.log.
-0 7 * * 0 cd "$HOME/Gusteau" && "$HOME/.local/bin/uv" run gusteau weekly >> data/weekly.log 2>&1
+# Gusteau's schedule, for `crontab -e` on the Raspberry Pi (see docs/raspberry-pi.md).
+# Times are in the Pi's own time zone. The fifth field is the day (0 = Sunday, 1 = Monday,
+# ..., 6 = Saturday).
+
+# The weekly plan, 07:00 on Sundays. The day must be your first batch-cooking day.
+0 7 * * 0 cd "$HOME/Gusteau" && docker compose run --rm --no-TTY weekly >> data/weekly.log 2>&1
+# Update to the newest version, 07:00 on Saturdays: the day before, so that there is time to
+# look into it if something is wrong.
+0 7 * * 6 "$HOME/Gusteau/deploy/update.sh" >> "$HOME/Gusteau/data/update.log" 2>&1

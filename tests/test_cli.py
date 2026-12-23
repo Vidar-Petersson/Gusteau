@@ -2,6 +2,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from planning import OFFERS, START, valid_plan
 from typer.testing import CliRunner
 
@@ -266,6 +268,16 @@ def test_web_warns_when_others_can_reach_it(monkeypatch: pytest.MonkeyPatch) -> 
     called, stderr = run_web(monkeypatch, "--host", "0.0.0.0", "--port", "9000")
     assert (called["host"], called["port"]) == ("0.0.0.0", 9000)
     assert "no login" in stderr
+
+
+def test_web_answers_only_to_the_allowed_hosts(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    called, _ = run_web(monkeypatch, "--host", "0.0.0.0", "--allowed-host", "localhost")
+    page = called["app"]
+    assert isinstance(page, FastAPI)
+    assert TestClient(page, base_url="http://localhost:8000").get("/").status_code == 200
+    assert TestClient(page, base_url="http://evil.example").get("/").status_code == 400
 
 
 def test_backup_copies_the_database_while_it_is_open(data_dir: Path) -> None:

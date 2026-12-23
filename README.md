@@ -51,6 +51,7 @@ flowchart LR
 | SQLite | With a single user, a database file is enough and there is no server to run. It is also easy to back up on a Raspberry Pi. |
 | FastAPI + Jinja2 + HTMX | Server-rendered pages with a little interactivity and no JavaScript build step. |
 | Scheduling with cron, not inside the app | The app stays a simple CLI and web server, and the OS handles timing. |
+| The Raspberry Pi fetches new images itself | Nothing outside needs access to my home network, and a version that does not start is rolled back. |
 
 ## Getting started
 
@@ -210,8 +211,8 @@ If the week already has a plan, that plan is mailed instead of making a new one.
 run waits an hour and tries once more; if that fails too, you get a mail saying what went
 wrong.
 
-To run it every week on a Raspberry Pi, with cron and the web page as a service, follow
-[docs/raspberry-pi.md](docs/raspberry-pi.md).
+To run it every week on a Raspberry Pi, together with the web page, see
+[Deployment](#deployment).
 
 ### Comparing models
 
@@ -310,6 +311,40 @@ GUSTEAU_LIVE_TESTS=1 uv run pytest -m live -k "planned and claude" -s  # plan a 
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/).
 
+## Deployment
+
+```mermaid
+flowchart LR
+    PR[Merge to main] --> T[Tests]
+    PR --> B[Build image<br/>amd64 + arm64]
+    B --> R[Test install,<br/>update, rollback]
+    T --> P[Publish to<br/>ghcr.io]
+    R --> P
+    P -. fetched weekly .-> U[Raspberry Pi:<br/>update + health check]
+    U -->|healthy| N[New version]
+    U -->|not healthy| O[Back to the old one]
+```
+
+Every merge to `main` that passes the tests becomes a container image for ordinary computers
+and Raspberry Pis. My Pi fetches the newest one every week and goes back to the version before
+if it does not start. [docs/raspberry-pi.md](docs/raspberry-pi.md) sets it up, and
+[decision record 0011](docs/decisions/0011-docker.md) explains the choices.
+
+To try the image on any computer with Docker, with a `.env` (it may be empty) and a `data`
+folder next to `compose.yaml`:
+
+```bash
+docker compose up -d          # then open http://127.0.0.1:8000/
+```
+
+To build and test it from the source instead:
+
+```bash
+docker build -t gusteau:test .
+GUSTEAU_IMAGE=gusteau:test docker compose up -d
+tests/docker/update.sh gusteau:test      # install, update and roll back in a temporary folder
+```
+
 ## Data and terms
 
 The offer data comes from unofficial endpoints that ICA and Coop use for their own
@@ -327,7 +362,8 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M5** Web page for setup and preferences
 - [x] **M6** Weekly email and scheduled run on a Raspberry Pi
 - [x] Evals: compare models on example weeks
-- [ ] Later: Docker, getting ICA's offers without a click
+- [x] Docker and automatic deployment
+- [ ] Later: a public demo page, getting ICA's offers without a click
 
 ## Licence
 

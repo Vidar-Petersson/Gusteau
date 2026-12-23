@@ -231,6 +231,25 @@ The report shows how often a plan is accepted, what the week costs, its energy a
 protein, and how varied it is, all worked out in code.
 [Decision record 0008](docs/decisions/0008-evals.md) explains the choices and their limits.
 
+The first run, on 23 December 2026, with three plans per week (one plan in all for the
+local model):
+
+| Model | Accepted | Cut off | Seconds | API cost per plan | kcal/person/day | Food, kr/1,000 kcal |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 5.5 | 13/18 | 5 | 67 ± 6 | $0.008 | 1562 ± 101 | 42 ± 3 |
+| Claude Sonnet 5.6 | 18/18 | 0 | 48 ± 2 | $0.081 | 2082 ± 45 | 35 ± 1 |
+| qwen3.5:4b (Ollama) | 0/1 | 0 | 2056 | - | - | - |
+
+- **Sonnet's plans were all accepted at the first attempt.** Haiku's five misses broke no
+  known rule: the answers were longer than the planner's limit of 16,000 tokens.
+- **Haiku plans too little food.** In the two weeks with an energy goal it reached about two
+  thirds of it, while Sonnet landed about a tenth above.
+- **Sonnet costs ten times as much,** which for one plan a week is about 4 dollars a year.
+- **The small local model** did not manage a plan in the right format in five attempts.
+
+Six made-up weeks and a rough food table can show differences this large, but not small
+ones. The [full report](docs/eval-results.md) has every week.
+
 ## Development
 
 Install the Git hooks once per clone:

@@ -68,6 +68,11 @@ class Run(BaseModel):
         return f"{self.fingerprint}/{self.model}/{self.repeat}"
 
     @property
+    def id(self) -> str:
+        """Unlike ``key``, another one if the run is made again, since the plan is another."""
+        return f"{self.key}/{self.finished_at:%Y%m%dT%H%M%S}"
+
+    @property
     def seconds(self) -> float:
         return sum(r.seconds for r in self.rounds)
 

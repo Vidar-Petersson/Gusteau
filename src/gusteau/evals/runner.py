@@ -6,27 +6,22 @@ the model notes each answer, its time and its tokens on the way past.
 """
 
 import json
-import time
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
-from typing import Any
 
 from gusteau.evals.cases import Case
+from gusteau.evals.meter import Meter, price_problem
 from gusteau.evals.results import Outcome, Round, Run, append_line, read_lines
 from gusteau.llm import (
     ChatModel,
     LLMError,
-    Message,
     Reply,
     StopReason,
-    Tool,
     ToolArgumentsError,
     cost_usd,
-    price_is_known,
 )
 from gusteau.planner import PlanContext, WeekPlan, check_plan
 from gusteau.planner.agent import MAX_ROUNDS, MAX_TOKENS, SUBMIT_PLAN, PlanError, make_plan
@@ -65,42 +60,6 @@ def is_current(run: Run, case: Case) -> bool:
     return energy_shortage(run.plan, case.context()) is None
 
 
-@dataclass
-class _Recorder:
-    """A ``ChatModel`` that notes every answer of the model it wraps."""
-
-    inner: ChatModel
-    answers: list[tuple[Reply, float]] = field(default_factory=list[tuple[Reply, float]])
-
-    @property
-    def backend(self) -> str:
-        return self.inner.backend
-
-    @property
-    def model(self) -> str:
-        return self.inner.model
-
-    @property
-    def spent(self) -> Decimal:
-        costs = (cost_usd(self.backend, self.model, reply.usage) for reply, _ in self.answers)
-        return sum((cost for cost in costs if cost is not None), Decimal(0))
-
-    def complete(
-        self,
-        *,
-        system: str,
-        messages: Sequence[Message],
-        tools: Sequence[Tool[Any]] = (),
-        max_tokens: int = 16_000,
-    ) -> Reply:
-        started = time.perf_counter()
-        reply = self.inner.complete(
-            system=system, messages=messages, tools=tools, max_tokens=max_tokens
-        )
-        self.answers.append((reply, time.perf_counter() - started))
-        return reply
-
-
 def _problems(reply: Reply, context: PlanContext, last: bool) -> tuple[str, ...]:
     """What the planner objected to in this answer; empty if it held an accepted plan.
 
@@ -125,7 +84,7 @@ def _problems(reply: Reply, context: PlanContext, last: bool) -> tuple[str, ...]
 def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
     """Plan one example week once. Raises LLMError if the model could not be reached."""
     context = case.context()
-    recorder = _Recorder(model)
+    recorder = Meter(model)
     plan: WeekPlan | None = None
     outcome = Outcome.ACCEPTED
     try:
@@ -194,13 +153,10 @@ def run_cases(
         if f"{prompt_fingerprint(case)}/{label}/{repeat}" not in done
     ]
     report(f"{label}: {len(todo)} plans to make, {len(cases) * repeats - len(todo)} already made.")
-    if todo and not price_is_known(model.backend, model.model):
-        report(
-            f"Stopped: the price of {model.model} is unknown, so the spending limit cannot be "
-            "kept. Add the price to src/gusteau/llm/pricing.py."
-        )
+    if todo and (problem := price_problem(model)):
+        report(problem)
         return False
-    meter = _Recorder(model)  # counts what a run cost even if it fails halfway
+    meter = Meter(model)  # counts what a run cost even if it fails halfway
     failures, missing = 0, 0
     for number, (case, repeat) in enumerate(todo, start=1):
         if meter.spent >= max_usd:

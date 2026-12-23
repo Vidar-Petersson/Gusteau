@@ -68,6 +68,24 @@ class Settings(BaseSettings):
     ollama_context_tokens: int = DEFAULT_CONTEXT_TOKENS
     """How much text the local model can see at once. More needs more memory."""
 
+    smtp_host: str = "smtp.gmail.com"
+    """Mail server for sending the weekly plan. Gmail's works with an app password."""
+
+    smtp_port: int = 465
+    """465 is SMTP over TLS from the first byte, which Gmail offers."""
+
+    smtp_user: str | None = None
+    """The account that sends, e.g. a Gmail address made just for Gusteau."""
+
+    smtp_password: SecretStr | None = None
+    """For Gmail, an app password (it needs two-step verification on the account)."""
+
+    mail_to: str | None = None
+    """Where the weekly plan goes."""
+
+    mail_from: str | None = None
+    """The sender shown in the mail. Unset: smtp_user."""
+
     @cached_property
     def db_path(self) -> Path:
         return self.data_dir / "gusteau.db"

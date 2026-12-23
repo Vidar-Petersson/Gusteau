@@ -85,8 +85,16 @@ def nutrition(plan: WeekPlan, context: PlanContext, foods: FoodTable) -> Nutriti
     )
 
 
-def energy_shortage(plan: WeekPlan, context: PlanContext) -> str | None:
-    """What to tell the model if the week has far too little food, else None.
+@dataclass(frozen=True)
+class Shortage:
+    kcal: Decimal
+    """What the week gives, per person and day."""
+    message: str
+    """What to tell the model."""
+
+
+def energy_shortage(plan: WeekPlan, context: PlanContext) -> Shortage | None:
+    """How far the week is from its energy goal if it has far too little food, else None.
 
     None too if nobody can say: there is no goal, some meals are eaten outside the plan,
     or the table does not know enough of the ingredients.
@@ -99,10 +107,11 @@ def energy_shortage(plan: WeekPlan, context: PlanContext) -> str | None:
     if unknown or found.kcal >= goal * ENERGY_FLOOR:
         return None
     portions = ", ".join(f"{name} {round(kcal, -1):.0f}" for name, kcal in found.kcal_per_portion)
-    return (
+    message = (
         f"The plan follows the rules but has too little food: about {found.kcal:.0f} kcal per "
         f"person and day, and the goal is {goal}. The week needs about "
         f"{goal / found.kcal - 1:.0%} more. Make the portions larger and add filling sides, such "
         f"as potatoes, rice, pasta or bread, mostly where a portion is small. Keep the rest, "
         f"and call submit_plan again with the whole plan. About kcal per portion now: {portions}."
     )
+    return Shortage(found.kcal, message)

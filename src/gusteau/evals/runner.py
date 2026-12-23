@@ -113,7 +113,7 @@ def _problems(reply: Reply, context: PlanContext, last: bool) -> tuple[str, ...]
             plan = SUBMIT_PLAN.parse(call)
             found = check_plan(plan, context)
             if not found and not last and (shortage := energy_shortage(plan, context)):
-                found = [shortage]
+                found = [shortage.message]
         except ToolArgumentsError as error:
             found = [str(error)]
         if not found:

@@ -453,9 +453,7 @@ def plan_email(
     if save is None and not recipient:
         typer.echo("No recipient: set GUSTEAU_MAIL_TO in .env or pass --to.", err=True)
         raise typer.Exit(1)
-    message = plan_message(
-        found[1], sender=sender or "gusteau@localhost", to=recipient or "you@localhost"
-    )
+    message = plan_message(found[1], sender=sender or "gusteau@localhost", to=recipient)
     if save is not None:
         save.write_bytes(bytes(message))
         typer.echo(f"Saved plan {found[0]} as {save}; open it in a mail program to check it.")

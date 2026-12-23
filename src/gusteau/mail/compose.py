@@ -27,13 +27,17 @@ def plan_html(saved: SavedPlan) -> str:
     return _TEMPLATES.get_template("plan.html").render(view=plan_view(saved))
 
 
-def plan_message(saved: SavedPlan, *, sender: str, to: str) -> EmailMessage:
-    """The plan as a ready-to-send message from ``sender`` to ``to``."""
+def plan_message(saved: SavedPlan, *, sender: str, to: str | None) -> EmailMessage:
+    """The plan as a message from ``sender`` to ``to``.
+
+    Without ``to`` it has no recipient: a draft to save, not a message to send.
+    """
     view = plan_view(saved)
     message = EmailMessage()
     message["Subject"] = view.title
     message["From"] = Address("Gusteau", addr_spec=sender)
-    message["To"] = to
+    if to:
+        message["To"] = to
     message["Date"] = formatdate(localtime=True)
     message["Message-ID"] = make_msgid(domain=sender.rpartition("@")[2] or None)
     message.set_content(render_plan(saved))

@@ -13,6 +13,8 @@ from decimal import Decimal
 from math import sqrt
 
 from gusteau.evals.cases import Case
+from gusteau.evals.grade import Grade
+from gusteau.evals.judge import QUESTIONS, Review
 from gusteau.evals.measures import Measures, measure
 from gusteau.evals.results import Outcome, Run
 from gusteau.planner.agent import MAX_TOKENS
@@ -151,6 +153,67 @@ def _food(models: dict[str, list[_Measured]]) -> str:
     return _table(head, rows)
 
 
+def weighted_kappa(pairs: Sequence[tuple[int, int]]) -> float | None:
+    """How well two people's scores agree beyond chance: 1 is always, 0 is chance.
+
+    Cohen's kappa with squared weights, so being two points apart counts four times as
+    much as one. None if both gave every plan the same score, when it has no meaning.
+    """
+    apart = sum((a - b) ** 2 for a, b in pairs) / len(pairs)
+    by_chance = sum((a - b) ** 2 for a, _ in pairs for _, b in pairs) / len(pairs) ** 2
+    return 1 - apart / by_chance if by_chance else None
+
+
+def _agreement(reviews: dict[str, Review], grades: dict[str, Grade]) -> str:
+    """How the judge's scores compare with a person's for the plans both have scored."""
+    both = [(reviews[key], grade) for key, grade in grades.items() if key in reviews]
+    if not both:
+        return "The scores have not been compared with a person's (`gusteau eval grade`)."
+    rows: list[list[str]] = []
+    for question in QUESTIONS:
+        pairs = [(review.score(question), grade.scores[question]) for review, grade in both]
+        kappa = weighted_kappa(pairs)
+        rows.append(
+            [
+                question.capitalize(),
+                _share(sum(a == b for a, b in pairs), len(pairs)),
+                _share(sum(abs(a - b) <= 1 for a, b in pairs), len(pairs)),
+                f"{sum(a - b for a, b in pairs) / len(pairs):+.1f}",
+                "-" if kappa is None else f"{kappa:.2f}",
+            ]
+        )
+    head = ["Question", "Same score", "At most 1 apart", "Judge minus person", "Weighted kappa"]
+    return (
+        f"A person scored {len(both)} of the plans without seeing the model or the judge's "
+        f"scores. Kappa is 1 if the two always agree and 0 if they agree no more than by "
+        f"chance.\n\n{_table(head, rows)}"
+    )
+
+
+def _judge(
+    judge: str, models: dict[str, list[Run]], reviews: list[Review], grades: dict[str, Grade]
+) -> str:
+    normal = {r.run: r for r in reviews if not r.control}
+    rows: list[list[str]] = []
+    for model, runs in models.items():
+        judged = [run for run in runs if run.id in normal]
+        if judged:
+            scores = [
+                _run_average(judged, lambda run, q=q: normal[run.id].score(q), 1) for q in QUESTIONS
+            ]
+            rows.append([f"`{model}`", str(len(judged)), *scores])
+    controls = [(normal[r.run], r) for r in reviews if r.control and r.run in normal]
+    lower = sum(swapped.score("recipes") < r.score("recipes") for r, swapped in controls)
+    text = _table(["Model", "Plans", *(q.capitalize() for q in QUESTIONS)], rows)
+    note = f"Scores from 1 to 5 by `{judge}`."
+    if controls:
+        note += (
+            f" As a test, {len(controls)} plans were also shown with their recipe steps "
+            f"swapped between dishes; the recipe score fell for {lower} of them."
+        )
+    return f"{text}\n\n{note}\n\n{_agreement(normal, grades)}"
+
+
 def _with_goal(text: str, goal: int | None) -> str:
     return f"{text} (goal {goal})" if goal else text
 
@@ -181,8 +244,14 @@ def _weeks(
     return _table([*head, "Protein g/person/day", "Dishes"], rows)
 
 
-def make_report(runs: list[Run], cases: dict[str, Case], foods: FoodTable) -> str:
-    """Every table, as Markdown. ``runs`` must be of the current prompt."""
+def make_report(
+    runs: list[Run],
+    reviews: list[Review],
+    grades: list[Grade],
+    cases: dict[str, Case],
+    foods: FoodTable,
+) -> str:
+    """Every table, as Markdown. ``runs`` and ``reviews`` must be of the current prompt."""
     models: dict[str, list[Run]] = defaultdict(list)
     for run in sorted(runs, key=lambda run: run.model):
         models[run.model].append(run)
@@ -204,5 +273,12 @@ def make_report(runs: list[Run], cases: dict[str, Case], foods: FoodTable) -> st
             "not comparable. Compare week by week in the last table, or choose common weeks "
             "with `--case`."
         )
+    by_judge: dict[str, list[Review]] = defaultdict(list)
+    for review in reviews:
+        by_judge[review.judge].append(review)
+    graded = {grade.run: grade for grade in grades}
+    if by_judge:
+        parts.append("### The judge's opinion (accepted plans only)")
+        parts += [_judge(judge, models, by_judge[judge], graded) for judge in sorted(by_judge)]
     parts += ["### Week by week", _weeks(models, measured, cases)]
     return "\n\n".join(parts)

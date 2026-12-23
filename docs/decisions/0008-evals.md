@@ -57,8 +57,8 @@ questions with numbers, and say how sure the numbers are.
   be a little better than for real weeks.
 - Code cannot tell whether the food sounds good or a recipe can be cooked, so a model that
   does well here may still plan dull weeks. A language model could judge that, but its
-  scores mean little until they have been compared with a person's. That is left for a
-  decision of its own.
+  scores mean little until they have been compared with a person's. Decision record 0010
+  adds both.
 - A tin's liquid is counted as food, and pantry goods as free. Both affect all models alike.
 - A local model has 32,000 tokens of context by default, which a few correction rounds can
   fill. It may then forget the start of the conversation.

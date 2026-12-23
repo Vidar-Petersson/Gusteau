@@ -222,16 +222,20 @@ uv run gusteau eval cases                            # the example weeks
 uv run gusteau eval run                              # each week 3 times with the default model
 uv run gusteau eval run --model claude-sonnet-5-6    # the same with another model
 uv run gusteau eval run --backend ollama --repeats 1 --case march-one-store
+uv run gusteau eval grade                            # score 20 plans yourself, blind
+uv run gusteau eval judge                            # Claude Opus scores every accepted plan
 uv run gusteau eval report > report.md               # the comparison as Markdown tables
 ```
 
-`eval run` calls a real model and costs money with Claude. It stops at `--max-usd` (5
-dollars unless you say otherwise), and carries on where it stopped if you run it again. A
-model whose price is not in `src/gusteau/llm/pricing.py` is not run, since the limit could
-not be kept.
-The report shows how often a plan is accepted, what the week costs, its energy and
-protein, and how varied it is, all worked out in code.
-[Decision record 0008](docs/decisions/0008-evals.md) explains the choices and their limits.
+`eval run` and `eval judge` call real models and cost money. They stop at `--max-usd`
+(5 dollars unless you say otherwise), and carry on where they stopped if you run them
+again. A model whose price is not in `src/gusteau/llm/pricing.py` is not run, since the
+limit could not be kept.
+
+Code measures how often a plan is accepted, what the week costs, its energy and protein,
+and how varied it is; the judge scores what code cannot see. Your own scores show how far
+the judge can be trusted. Decision records [0008](docs/decisions/0008-evals.md) and
+[0010](docs/decisions/0010-judge.md) explain the choices and their limits.
 
 The results from 23 December 2026, with three plans per week (one plan in all for the local
 model). Haiku was run again after its first results had led to two changes in the planner:

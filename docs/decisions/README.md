@@ -15,3 +15,4 @@ record that supersedes the old one, so the history of the reasoning is kept.
 | [0007](0007-weekly-email.md) | The weekly run: Coop only, by email, from the Raspberry Pi |
 | [0008](0008-evals.md) | Evals: the real planner on made-up weeks, measured by code first |
 | [0009](0009-energy-goal.md) | Code adds up the energy and sends a week with too little food back |
+| [0010](0010-judge.md) | A language model judges the plans, and a person checks the judge |

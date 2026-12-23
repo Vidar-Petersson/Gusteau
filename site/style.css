@@ -1,0 +1,150 @@
+/* Federo and Alegreya Sans, both under the SIL Open Font License (see fonts/). */
+@font-face { font-family: Federo; src: url(fonts/federo.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 400; src: url(fonts/alegreya-sans-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; src: url(fonts/alegreya-sans-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; src: url(fonts/alegreya-sans-700.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fff, #1d1320);
+  --ink: light-dark(#2b1a2e, #f3ebf0);
+  --soft: light-dark(#675668, #b9a9b8);
+  --line: light-dark(#ddd3dc, #47374a);
+  --red: light-dark(#b3261a, #ff8a6b);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.5 "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif; overflow-x: clip; }
+h1, h2, h3, .big, .name, .dish strong { font-family: Federo, "Gill Sans", "Trebuchet MS", sans-serif; font-weight: 400; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(42px, 5.1vw, 72px); margin: 0 0 24px; }
+h2 { font-size: clamp(32px, 3.5vw, 46px); margin: 0 0 16px; }
+h3 { font-size: 24px; margin: 0 0 8px; }
+p { margin: 0 0 16px; max-width: 62ch; text-wrap: pretty; }
+ul, ol { margin: 0; }
+a { color: inherit; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+small, .small, .note { color: var(--soft); font-size: 17px; }
+
+.wrap { width: min(1180px, 100% - 2 * clamp(20px, 5vw, 64px)); margin-inline: auto; }
+section.wrap { padding-block: clamp(48px, 7vw, 96px); }
+section.wrap + section.wrap { padding-top: 0; }
+.lead { margin-bottom: 32px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 6vw, 96px); }
+
+.top { display: flex; justify-content: space-between; align-items: baseline; padding-block: 20px; }
+.name { font-size: 28px; text-decoration: none; }
+nav a { margin-left: 24px; padding-block: 10px; }
+
+/* The pan. Its handle runs off the edge of the page. */
+.hero { overflow: clip; }
+.hero .wrap { display: grid; grid-template-columns: 5fr 6fr; gap: 24px clamp(24px, 5vw, 72px); align-items: center; padding-block: 24px 40px; }
+.pan { position: relative; }
+.pan svg { display: block; width: 100%; overflow: visible; }
+.days text { font: 500 29px "Alegreya Sans", sans-serif; fill: #fff; text-anchor: middle; }
+.slice > g { transition: transform .2s; }
+.slice[tabindex] { cursor: pointer; outline: none; }
+.slice:is(:hover, .picked) > g { transform: translate(calc(var(--x) * 16px), calc(var(--y) * 16px)); }
+.slice:focus-visible > g > use { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px #2b1a2e); }
+.centre { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 39%; text-align: center; color: #2b1a2e; line-height: 1.3; pointer-events: none; }
+.centre p { margin: 0 0 6px; }
+.centre a { --red: #b3261a; pointer-events: auto; display: inline-block; padding-block: 6px; }
+.centre .big { font-size: clamp(22px, 2.5vw, 34px); }
+html:not(.has-js) .js { display: none; }
+
+/* The menu. */
+.dish, .table { border-top: 1px solid var(--line); }
+.table { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; padding-block: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 11px; height: 11px; margin-left: auto; border: solid var(--ink); border-width: 0 2px 2px 0; rotate: 45deg; translate: -4px -3px; }
+details[open] > summary::after { rotate: 225deg; translate: -4px 3px; }
+summary { display: flex; align-items: center; gap: 24px; }
+.dish svg { flex: none; width: 84px; }
+.dish strong { display: block; font-size: clamp(24px, 2.6vw, 32px); }
+.dish summary:hover strong { color: var(--red); }
+.dish summary span span { color: var(--soft); }
+.recipe { display: grid; grid-template-columns: 5fr 7fr; gap: 16px 48px; padding: 4px 0 32px 108px; }
+.recipe ul { list-style: none; padding: 0; }
+.recipe ol { padding-left: 1.3em; }
+.recipe li { margin-bottom: 6px; }
+.recipe ol li::marker { color: var(--red); font-weight: 700; }
+.scroll { overflow-x: auto; padding-bottom: 24px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; font-weight: 400; }
+thead th { color: var(--soft); font-size: 17px; }
+tbody tr { border-top: 1px solid var(--line); }
+tbody th { font-weight: 700; }
+
+/* The shopping list. */
+.stores { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); }
+.list { list-style: none; padding: 0; }
+.list label { display: flex; gap: 12px; padding-block: 8px; border-top: 1px solid var(--line); cursor: pointer; }
+.list input { flex: none; width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--red); }
+.list small { display: block; line-height: 1.3; }
+.list b, .sum b { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
+.list label:has(:checked) { color: var(--soft); text-decoration: line-through; }
+.sum { display: flex; border-top: 2px solid var(--ink); padding-top: 8px; margin-bottom: 40px; max-width: none; }
+.sum :is(span, b) { font-weight: 700; }
+.aside { margin-top: 32px; }
+
+/* The plan that was sent back. */
+.band { background: #a82418; color: #fff; --red: #fff; --soft: #ffe3dc; padding-block: clamp(48px, 7vw, 96px); }
+blockquote { margin: 24px 0; font-size: 20px; padding: 20px 24px; background: #8a1a11; }
+.bars { margin: 16px 0 24px; }
+.bars div { margin-bottom: 14px; }
+.bars dt { font-size: 17px; }
+.bars dd { margin: 0; width: var(--w); background: #fff; color: #8a1a11; font-weight: 700; padding: 6px 12px; }
+.bars div:first-child dd { background: #f5b8a9; }
+.bars .goal dd { background: none; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.bars span { font-variant-numeric: lining-nums; }
+
+.models { margin-bottom: 24px; }
+.models td, .models th { font-variant-numeric: lining-nums; }
+
+/* How it is built: five steps on a line, with the way back from checks to agent. */
+.flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 28px; margin-block: 56px 40px; }
+.flow li { position: relative; border-top: 2px solid var(--ink); padding-top: 20px; }
+.flow li:not(:last-child) { margin-right: -28px; padding-right: 28px; }
+.flow li::before { content: ""; position: absolute; top: -9px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); z-index: 1; }
+.flow p { font-size: 17px; }
+.flow .checks::after { content: ""; position: absolute; top: -34px; right: calc(100% - 9px); width: 100%; height: 24px; border: 2px solid var(--red); border-bottom: 0; border-radius: 14px 14px 0 0; }
+.flow :is(.agent, .checks)::before { background: var(--red); }
+
+footer { background: #2b1a2e; color: #f3ebf0; --red: #ff8a6b; --soft: #cbbccb; padding-block: 56px; }
+footer .big { font-size: 32px; margin-bottom: 8px; }
+footer a { margin-right: 20px; }
+footer .small a { margin: 0; }
+footer .small p { margin-bottom: 8px; }
+
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: 1fr; padding-top: 12px; }
+  .pan { width: min(100%, 560px); }
+  .split, .stores { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; margin-block: 0 32px; }
+  .flow li, .flow li:not(:last-child) { border: 0; margin: 0; padding: 0 0 12px 32px; }
+  .flow li::before { top: 6px; }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; inset: 14px auto -14px 7px; width: 2px; height: auto; border: 0; border-radius: 0; background: var(--ink); }
+}
+@media (max-width: 600px) {
+  body { font-size: 18px; }
+  .pan { width: calc(100% + 24px); margin-inline: -12px; }
+  .days text { font-size: 36px; }
+  .centre { width: 41%; font-size: 3.9vw; line-height: 1.2; }
+  .centre .big { font-size: 5vw; }
+  .centre .how { display: none; }
+  .dish summary { gap: 16px; }
+  .dish svg { width: 60px; }
+  .recipe { grid-template-columns: 1fr; padding-left: 0; }
+  .table table { font-size: 16px; }
+  .models thead { display: none; }
+  .models tr { display: block; padding-block: 12px; }
+  .models :is(th, td) { display: flex; justify-content: space-between; padding: 2px 0; }
+  .models td::before { content: attr(data-l); color: var(--soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .slice > g { transition: none; }
+}

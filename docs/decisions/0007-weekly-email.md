@@ -33,7 +33,11 @@ record 0002), which a scheduled run cannot do.
 
 4. **A failed run tries once more after an hour, then mails the error.** A run nobody
    watches must never fail silently, but most failures (the API busy, a network blip)
-   pass. (Built in the next PR, with `gusteau weekly`.)
+   pass. The wait is a sleep inside the run, so the scheduler needs no second entry.
+   Failures that are bugs rather than bad luck are mailed at once, without waiting.
+   A plan that was made but not mailed is kept, so the retry mails it rather than paying
+   for another one; for the same reason a run mails the week's plan if one already exists,
+   and `--force` plans again.
 
 5. **It runs on the Raspberry Pi, started by the operating system's scheduler.** The Pi
    is always on, and the app stays a command plus a web server. (Set up in a later PR.)

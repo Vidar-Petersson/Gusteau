@@ -65,6 +65,14 @@ def test_haiku_long_prompts_cost_more() -> None:
     assert cost_usd("claude", "claude-haiku-5-5", usage) == Decimal("0.008")
 
 
+def test_sonnet_cost_is_computed_per_token_kind() -> None:
+    usage = Usage(
+        input_tokens=10_000, output_tokens=2_000, cache_read_tokens=50_000, cache_write_tokens=8_000
+    )
+    # 10k x 2 + 2k x 10 + 50k x 0.10 + 8k x 2.50, per million tokens
+    assert cost_usd("claude", "claude-sonnet-5-6", usage) == Decimal("0.065")
+
+
 def test_local_models_are_free_and_unknown_models_have_no_price() -> None:
     usage = Usage(input_tokens=1_000, output_tokens=1_000)
     assert cost_usd("ollama", "qwen3:8b", usage) == 0

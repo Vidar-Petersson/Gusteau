@@ -226,7 +226,9 @@ uv run gusteau eval report > report.md               # the comparison as Markdow
 ```
 
 `eval run` calls a real model and costs money with Claude. It stops at `--max-usd` (5
-dollars unless you say otherwise), and carries on where it stopped if you run it again.
+dollars unless you say otherwise), and carries on where it stopped if you run it again. A
+model whose price is not in `src/gusteau/llm/pricing.py` is not run, since the limit could
+not be kept.
 The report shows how often a plan is accepted, what the week costs, its energy and
 protein, and how varied it is, all worked out in code.
 [Decision record 0008](docs/decisions/0008-evals.md) explains the choices and their limits.

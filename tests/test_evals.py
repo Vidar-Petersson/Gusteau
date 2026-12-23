@@ -192,6 +192,23 @@ def test_a_run_stops_at_the_spending_limit(case: Case, tmp_path: Path) -> None:
     assert "limit" in lines[-1]
 
 
+def test_a_run_that_fails_halfway_counts_towards_the_limit(case: Case, tmp_path: Path) -> None:
+    usage = Usage(output_tokens=1_000_000)
+    model = FakeModel([submit(bad_plan(case), usage)], backend="claude", model="claude-haiku-5-5")
+    path, lines = tmp_path / "runs.jsonl", list[str]()
+    assert not run_cases(model, "claude:a", [case], 3, path, Decimal("0.4"), lines.append)
+    assert "not counted" in lines[-2]
+    assert lines[-1] == "Stopped: $0.50 spent, and the limit is $0.40."
+
+
+def test_a_model_without_a_known_price_is_not_run(case: Case, tmp_path: Path) -> None:
+    path, lines = tmp_path / "runs.jsonl", list[str]()
+    model = FakeModel([submit(good_plan(case))], backend="claude", model="claude-new")
+    assert not run_cases(model, "claude:claude-new", [case], 1, path, Decimal(5), lines.append)
+    assert not model.requests, "nothing may be spent that cannot be counted"
+    assert "price of claude-new is unknown" in lines[-1]
+
+
 def test_the_fingerprint_follows_the_prompt(case: Case) -> None:
     same = case.model_copy(update={"about": "Another reason."})
     changed = case.model_copy(update={"pantry": ("Salt",)})

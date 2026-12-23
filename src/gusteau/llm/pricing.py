@@ -77,3 +77,8 @@ def cost_usd(backend: str, model: str, usage: Usage) -> Decimal | None:
     if prices.long_prompt is not None and usage.prompt_tokens > _LONG_PROMPT:
         return prices.long_prompt.cost(usage)
     return prices.standard.cost(usage)
+
+
+def price_is_known(backend: str, model: str) -> bool:
+    """Whether ``cost_usd`` can tell what a call costs. If not, no spending limit holds."""
+    return cost_usd(backend, model, Usage(0, 0)) is not None

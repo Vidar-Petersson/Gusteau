@@ -1,4 +1,4 @@
-# Everyday foods for the evals: see foods.py for what the table is and is not for.
+# Everyday foods: see foods.py for what the table is and is not for.
 #
 # kcal and protein (g) are per 100 g of the edible part. They come from the Swedish Food
 # Agency's food database (Livsmedelsverket), fetched on 2026-12-23 and used under CC BY 4.0

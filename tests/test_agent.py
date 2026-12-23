@@ -2,7 +2,7 @@ from datetime import date
 from typing import Any
 
 import pytest
-from planning import catalogue, context, offer_id, valid_plan
+from planning import catalogue, context, item, offer_id, valid_plan
 
 from gusteau.llm import AssistantMessage, FakeModel, Reply, StopReason, Usage, UserMessage
 from gusteau.planner import WeekPlan
@@ -14,8 +14,9 @@ from gusteau.planner.agent import (
     make_plan,
     used_offers,
 )
+from gusteau.planner.nutrition import energy_shortage
 from gusteau.planner.prompt import SYSTEM
-from gusteau.preferences import Preferences, Weekday
+from gusteau.preferences import Meal, Preferences, Weekday
 
 
 def args(plan: WeekPlan) -> dict[str, Any]:
@@ -27,9 +28,11 @@ def submit(plan: WeekPlan | dict[str, Any]) -> Reply:
     return FakeModel.calls(("submit_plan", arguments), usage=Usage(1000, 500))
 
 
-def run(fake: FakeModel, steps: list[str] | None = None) -> WeekPlan:
+def run(
+    fake: FakeModel, steps: list[str] | None = None, preferences: Preferences | None = None
+) -> WeekPlan:
     report = (steps if steps is not None else []).append
-    result = make_plan(fake, context(), recent=["Chili"], report=report)
+    result = make_plan(fake, context(preferences), recent=["Chili"], report=report)
     assert result.source == "fake:scripted"
     return result.plan
 
@@ -143,3 +146,75 @@ def test_a_saved_plan_keeps_only_the_offers_it_uses() -> None:
     names = [o.name for o in used.values()]
     assert names == ["Kycklingfilé", "Krossade tomater", "Pasta", "Gul lök", "Ägg"]
     assert offer_id(cat, "Pasta") in used
+
+
+# --- the energy goal ---------------------------------------------------------------------
+
+HUNGRY = Preferences(kcal_per_day=2400)
+
+
+def larger(plan: WeekPlan, times: float) -> WeekPlan:
+    dishes = [
+        dish.model_copy(
+            update={
+                "ingredients": [
+                    i.model_copy(update={"amount": i.amount * times}) for i in dish.ingredients
+                ]
+            }
+        )
+        for dish in plan.dishes
+    ]
+    return plan.model_copy(update={"dishes": dishes})
+
+
+def test_a_week_with_too_little_food_goes_back() -> None:
+    enough = larger(valid_plan(), 2.5)
+    fake = FakeModel([submit(valid_plan()), submit(enough)])
+    steps: list[str] = []
+    assert run(fake, steps, HUNGRY) == enough
+    assert "  submit_plan: too little food" in steps
+    text = tool_result_text(fake, 1)
+    assert "about 978 kcal per person and day, and the goal is 2400" in text
+    assert "needs about 145% more" in text
+    assert "Havregrynsgröt 200, Kycklinggryta 530" in text, (
+        "the model is told what each portion gives"
+    )
+
+
+def test_a_week_that_stays_thin_is_accepted_after_two_reminders() -> None:
+    fake = FakeModel([submit(valid_plan())] * 3)
+    assert run(fake, preferences=HUNGRY) == valid_plan()
+    assert len(fake.requests) == 3
+
+
+@pytest.mark.parametrize(
+    "worse",
+    [
+        [submit(WeekPlan(summary="", dishes=[]))] * (MAX_ROUNDS - 1),
+        [Reply(AssistantMessage(""), StopReason.MAX_TOKENS, Usage(1000, 16000))],
+        [],  # the model cannot be reached any more
+    ],
+)
+def test_a_thin_plan_is_kept_if_nothing_better_comes(worse: list[Reply]) -> None:
+    steps: list[str] = []
+    assert run(FakeModel([submit(valid_plan()), *worse]), steps, HUNGRY) == valid_plan()
+    assert steps[-1].startswith("Keeping the plan from round 1.")
+
+
+@pytest.mark.parametrize(
+    "preferences",
+    [
+        Preferences(),
+        Preferences(kcal_per_day=1100),  # 11 % below is within what the table can tell
+        Preferences(kcal_per_day=2400, meals=[Meal.LUNCH, Meal.DINNER]),
+    ],
+)
+def test_energy_is_only_judged_against_a_goal_for_the_whole_day(preferences: Preferences) -> None:
+    assert energy_shortage(valid_plan(), context(preferences)) is None
+
+
+def test_energy_is_not_judged_when_too_many_ingredients_are_unknown() -> None:
+    plan = valid_plan()
+    odd = plan.dishes[0].model_copy(update={"ingredients": [item("Drakfrukt", 1, "st", "buy")] * 5})
+    unknown = plan.model_copy(update={"dishes": [odd, *plan.dishes[1:]]})
+    assert energy_shortage(unknown, context(HUNGRY)) is None

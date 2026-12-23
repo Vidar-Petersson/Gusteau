@@ -1,0 +1,44 @@
+# 0009: Code adds up the energy and sends a week with too little food back
+
+- **Status:** accepted
+- **Date:** 2026-12-23
+- **Milestone:** Evals
+
+## Context
+
+The first eval run showed that Claude Haiku plans too little food. It is told the energy
+goal, but reached only about two thirds of it in both weeks that had one, and nothing in
+the planner noticed. Claude Sonnet reached the goal, at ten times the price. Haiku is good
+enough otherwise, and adding up portions is arithmetic, which is code's job here.
+
+## Decisions
+
+1. **The food table moves from the evals to the planner,** and code adds up what each
+   portion and each day gives. This changes decision record 0008, which kept the table for
+   comparing models. It is still not shown in a plan, since a rough estimate printed next
+   to exact prices would look just as exact.
+
+2. **A week below 85 % of the goal goes back to the model.** The message says how much is
+   missing and what each portion gives now, so the model gets the sums done and only has
+   to decide what to add. The 15 % are there because weights and table are estimates. No
+   week is sent back for having too much food.
+
+3. **It is a softer rule than the others.** Other problems make a plan unusable; this one
+   makes it thin, by a rough measure. The model gets two reminders, and then the plan is
+   accepted as it is. If a later answer is worse or never comes, the thin plan is kept, so
+   the check cannot cost a week its plan.
+
+4. **Without a good basis there is no check.** It is left out if no energy goal is set, if
+   some meals are eaten outside the plan, or if the table knows fewer than 90 % of the
+   ingredients.
+
+5. **Runs that the check would not have changed still count in the evals.** Only plans that
+   would have been sent back are made again.
+
+## Consequences
+
+- A thin week costs one or two more rounds, with Haiku less than a cent each.
+- The check is only as good as the table. An ingredient matched to the wrong food can
+  hide a shortage or invent one.
+- Without a goal in the preferences nothing changes, and a week may still be thin.
+- Protein has a goal too, but Haiku came within about a tenth of it, so it is not checked.

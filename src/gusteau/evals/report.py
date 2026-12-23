@@ -13,10 +13,10 @@ from decimal import Decimal
 from math import sqrt
 
 from gusteau.evals.cases import Case
-from gusteau.evals.foods import FoodTable
 from gusteau.evals.measures import Measures, measure
 from gusteau.evals.results import Outcome, Run
 from gusteau.planner.agent import MAX_TOKENS
+from gusteau.planner.foods import FoodTable
 
 _Z = 1.96
 """Standard errors in a 95 % interval."""

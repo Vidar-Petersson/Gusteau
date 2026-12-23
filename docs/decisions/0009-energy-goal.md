@@ -24,9 +24,9 @@ enough otherwise, and adding up portions is arithmetic, which is code's job here
    week is sent back for having too much food.
 
 3. **It is a softer rule than the others.** Other problems make a plan unusable; this one
-   makes it thin, by a rough measure. The model gets two reminders, and then the plan is
-   accepted as it is. If a later answer is worse or never comes, the thin plan is kept, so
-   the check cannot cost a week its plan.
+   makes it thin, by a rough measure. The model gets two reminders. If the week is still
+   thin after them, or no usable answer comes, the plan with the most energy so far is
+   accepted, so the check can neither cost a week its plan nor swap it for a thinner one.
 
 4. **Without a good basis there is no check.** It is left out if no energy goal is set, if
    some meals are eaten outside the plan, or if the table knows fewer than 90 % of the

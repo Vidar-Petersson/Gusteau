@@ -6,13 +6,15 @@ problems goes back as an error result listing them all, and the model tries agai
 for at most ``MAX_ROUNDS`` rounds.
 
 A plan with far too little food for the energy goal goes back too, but that rule is
-softer. The numbers behind it are rough, so the model gets ``MAX_ENERGY_REMINDERS`` tries
-and then its plan is accepted anyway: a thin week is better than no plan.
+softer. The numbers behind it are rough, so the model gets ``MAX_ENERGY_REMINDERS``
+reminders and then the plan with the most food is accepted anyway: a thin week is better
+than no plan.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 
 from gusteau.llm import (
     ChatModel,
@@ -100,6 +102,10 @@ def _answer(call: ToolCall, context: PlanContext) -> tuple[WeekPlan | None, Tool
     return plan, ToolResult(call.id, call.name, "Accepted."), "accepted"
 
 
+def _most_food(thin: list[tuple[Decimal, PlanResult]]) -> PlanResult:
+    return max(thin, key=lambda found: found[0])[1]
+
+
 def make_plan(
     model: ChatModel,
     context: PlanContext,
@@ -107,14 +113,15 @@ def make_plan(
     report: Callable[[str], None],
 ) -> PlanResult:
     """Ask ``model`` for a week's plan until one passes every check. Raises PlanError."""
-    thin: list[PlanResult] = []
+    thin: list[tuple[Decimal, PlanResult]] = []
     try:
         return _ask(model, context, recent, report, thin)
     except (PlanError, LLMError) as error:
         if not thin:
             raise
-        report(f"Keeping the plan from round {thin[-1].rounds}. {error}")
-        return thin[-1]
+        best = _most_food(thin)
+        report(f"Keeping the plan from round {best.rounds}. {error}")
+        return best
 
 
 def _ask(
@@ -122,9 +129,9 @@ def _ask(
     context: PlanContext,
     recent: list[str],
     report: Callable[[str], None],
-    thin: list[PlanResult],
+    thin: list[tuple[Decimal, PlanResult]],
 ) -> PlanResult:
-    """The rounds of ``make_plan``. Plans that only lack food are kept in ``thin``."""
+    """The rounds of ``make_plan``. Plans that only lack food go in ``thin``, with their kcal."""
     messages: list[Message] = [UserMessage(week_message(context, recent))]
     source = f"{model.backend}:{model.model}"
     last_problems = ""
@@ -153,13 +160,13 @@ def _ask(
         results: list[ToolResult] = []
         for call in reply.message.tool_calls:
             plan, result, note = _answer(call, context)
-            if (
-                plan is not None
-                and len(thin) < MAX_ENERGY_REMINDERS
-                and (shortage := energy_shortage(plan, context))
-            ):
-                thin.append(PlanResult(plan, source, round_))
-                result = ToolResult(call.id, call.name, shortage, is_error=True)
+            if plan is not None and (shortage := energy_shortage(plan, context)):
+                thin.append((shortage.kcal, PlanResult(plan, source, round_)))
+                if len(thin) > MAX_ENERGY_REMINDERS:
+                    best = _most_food(thin)
+                    report(f"  {call.name}: too little food; keeping round {best.rounds}'s plan")
+                    return best
+                result = ToolResult(call.id, call.name, shortage.message, is_error=True)
                 plan, note = None, "too little food"
             report(f"  {call.name}: {note}")
             if plan is not None:

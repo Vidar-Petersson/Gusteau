@@ -201,6 +201,13 @@ def test_a_thin_plan_is_kept_if_nothing_better_comes(worse: list[Reply]) -> None
     assert steps[-1].startswith("Keeping the plan from round 1.")
 
 
+@pytest.mark.parametrize("times", [(1.5, 1, 1), (1, 1.5, 1), (1, 1, 1.5), (1.5, 1), (1, 1.5)])
+def test_of_several_thin_plans_the_one_with_most_food_is_kept(times: tuple[float, ...]) -> None:
+    # With two plans, the model cannot be reached for a third.
+    fake = FakeModel([submit(larger(valid_plan(), t)) for t in times])
+    assert run(fake, preferences=HUNGRY) == larger(valid_plan(), 1.5)
+
+
 @pytest.mark.parametrize(
     "preferences",
     [

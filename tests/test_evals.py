@@ -1,4 +1,4 @@
-"""Evals: the example weeks, the runner, the measures, the judge and the report."""
+"""Evals: the example weeks, the runner, the measures and the report."""
 
 from contextlib import closing
 from datetime import UTC, date, datetime
@@ -7,27 +7,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from planning import context, dish, item, offer, servings, valid_plan
+from planning import dish, item, offer, servings, valid_plan
 from typer.testing import CliRunner
 
 from gusteau import db
 from gusteau.cli import app
 from gusteau.evals.cases import Case, CaseError, load_cases, parse_offer, pick_cases
 from gusteau.evals.foods import Food, FoodTable, load_foods
-from gusteau.evals.judge import (
-    Review,
-    Scores,
-    judge_runs,
-    review,
-    review_message,
-    rubric_fingerprint,
-    swap_steps,
-)
 from gusteau.evals.measures import measure, unknown_ingredients
 from gusteau.evals.report import estimate, make_report, share_interval
 from gusteau.evals.results import Outcome, Round, Run, append_line, read_lines
 from gusteau.evals.runner import prompt_fingerprint, run_case, run_cases
-from gusteau.llm import AssistantMessage, FakeModel, LLMError, Reply, StopReason, Usage
+from gusteau.llm import AssistantMessage, FakeModel, Reply, StopReason, Usage
 from gusteau.offers.models import Chain, DealKind
 from gusteau.planner import Catalogue, PlanContext, Quantity, WeekPlan, check_plan
 from gusteau.planner.quantity import Dimension
@@ -339,63 +330,6 @@ def test_offers_without_a_price_get_a_rough_one(name: str, amount: int, kronor: 
     assert measure(plan, ctx, FOODS).kronor * 7 == pytest.approx(Decimal(kronor))
 
 
-# --- the judge ---------------------------------------------------------------------------
-
-
-def scores(recipes: int = 4) -> dict[str, Any]:
-    one = {"reason": "Because.", "score": 4}
-    return {"appeal": one, "recipes": {**one, "score": recipes}, "storage": one, "wishes": one}
-
-
-def test_the_judge_does_not_see_who_planned_the_week() -> None:
-    message = review_message(valid_plan(), context())
-    assert "Kycklinggryta" in message
-    assert "600 g Kycklingfilé" in message
-    assert "claude" not in message.casefold()
-
-
-def test_an_invalid_review_is_sent_back() -> None:
-    judge = FakeModel(
-        [
-            FakeModel.text("Looks nice."),
-            FakeModel.calls(("submit_review", scores(recipes=9))),
-            FakeModel.calls(("submit_review", scores())),
-        ]
-    )
-    found, cost = review(judge, valid_plan(), context())
-    assert (found.recipes.score, cost) == (4, 0)
-    with pytest.raises(LLMError, match="no valid review"):
-        review(FakeModel([FakeModel.text("Hm.")] * 3), valid_plan(), context())
-
-
-def test_swapped_steps_belong_to_another_dish() -> None:
-    plan = WeekPlan(
-        summary="",
-        dishes=[
-            dish(name, [], [], portions=1).model_copy(update={"steps": [f"Laga {name}."]})
-            for name in "ABC"
-        ],
-    )
-    assert [d.steps for d in swap_steps(plan).dishes] == [["Laga B."], ["Laga C."], ["Laga A."]]
-
-
-def test_every_accepted_plan_is_reviewed_once_and_a_control_added(
-    case: Case, tmp_path: Path
-) -> None:
-    runs = [a_run(case, "fake:a", 1), a_run(case, "fake:a", 2), a_run(case, "fake:b", 1, ok=False)]
-    path, lines = tmp_path / "reviews.jsonl", list[str]()
-
-    def go(replies: int) -> FakeModel:
-        judge = FakeModel([FakeModel.calls(("submit_review", scores()))] * replies)
-        cases = {case.name: case}
-        assert judge_runs(judge, "fake:j", runs, cases, 3, path, Decimal(1), lines.append)
-        return judge
-
-    assert len(go(3).requests) == 3  # two plans, and the week's first one with swapped steps
-    assert [r.control for r in read_lines(path, Review)] == [False, False, True]
-    assert not go(0).requests, "nothing is reviewed twice"
-
-
 # --- the report --------------------------------------------------------------------------
 
 
@@ -443,24 +377,11 @@ def test_a_share_of_few_runs_is_uncertain() -> None:
 
 def test_the_report_compares_the_models(case: Case) -> None:
     runs = [a_run(case, "fake:a", 1), a_run(case, "fake:a", 2), a_run(case, "fake:b", 1, ok=False)]
-    reviews = [
-        Review(
-            run=runs[0].key,
-            judge="fake:j",
-            rubric=rubric_fingerprint(),
-            control=control,
-            scores=Scores.model_validate(scores(recipes=2 if control else 4)),
-            cost_usd=None,
-        )
-        for control in (False, True)
-    ]
-    text = make_report(runs, reviews, {case.name: case}, load_foods())
+    text = make_report(runs, {case.name: case}, load_foods())
     assert "| `fake:a` | 1 | 2/2 (34% to 100%) | 2/2 (34% to 100%) | 0.0 ± 0.0 |" in text
     assert "| `fake:b` | 1 | 0/1" in text
-    assert "| `fake:a` | 1 | 4.0 | 4.0 | 4.0 | 4.0 |" in text
-    assert "the recipe score fell for 1 of them" in text
     assert "not comparable" in text, "b has no accepted plan to compare with"
-    assert "not comparable" not in make_report(runs[:2], [], {case.name: case}, load_foods())
+    assert "not comparable" not in make_report(runs[:2], {case.name: case}, load_foods())
 
 
 def test_results_survive_a_round_trip(case: Case, tmp_path: Path) -> None:
@@ -488,7 +409,7 @@ def use_model(monkeypatch: pytest.MonkeyPatch, model: FakeModel) -> None:
     monkeypatch.setattr("gusteau.evals.cli.make_model", fake)
 
 
-def test_run_judge_and_report(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_run_and_report(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     week = ["--case", "march-one-store"]
     plan = submit(plain_plan(load_cases()["march-one-store"]))
     use_model(monkeypatch, FakeModel([plan] * 2))
@@ -496,19 +417,13 @@ def test_run_judge_and_report(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -
     assert result.exit_code == 0, result.output
     assert "[2/2] march-one-store #2: accepted in 1 round" in result.stdout
 
-    use_model(monkeypatch, FakeModel([FakeModel.calls(("submit_review", scores()))] * 3))
-    result = CliRunner().invoke(app, ["eval", "judge", *week])
-    assert result.exit_code == 0, result.output
-    assert "reviews its own plans" in result.stderr
-
     result = CliRunner().invoke(app, ["eval", "report"])
     assert result.exit_code == 0, result.output
     assert "| march-one-store | `fake:scripted` | 2/2 |" in result.stdout
-    assert "Scores from 1 to 5 by `fake:scripted`" in result.stdout
 
     with closing(db.connect(data_dir / "gusteau.db")) as conn:
         purposes = [row["purpose"] for row in conn.execute("SELECT purpose FROM llm_call")]
-    assert purposes == ["eval"] * 2 + ["eval-judge"] * 3
+    assert purposes == ["eval"] * 2
 
 
 def test_a_report_without_results_says_what_to_run(data_dir: Path) -> None:

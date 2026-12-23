@@ -1,4 +1,4 @@
-"""``gusteau eval``: run the evals, have the plans judged and compare models."""
+"""``gusteau eval``: run the evals and compare models."""
 
 from collections import Counter
 from decimal import Decimal
@@ -11,7 +11,6 @@ from gusteau import db
 from gusteau.config import Backend, Settings
 from gusteau.evals.cases import Case, CaseError, load_cases, pick_cases
 from gusteau.evals.foods import load_foods
-from gusteau.evals.judge import DEFAULT_JUDGE, Review, judge_runs, rubric_fingerprint
 from gusteau.evals.measures import unknown_ingredients
 from gusteau.evals.report import make_report
 from gusteau.evals.results import Run, read_lines
@@ -33,10 +32,6 @@ MaxUsd = Annotated[
 
 def _runs_file(settings: Settings) -> Path:
     return settings.data_dir / "evals" / "runs.jsonl"
-
-
-def _reviews_file(settings: Settings) -> Path:
-    return settings.data_dir / "evals" / "reviews.jsonl"
 
 
 def _label(settings: Settings, model: ChatModel) -> str:
@@ -108,41 +103,6 @@ def eval_run(
         raise typer.Exit(1)
 
 
-@eval_app.command("judge")
-def eval_judge(
-    backend: Annotated[Backend, typer.Option(help="Where the judge runs.")] = Backend.CLAUDE,
-    model_name: Annotated[str, typer.Option("--model", help="The judge.")] = DEFAULT_JUDGE,
-    controls: Annotated[
-        int, typer.Option(min=0, help="Plans to show again with swapped recipe steps.")
-    ] = 3,
-    case: CaseNames = None,
-    max_usd: MaxUsd = 5,
-) -> None:
-    """Have a language model review the accepted plans (this costs money)."""
-    settings = Settings()
-    runs = _current_runs(settings, _cases(case))
-    judge = make_model(settings, backend, model_name)
-    label = _label(settings, judge)
-    if any(run.model.split(" ")[0] == label.split(" ")[0] for run in runs):
-        typer.echo(f"Note: {label} also reviews its own plans and may favour them.", err=True)
-    conn = db.connect(settings.db_path)
-    try:
-        complete = judge_runs(
-            LoggedModel(judge, conn, purpose="eval-judge"),
-            label,
-            runs,
-            load_cases(),
-            controls,
-            _reviews_file(settings),
-            Decimal(str(max_usd)),
-            typer.echo,
-        )
-    finally:
-        conn.close()
-    if not complete:
-        raise typer.Exit(1)
-
-
 @eval_app.command("report")
 def eval_report(
     case: CaseNames = None,
@@ -164,11 +124,4 @@ def eval_report(
         for name, count in missing.most_common():
             typer.echo(f"{count:>4}  {name}")
         return
-    keys = {run.key for run in runs}
-    rubric = rubric_fingerprint()
-    reviews = [
-        review
-        for review in read_lines(_reviews_file(settings), Review)
-        if review.run in keys and review.rubric == rubric
-    ]
-    typer.echo(make_report(runs, reviews, cases, foods))
+    typer.echo(make_report(runs, cases, foods))

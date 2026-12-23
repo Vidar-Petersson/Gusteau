@@ -14,7 +14,6 @@ from math import sqrt
 
 from gusteau.evals.cases import Case
 from gusteau.evals.foods import FoodTable
-from gusteau.evals.judge import Review
 from gusteau.evals.measures import Measures, measure
 from gusteau.evals.results import Outcome, Run
 
@@ -134,42 +133,6 @@ def _food(models: dict[str, list[_Measured]]) -> str:
     return _table([*head, "Dishes", "Offers used", "Ingredients recognised"], rows)
 
 
-_QUESTIONS = ("appeal", "recipes", "storage", "wishes")
-
-
-def _score(review: Review, question: str) -> int:
-    scores = review.scores
-    return {
-        "appeal": scores.appeal,
-        "recipes": scores.recipes,
-        "storage": scores.storage,
-        "wishes": scores.wishes,
-    }[question].score
-
-
-def _judge(judge: str, models: dict[str, list[Run]], reviews: list[Review]) -> str:
-    normal = {r.run: r for r in reviews if not r.control}
-    rows: list[list[str]] = []
-    for model, runs in models.items():
-        judged = [run for run in runs if run.key in normal]
-        if judged:
-            scores = [
-                _run_average(judged, lambda run, q=q: _score(normal[run.key], q), 1)
-                for q in _QUESTIONS
-            ]
-            rows.append([f"`{model}`", str(len(judged)), *scores])
-    controls = [(normal[r.run], r) for r in reviews if r.control and r.run in normal]
-    lower = sum(_score(swapped, "recipes") < _score(r, "recipes") for r, swapped in controls)
-    text = _table(["Model", "Plans", *(q.capitalize() for q in _QUESTIONS)], rows)
-    note = f"Scores from 1 to 5 by `{judge}`. They have not been compared with a person's."
-    if controls:
-        note += (
-            f" As a test, {len(controls)} plans were also shown with their recipe steps "
-            f"swapped between dishes; the recipe score fell for {lower} of them."
-        )
-    return f"{text}\n\n{note}"
-
-
 def _weeks(models: dict[str, list[Run]], measured: dict[str, list[_Measured]]) -> str:
     rows: list[list[str]] = []
     for case in sorted({run.case for runs in models.values() for run in runs}):
@@ -193,10 +156,8 @@ def _weeks(models: dict[str, list[Run]], measured: dict[str, list[_Measured]]) -
     return _table([*head, "Protein g/person/day", "Dishes"], rows)
 
 
-def make_report(
-    runs: list[Run], reviews: list[Review], cases: dict[str, Case], foods: FoodTable
-) -> str:
-    """Every table, as Markdown. ``runs`` and ``reviews`` must be of the current prompt."""
+def make_report(runs: list[Run], cases: dict[str, Case], foods: FoodTable) -> str:
+    """Every table, as Markdown. ``runs`` must be of the current prompt."""
     models: dict[str, list[Run]] = defaultdict(list)
     for run in sorted(runs, key=lambda run: run.model):
         models[run.model].append(run)
@@ -217,11 +178,5 @@ def make_report(
             "not comparable. Compare week by week in the last table, or choose common weeks "
             "with `--case`."
         )
-    by_judge: dict[str, list[Review]] = defaultdict(list)
-    for review in reviews:
-        by_judge[review.judge].append(review)
-    if by_judge:
-        parts.append("### The judge's opinion (accepted plans only)")
-        parts += [_judge(judge, models, by_judge[judge]) for judge in sorted(by_judge)]
     parts += ["### Week by week", _weeks(models, measured)]
     return "\n\n".join(parts)

@@ -45,18 +45,7 @@ questions with numbers, and say how sure the numbers are.
    Asking a model to estimate would cover every ingredient, but give a different answer
    each time.
 
-6. **A language model judges what code cannot,** in four separate questions: is the food
-   appealing, can the recipes be cooked, does it keep, and are the wishes followed. One
-   overall score would hide which of them is weak. The judge writes its reason before each
-   score, is not told which model made the plan, and is by default Claude Opus 5.6, which
-   is not one of the models compared.
-
-   The scores have **not** been compared with a person's, which would take some twenty plans
-   scored by hand. Until then they are an opinion, and the code's numbers come first. One
-   cheap test is built in: a few plans are shown again with their recipe steps moved to
-   the wrong dishes, and the report says for how many of them the recipe score fell.
-
-7. **Every number has a margin.** Each week is planned three times. Averages show how much
+6. **Every number has a margin.** Each week is planned three times. Averages show how much
    they would move if the same weeks were run again, and shares have a 95 % interval.
    With 18 plans per model only large differences show, and the report must not hide it.
 
@@ -65,8 +54,10 @@ questions with numbers, and say how sure the numbers are.
 - A change to the prompt can be tested before it plans a real week, for about ten cents.
 - The six weeks are the ones the prompt will be tuned on, so numbers on them will in time
   be a little better than for real weeks.
-- All judges and most of the planners are Claude models, and models tend to like text that
-  resembles their own. This matters most when Claude is compared with a local model.
+- Code cannot tell whether the food sounds good or a recipe can be cooked, so a model that
+  does well here may still plan dull weeks. A language model could judge that, but its
+  scores mean little until they have been compared with a person's. That is left for a
+  decision of its own.
 - A tin's liquid is counted as food, and pantry goods as free. Both affect all models alike.
 - A local model has 32,000 tokens of context by default, which a few correction rounds can
   fill. It may then forget the start of the conversation.

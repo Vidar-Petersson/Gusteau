@@ -113,6 +113,15 @@ crontab -e
 Add the line from [deploy/crontab](../deploy/crontab). It runs at 07:00 on Sundays; change
 the last number if your first batch-cooking day is another day (1 is Monday).
 
+To check the line works under cron's bare environment without waiting for Sunday, run it
+the way cron would. As the week already has a plan from step 6, this mails that plan
+again and costs nothing:
+
+```bash
+env -i HOME="$HOME" /bin/sh -c 'cd "$HOME/Gusteau" && "$HOME/.local/bin/uv" run gusteau weekly >> data/weekly.log 2>&1'
+tail data/weekly.log
+```
+
 cron does not catch up on a missed run: if the Pi is off at that time, run
 `uv run gusteau weekly` by hand. A run that fails tries once more after an hour, and then
 mails you the error.
@@ -122,6 +131,14 @@ mails you the error.
 ```bash
 tail -n 50 ~/Gusteau/data/weekly.log        # the weekly runs
 journalctl --user -u gusteau-web -n 50      # the web page
+```
+
+`data/weekly.log` appears after the first run from cron. If `journalctl --user` says
+"No journal files were found", the Pi keeps no journal per user; read the web page's
+lines from the system journal instead:
+
+```bash
+sudo journalctl --user-unit gusteau-web -n 50
 ```
 
 To update Gusteau:

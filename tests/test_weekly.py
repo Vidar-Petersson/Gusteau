@@ -181,18 +181,18 @@ def test_the_error_is_mailed_when_both_attempts_fail(
     body = message.get_content()
     assert "the API is busy" in body
     assert "uv run gusteau weekly" in body
+    assert "inte ens efter ett nytt försök" in body
     assert lines[-1] == "The error was sent by mail."
 
 
-def test_no_offers_is_reported(tmp_path: Path) -> None:
+def test_no_offers_is_mailed_at_once(tmp_path: Path) -> None:
     empty = db.connect(tmp_path / "empty.db")
-    run, _, _ = weekly(
-        tmp_path,
-        empty,
-        Models(),
-    )
-    assert run.run(attempts=1) is None
-    assert "no usable offers for 2026-12-20" in sent(run)[0].get_content()
+    run, _, sleeps = weekly(tmp_path, empty, Models())
+    assert run.run() is None
+    assert sleeps == []  # waiting will not bring offers
+    body = sent(run)[0].get_content()
+    assert "no usable offers for 2026-12-20" in body
+    assert "inte ens efter ett nytt försök" not in body
     empty.close()
 
 

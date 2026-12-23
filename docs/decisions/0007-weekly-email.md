@@ -34,7 +34,7 @@ record 0002), which a scheduled run cannot do.
 4. **A failed run tries once more after an hour, then mails the error.** A run nobody
    watches must never fail silently, but most failures (the API busy, a network blip)
    pass. The wait is a sleep inside the run, so the scheduler needs no second entry.
-   Failures that are bugs rather than bad luck are mailed at once, without waiting.
+   Failures that waiting will not fix (a bug, or no usable offers at all) are mailed at once.
    A plan that was made but not mailed is kept, so the retry mails it rather than paying
    for another one; for the same reason a run mails the week's plan if one already exists,
    and `--force` plans again.

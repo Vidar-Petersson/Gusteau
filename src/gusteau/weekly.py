@@ -137,16 +137,20 @@ class Weekly:
         for number in range(1, attempts + 1):
             try:
                 return self.attempt()
+            except NoOffersError as error:  # an hour will not bring offers: say so at once
+                self.report(f"Not planned: {error}")
+                self._mail_failure(str(error), retried=False)
+                return None
             except EXPECTED_ERRORS as error:
                 self.report(f"Attempt {number} of {attempts} failed: {error}")
                 if number < attempts:
                     self.report(f"Trying again in {retry_after / 60:.0f} minutes.")
                     self.sleep(retry_after)
                 else:
-                    self._mail_failure(str(error))
+                    self._mail_failure(str(error), retried=number > 1)
             except Exception as error:  # a bug: no point in waiting, but say so by mail
                 self.report(traceback.format_exc())
-                self._mail_failure(f"{type(error).__name__}: {error}")
+                self._mail_failure(f"{type(error).__name__}: {error}", retried=False)
                 return None
         return None
 
@@ -158,23 +162,27 @@ class Weekly:
     def _from(self) -> str:
         return self.settings.mail_from or self.settings.smtp_user or "gusteau@localhost"
 
-    def _mail_failure(self, problem: str) -> None:
+    def _mail_failure(self, problem: str, *, retried: bool) -> None:
         try:
-            self.sender.send(failure_message(problem, sender=self._from(), to=self._recipient()))
+            message = failure_message(
+                problem, sender=self._from(), to=self._recipient(), retried=retried
+            )
+            self.sender.send(message)
             self.report("The error was sent by mail.")
         except MailError as error:
             self.report(f"The error could not be mailed either: {error}")
 
 
-def failure_message(problem: str, *, sender: str, to: str) -> EmailMessage:
+def failure_message(problem: str, *, sender: str, to: str, retried: bool) -> EmailMessage:
     """A short mail saying the week's plan did not come, why, and how to try again."""
     message = EmailMessage()
     message["Subject"] = "Gusteau: veckans plan blev inte av"
     message["From"] = f"Gusteau <{sender}>"
     message["To"] = to
     message["Date"] = formatdate(localtime=True)
+    again = ", inte ens efter ett nytt försök" if retried else ""
     message.set_content(
-        "Gusteau kunde inte göra veckans plan, inte ens efter ett nytt försök.\n\n"
+        f"Gusteau kunde inte göra veckans plan{again}.\n\n"
         f"Felet:\n{problem}\n\n"
         "Försök igen för hand när felet är åtgärdat:\n\n"
         "    uv run gusteau weekly\n\n"

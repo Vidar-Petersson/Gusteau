@@ -37,6 +37,8 @@ enough otherwise, and adding up portions is arithmetic, which is code's job here
 
 ## Consequences
 
+- In the eval run after this change, five of Haiku's six plans with a goal were sent back.
+  One reminder was enough each time, and the six plans reach about nine tenths of the goal.
 - A thin week costs one or two more rounds, with Haiku less than a cent each.
 - The check is only as good as the table. An ingredient matched to the wrong food can
   hide a shortage or invent one.

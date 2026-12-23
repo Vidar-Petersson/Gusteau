@@ -151,4 +151,14 @@ systemctl --user restart gusteau-web
 
 The next `uv run` installs any new dependencies by itself.
 
-To back up your preferences, pantry and plans, copy `~/Gusteau/data/gusteau.db`.
+To back up your preferences, pantry and plans:
+
+```bash
+cd ~/Gusteau
+uv run gusteau backup ~/gusteau-backup.db
+```
+
+It uses SQLite's backup API, so the copy is consistent even if the web page or a weekly
+run is writing to the database at that moment; a plain `cp` could catch it half-written.
+To restore, stop the web page (`systemctl --user stop gusteau-web`), copy the backup over
+`data/gusteau.db`, and start it again.

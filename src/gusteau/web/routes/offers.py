@@ -20,7 +20,7 @@ from gusteau.offers import Chain, Offer, OfferSourceError, ica
 from gusteau.offers.http import make_client
 from gusteau.offers.repository import current_offers, save_offers
 from gusteau.offers.service import fetch_coop, keep_and_parse, now
-from gusteau.web.bookmarklet import IMPORT_PATH, bookmarklet
+from gusteau.web.bookmarklet import IMPORT_PATH, bookmarklet, bookmarklet_token, is_valid_token
 from gusteau.web.pages import database, render, settings
 
 router = APIRouter(prefix="/offers")
@@ -45,7 +45,9 @@ def _saved(chain: Chain, offers: list[Offer]) -> Outcome:
     )
 
 
-def _page(request: Request, outcome: Outcome | None = None) -> HTMLResponse:
+def _page(
+    request: Request, outcome: Outcome | None = None, status: int | None = None
+) -> HTMLResponse:
     config = settings(request)
     with database(request) as conn:
         offers = current_offers(conn, on=date.today())
@@ -54,10 +56,12 @@ def _page(request: Request, outcome: Outcome | None = None) -> HTMLResponse:
         "counts": [(chain, counts[chain]) for chain in Chain],
         "coop_configured": config.coop_ledger is not None,
         "ica_page": ica.offers_url(config.ica_store_id) if config.ica_store_id else None,
-        "bookmarklet": bookmarklet(str(request.base_url)),
+        "bookmarklet": bookmarklet(str(request.base_url), bookmarklet_token(config.data_dir)),
         "outcome": outcome,
     }
-    return render(request, "offers.html", context, 200 if outcome is None or outcome.ok else 422)
+    if status is None:
+        status = 200 if outcome is None or outcome.ok else 422
+    return render(request, "offers.html", context, status)
 
 
 @router.get("", response_class=HTMLResponse)
@@ -95,10 +99,18 @@ def _import_ica(request: Request, text: str, page_url: str | None) -> Outcome:
 async def import_from_bookmarklet(request: Request) -> HTMLResponse:
     """The bookmarklet's form: the offers as JSON and the address of the page they came from.
 
-    The only path that accepts a post from another site, and only from ica.se.
+    The only path that accepts a post from another site. The browser hides which site that
+    is, so the bookmarklet's secret token shows that the post is the user's own.
     """
     form = await request.form(max_part_size=MAX_IMPORT_BYTES)
-    offers, page = form.get("offers"), form.get("page")
+    offers, page, token = form.get("offers"), form.get("page"), form.get("token")
+    data_dir = settings(request).data_dir
+    if not isinstance(token, str) or not is_valid_token(data_dir, token):
+        message = (
+            "Nothing imported: this bookmark is not Gusteau's current one. Drag "
+            "Send to Gusteau to your bookmarks bar again from this page."
+        )
+        return await run_in_threadpool(_page, request, Outcome(message, ok=False), 403)
     if not isinstance(offers, str) or not isinstance(page, str):
         outcome = Outcome("Nothing imported: the bookmarklet sent no offers.", ok=False)
     else:

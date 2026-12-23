@@ -59,9 +59,15 @@ scheduled run comes in M6.
    page address, to `/offers/ica`. This settles the open detail in decision record 0002:
    a background `fetch()` from an HTTPS page to a local HTTP server can be stopped by
    mixed-content rules, CORS, the page's content security policy and the browser's
-   local-network protection, while a page is allowed to navigate to another site. The
-   path accepts posts from `https://www.ica.se` only. The store comes from the page
-   address and must match `GUSTEAU_ICA_STORE_ID` if that is set. Uploading a saved page
+   local-network protection, while a page is allowed to navigate to another site.
+
+   This is the one path that takes posts from another site, and the origin cannot
+   vouch for them: when an HTTPS page posts to plain HTTP, browsers send `Origin: null`
+   (the Fetch standard hides the origin on a downgrade). The first live test was refused
+   for exactly this reason. So the bookmarklet carries a secret token, made once and kept
+   in the data directory, and a post without it is refused whatever its origin. The
+   store comes from the page address and must match `GUSTEAU_ICA_STORE_ID` if that is
+   set. Uploading a saved page
    stays as the fallback, and both end in the same parser as `gusteau offers import`.
    A week is sent as one form field of a few hundred kilobytes, so the import reads forms
    of up to 20 MB instead of Starlette's default 1 MB per field.

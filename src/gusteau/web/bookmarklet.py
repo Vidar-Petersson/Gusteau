@@ -9,9 +9,17 @@ A form, rather than ``fetch()`` in the background, because browsers let a page n
 to another site far more freely than they let it read from one: a background request from
 an HTTPS page to a local HTTP server can be blocked by mixed-content rules, CORS, the
 page's own content security policy or the browser's local-network protection.
+
+The import path has to accept a post from another site, and it cannot tell ica.se from any
+other site by the ``Origin`` header: when an HTTPS page posts to plain HTTP, browsers send
+``Origin: null`` (the Fetch standard hides the origin on a downgrade). So the bookmarklet
+carries a secret token, made once and kept in the data directory. Another site cannot know
+it, so it cannot slip its own "offers" into Gusteau.
 """
 
 import re
+import secrets
+from pathlib import Path
 
 IMPORT_PATH = "/offers/ica"
 
@@ -35,7 +43,11 @@ _SOURCE = """
   form.method = "post";
   form.action = ACTION;
   form.target = "_blank";
-  const fields = [["offers", JSON.stringify({ weeklyOffers: offers })], ["page", location.href]];
+  const fields = [
+    ["offers", JSON.stringify({ weeklyOffers: offers })],
+    ["page", location.href],
+    ["token", TOKEN],
+  ];
   for (const [name, value] of fields) {
     const input = document.createElement("input");
     input.type = "hidden";
@@ -50,10 +62,27 @@ _SOURCE = """
 """
 
 
-def bookmarklet(base_url: str) -> str:
+TOKEN_FILE = "bookmarklet-token"
+
+
+def bookmarklet_token(data_dir: Path) -> str:
+    """The secret the bookmarklet sends along, made the first time it is needed."""
+    path = data_dir / TOKEN_FILE
+    if not path.exists():
+        data_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(secrets.token_urlsafe(24), encoding="utf-8")
+    return path.read_text(encoding="utf-8").strip()
+
+
+def is_valid_token(data_dir: Path, sent: str) -> bool:
+    return secrets.compare_digest(sent.encode(), bookmarklet_token(data_dir).encode())
+
+
+def bookmarklet(base_url: str, token: str) -> str:
     """The bookmarklet as a ``javascript:`` address, posting to Gusteau at ``base_url``."""
     action = '"' + base_url.rstrip("/") + IMPORT_PATH + '"'
-    code = _SOURCE.replace("ACTION", action)
+    # token_urlsafe gives only letters, digits, - and _, so it needs no escaping in JS.
+    code = _SOURCE.replace("ACTION", action).replace("TOKEN", f'"{token}"')
     # One line: drop indentation and line breaks. The source has no comments and every
     # statement ends in ; or a brace, so this cannot join two statements.
     return "javascript:" + re.sub(r"\n\s*", "", code.strip())

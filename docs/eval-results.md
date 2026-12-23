@@ -8,21 +8,29 @@ margins show how much an average would move if the same weeks were run again, no
 other weeks would turn out. The week `october-vegetarian` has no breakfasts, so its energy
 is for two meals a day.
 
+## After the changes
+
+The first run led to a higher output limit and
+[a check of the energy](decisions/0009-energy-goal.md). Of Haiku's 18 plans, only the nine
+that these changes could have altered were made again: five that had been cut off and four
+with too little food. The other nine, and the plans of the other models, are from the first
+run.
+
 ### Following the rules
 
 | Model | Weeks | Accepted | Accepted at once | Cut off | Rule breaks in first answer | Seconds | API cost per plan |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claude:claude-haiku-5-5` | 6 | 13/18 (49% to 88%) | 9/18 (29% to 71%) | 5 | 2.1 ± 3.4 | 67 ± 6 | $0.0079 ± 0.0010 |
+| `claude:claude-haiku-5-5` | 6 | 18/18 (82% to 100%) | 10/18 (34% to 75%) | 0 | 0.4 ± 0.2 | 76 ± 8 | $0.0097 ± 0.0013 |
 | `claude:claude-sonnet-5-6` | 6 | 18/18 (82% to 100%) | 18/18 (82% to 100%) | 0 | 0.0 ± 0.0 | 48 ± 2 | $0.0809 ± 0.0049 |
 | `ollama:qwen3.5:4b` | 1 | 0/1 (0% to 79%) | 0/1 (0% to 79%) | 0 | 1.0 | 2056 | $0.0000 |
 
-Cut off: the answer did not fit in the planner's limit of 16,000 tokens. Its rule breaks are not known and not counted.
+Cut off: the answer did not fit in the planner's limit of 32,000 tokens. Its rule breaks are not known and not counted.
 
 ### The food (accepted plans only)
 
 | Model | Plans | kr/person/day | kcal/person/day | kr/1,000 kcal | Protein g/person/day | Dishes | Offers used | Ingredients recognised |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claude:claude-haiku-5-5` | 13 | 67 ± 4 | 1562 ± 101 | 42 ± 3 | 94 ± 6 | 6 ± 0 | 17 ± 1 | 100 ± 1 % |
+| `claude:claude-haiku-5-5` | 18 | 72 ± 4 | 1753 ± 65 | 41 ± 2 | 100 ± 5 | 6 ± 0 | 19 ± 1 | 100 ± 0 % |
 | `claude:claude-sonnet-5-6` | 18 | 71 ± 3 | 2082 ± 45 | 35 ± 1 | 115 ± 3 | 6 ± 0 | 22 ± 1 | 100 ± 1 % |
 
 ### Week by week
@@ -31,14 +39,41 @@ Cut off: the answer did not fit in the planner's limit of 16,000 tokens. Its rul
 | --- | --- | --- | --- | --- | --- | --- |
 | december-two-stores | `claude:claude-haiku-5-5` | 3/3 | 108 ± 10 | 2041 ± 293 | 106 ± 9 | 7 ± 0 |
 | december-two-stores | `claude:claude-sonnet-5-6` | 3/3 | 57 ± 7 | 2066 ± 89 | 85 ± 2 | 5 ± 1 |
-| january-few-offers | `claude:claude-haiku-5-5` | 2/3 | 38 ± 3 | 1195 ± 341 | 77 ± 21 | 3 ± 0 |
+| january-few-offers | `claude:claude-haiku-5-5` | 3/3 | 37 ± 3 | 1165 ± 205 | 74 ± 14 | 3 ± 0 |
 | january-few-offers | `claude:claude-sonnet-5-6` | 3/3 | 51 ± 3 | 1568 ± 127 | 93 ± 4 | 4 ± 1 |
-| june-two-no-freezer | `claude:claude-haiku-5-5` | 1/3 | 53 | 1381 | 78 | 8 |
+| june-two-no-freezer | `claude:claude-haiku-5-5` | 3/3 | 56 ± 4 | 1314 ± 66 | 79 ± 6 | 8 ± 0 |
 | june-two-no-freezer | `claude:claude-sonnet-5-6` | 3/3 | 69 ± 5 | 1588 ± 141 | 92 ± 7 | 9 ± 1 |
-| march-one-store | `claude:claude-haiku-5-5` | 2/3 | 68 ± 16 | 1584 ± 28 (goal 2400) | 108 ± 12 (goal 120) | 4 ± 1 |
+| march-one-store | `claude:claude-haiku-5-5` | 3/3 | 88 ± 7 | 2201 ± 52 (goal 2400) | 138 ± 9 (goal 120) | 5 ± 2 |
 | march-one-store | `claude:claude-sonnet-5-6` | 3/3 | 86 ± 10 | 2679 ± 156 (goal 2400) | 161 ± 11 (goal 120) | 4 ± 1 |
 | march-one-store | `ollama:qwen3.5:4b` | 0/1 | - | - (goal 2400) | - (goal 120) | - |
 | october-vegetarian | `claude:claude-haiku-5-5` | 3/3 | 54 ± 8 | 1275 ± 103 | 56 ± 13 (goal 60) | 8 ± 1 |
 | october-vegetarian | `claude:claude-sonnet-5-6` | 3/3 | 58 ± 6 | 1563 ± 51 | 77 ± 1 (goal 60) | 8 ± 1 |
-| september-avoid-and-goals | `claude:claude-haiku-5-5` | 2/3 | 85 ± 4 | 1894 ± 51 (goal 2800) | 140 ± 4 (goal 150) | 4 ± 0 |
+| september-avoid-and-goals | `claude:claude-haiku-5-5` | 3/3 | 92 ± 15 | 2520 ± 70 (goal 2800) | 148 ± 20 (goal 150) | 4 ± 1 |
 | september-avoid-and-goals | `claude:claude-sonnet-5-6` | 3/3 | 103 ± 5 | 3026 ± 32 (goal 2800) | 186 ± 11 (goal 150) | 4 ± 0 |
+
+## Haiku before the changes
+
+### Following the rules
+
+| Model | Weeks | Accepted | Accepted at once | Cut off | Rule breaks in first answer | Seconds | API cost per plan |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `claude:claude-haiku-5-5` | 6 | 13/18 (49% to 88%) | 9/18 (29% to 71%) | 5 | 2.1 ± 3.4 | 67 ± 6 | $0.0079 ± 0.0010 |
+
+Cut off: the answer did not fit in the planner's limit of 16,000 tokens. Its rule breaks are not known and not counted.
+
+### The food (accepted plans only)
+
+| Model | Plans | kr/person/day | kcal/person/day | kr/1,000 kcal | Protein g/person/day | Dishes | Offers used | Ingredients recognised |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `claude:claude-haiku-5-5` | 13 | 67 ± 4 | 1562 ± 101 | 42 ± 3 | 94 ± 6 | 6 ± 0 | 17 ± 1 | 100 ± 1 % |
+
+### Week by week
+
+| Week | Model | Accepted | kr/person/day | kcal/person/day | Protein g/person/day | Dishes |
+| --- | --- | --- | --- | --- | --- | --- |
+| december-two-stores | `claude:claude-haiku-5-5` | 3/3 | 108 ± 10 | 2041 ± 293 | 106 ± 9 | 7 ± 0 |
+| january-few-offers | `claude:claude-haiku-5-5` | 2/3 | 38 ± 3 | 1195 ± 341 | 77 ± 21 | 3 ± 0 |
+| june-two-no-freezer | `claude:claude-haiku-5-5` | 1/3 | 53 | 1381 | 78 | 8 |
+| march-one-store | `claude:claude-haiku-5-5` | 2/3 | 68 ± 16 | 1584 ± 28 (goal 2400) | 108 ± 12 (goal 120) | 4 ± 1 |
+| october-vegetarian | `claude:claude-haiku-5-5` | 3/3 | 54 ± 8 | 1275 ± 103 | 56 ± 13 (goal 60) | 8 ± 1 |
+| september-avoid-and-goals | `claude:claude-haiku-5-5` | 2/3 | 85 ± 4 | 1894 ± 51 (goal 2800) | 140 ± 4 (goal 150) | 4 ± 0 |

@@ -233,22 +233,26 @@ The report shows how often a plan is accepted, what the week costs, its energy a
 protein, and how varied it is, all worked out in code.
 [Decision record 0008](docs/decisions/0008-evals.md) explains the choices and their limits.
 
-The first run, on 23 December 2026, with three plans per week (one plan in all for the
-local model):
+The results from 23 December 2026, with three plans per week (one plan in all for the local
+model). Haiku was run again after its first results had led to two changes in the planner:
 
 | Model | Accepted | Cut off | Seconds | API cost per plan | kcal/person/day | Food, kr/1,000 kcal |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude Haiku 5.5 | 13/18 | 5 | 67 ± 6 | $0.008 | 1562 ± 101 | 42 ± 3 |
+| Claude Haiku 5.5 | 18/18 | 0 | 76 ± 8 | $0.010 | 1753 ± 65 | 41 ± 2 |
+| Claude Haiku 5.5, before the changes | 13/18 | 5 | 67 ± 6 | $0.008 | 1562 ± 101 | 42 ± 3 |
 | Claude Sonnet 5.6 | 18/18 | 0 | 48 ± 2 | $0.081 | 2082 ± 45 | 35 ± 1 |
 | qwen3.5:4b (Ollama) | 0/1 | 0 | 2056 | - | - | - |
 
-- **Sonnet's plans were all accepted at the first attempt.** Haiku's five misses broke no
-  known rule: the answers, most of them thinking, were longer than the planner's limit, which
-  was 16,000 tokens then and is 32,000 now.
-- **Haiku plans too little food.** In the two weeks with an energy goal it reached about two
-  thirds of it, while Sonnet landed about a tenth above. Since then, code adds up the energy
-  and [sends such a week back](docs/decisions/0009-energy-goal.md).
-- **Sonnet costs ten times as much,** which for one plan a week is about 4 dollars a year.
+- **Haiku needed more room.** Five of its first answers, most of them thinking, were longer
+  than the planner's limit of 16,000 tokens. With 32,000 every plan was accepted, though
+  often not at the first attempt, as all of Sonnet's were.
+- **Haiku plans too little food unless code checks it.** In the two weeks with an energy goal
+  it first reached about two thirds of it. Now code adds up the energy and
+  [sends such a week back](docs/decisions/0009-energy-goal.md), and the plans reach about
+  nine tenths. Sonnet lands about a tenth above the goal without help. In the weeks without a
+  goal nothing is checked, and in three of those four Haiku still plans less than Sonnet.
+- **Sonnet costs about eight times as much,** which for one plan a week is about 4 dollars a
+  year.
 - **The small local model** did not manage a plan in the right format in five attempts.
 
 Six made-up weeks and a rough food table can show differences this large, but not small

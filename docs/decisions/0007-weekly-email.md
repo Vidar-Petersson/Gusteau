@@ -1,6 +1,6 @@
 # 0007: The weekly run: Coop only, by email, from the Raspberry Pi
 
-- **Status:** accepted
+- **Status:** accepted; decisions 5 and 6 superseded by [0011](0011-docker.md)
 - **Date:** 2026-12-23
 - **Milestone:** M6
 

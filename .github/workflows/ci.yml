@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push stops the run of an older one, so an old image is never published last.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -31,3 +36,63 @@ jobs:
         env:
           # Fail on text files opened without an encoding; they break on Windows.
           PYTHONWARNDEFAULTENCODING: "1"
+
+  # Build the container image on both kinds of computer it runs on (an ordinary one and a
+  # Raspberry Pi), and test installing, updating and rolling back with it.
+  image:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      IMAGE: gusteau:${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build --tag "$IMAGE" --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Test
+        run: tests/docker/update.sh "$IMAGE"
+      - name: Save
+        if: github.event_name == 'push'
+        run: docker save "$IMAGE" | gzip > image-${{ matrix.arch }}.tar.gz
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: image-${{ matrix.arch }}
+          path: image-${{ matrix.arch }}.tar.gz
+          retention-days: 1
+
+  # On main, once everything above has passed: publish the images that were tested. The
+  # Raspberry Pi fetches `latest` by itself (deploy/update.sh). Only this job may write to
+  # the registry, and it never runs for a pull request.
+  publish:
+    if: github.event_name == 'push'
+    needs: [check, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - name: Log in to GitHub's container registry
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Publish
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="sha-${GITHUB_SHA::7}"
+          for arch in amd64 arm64; do
+            docker load --input "image-$arch.tar.gz"
+            docker tag "gusteau:$arch" "$image:$version-$arch"
+            docker push "$image:$version-$arch"
+          done
+          # One name for both, so that each computer gets the one it can run.
+          docker buildx imagetools create --tag "$image:$version" --tag "$image:latest" \
+            "$image:$version-amd64" "$image:$version-arm64"

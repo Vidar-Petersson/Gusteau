@@ -185,7 +185,8 @@ def failure_message(problem: str, *, sender: str, to: str, retried: bool) -> Ema
         f"Gusteau kunde inte göra veckans plan{again}.\n\n"
         f"Felet:\n{problem}\n\n"
         "Försök igen för hand när felet är åtgärdat:\n\n"
-        "    uv run gusteau weekly\n\n"
+        "    docker compose run --rm weekly    (med Docker)\n"
+        "    uv run gusteau weekly             (utan Docker)\n\n"
         "En plan som redan hunnit sparas mejlas då utan att göras om.\n"
     )
     return message

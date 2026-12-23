@@ -1,0 +1,9 @@
+# Everything is left out of the build unless it is listed here, so that .env, data/ and
+# anything else that is private can never end up in the (public) image by mistake.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src
+**/__pycache__

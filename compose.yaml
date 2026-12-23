@@ -1,0 +1,65 @@
+# Gusteau on a Raspberry Pi (or any computer with Docker). See docs/raspberry-pi.md.
+#
+#   docker compose up -d                  start the web page
+#   docker compose run --rm weekly        the weekly run (cron starts it, see deploy/crontab)
+#   docker compose exec web gusteau ...   any other command
+#
+# These can be set in .env, next to Gusteau's own settings:
+#   GUSTEAU_IMAGE    another version, e.g. ghcr.io/vidar-petersson/gusteau:sha-1a2b3c4
+#   GUSTEAU_PORT     the web page's port on this computer (8000)
+#   GUSTEAU_UID/GID  the user that owns .env and data/, if `id -u` does not say 1000
+#   TZ               the time zone (Europe/Stockholm)
+
+name: gusteau
+
+x-gusteau: &gusteau
+  image: ${GUSTEAU_IMAGE:-ghcr.io/vidar-petersson/gusteau:latest}
+  user: "${GUSTEAU_UID:-1000}:${GUSTEAU_GID:-1000}"
+  init: true
+  environment:
+    TZ: ${TZ:-Europe/Stockholm}
+    GUSTEAU_DATA_DIR: /app/data
+  volumes:
+    # .env is mounted as a file rather than read with `env_file`: Gusteau parses it exactly
+    # as it does outside Docker, and the secrets do not show up in `docker inspect`.
+    - type: bind
+      source: ./.env
+      target: /app/.env
+      read_only: true
+      bind: { create_host_path: false }
+    - type: bind
+      source: ./data
+      target: /app/data
+      bind: { create_host_path: false }
+  # Gusteau writes to data/ only and needs no privileges, so it gets none.
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  # Docker's default log files grow for ever; `local` rotates them.
+  logging: { driver: local }
+
+services:
+  web:
+    <<: *gusteau
+    # Inside the container the page must listen on every address for Docker to reach it. The
+    # published port keeps it on this computer (127.0.0.1), and it only answers to these names.
+    command: [web, --host, 0.0.0.0, --allowed-host, localhost, --allowed-host, 127.0.0.1]
+    ports: ["127.0.0.1:${GUSTEAU_PORT:-8000}:8000"]
+    restart: unless-stopped
+    healthcheck:
+      # The front page reads the database, so an answer means that both work.
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as r; r.urlopen("http://127.0.0.1:8000/", timeout=10)
+      start_period: 2m
+      start_interval: 3s
+      interval: 5m
+      timeout: 15s
+
+  weekly:
+    <<: *gusteau
+    entrypoint: [gusteau, weekly]
+    profiles: [weekly] # not started by `docker compose up`

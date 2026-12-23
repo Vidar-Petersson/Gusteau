@@ -99,6 +99,13 @@ def backup(
 def web(
     host: Annotated[str, typer.Option(help="Address to listen on.")] = "127.0.0.1",
     port: Annotated[int, typer.Option(help="Port to listen on.")] = 8000,
+    allowed_host: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Name or address the page may be opened by; repeat for more. "
+            "Default: this computer's own, and --host. With --host 0.0.0.0: any."
+        ),
+    ] = None,
 ) -> None:
     """Start the web page for preferences and the pantry."""
     allowed = list(LOOPBACK_HOSTS)
@@ -109,6 +116,8 @@ def web(
             err=True,
         )
         allowed = ["*"] if host in ("0.0.0.0", "::") else [*allowed, host]
+    if allowed_host:
+        allowed = allowed_host
     shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
     typer.echo(f"Gusteau is at http://{shown}:{port}/ (Ctrl+C to stop).", err=True)
     uvicorn.run(create_app(Settings(), allowed_hosts=allowed), host=host, port=port)

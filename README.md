@@ -1,16 +1,36 @@
 # Gusteau
 
-An AI meal planner that builds a week of meals around what is on offer at my local
-supermarkets. Each week it reads the current offers from my local ICA and Coop
-stores, asks an LLM agent to plan lunchboxes for the school week and the rest of
-the week's meals, and emails me the recipes and a shopping list split by store, with
-an estimated cost.
+Gusteau is an AI meal planner that builds my week around what is on offer at my local ICA
+and Coop. Every week it reads the current offers, asks an LLM agent to plan lunchboxes for
+the school week and the rest of the week's meals, and emails me the recipes and a shopping
+list split by store, with an estimated cost.
 
-It is also a learning project: a small, end-to-end AI application with tool-using
-agents, switchable LLM backends (Claude and a local model via Ollama), evaluations,
-and deployment to a Raspberry Pi.
+It is also a learning project, with tool-using agents, two LLM backends to switch between
+(Claude and a local model via Ollama), evals, and deployment to a Raspberry Pi.
 
-> Gusteau is in early development. The [roadmap](#roadmap) shows what works so far.
+As of December 2026 the whole chain works, from fetching offers to the weekly email. It runs
+on my Raspberry Pi and I use it every week. What might come next is in the
+[roadmap](#roadmap).
+
+<!-- Add a picture here: a plan on the web page or the weekly email, e.g. docs/week.png -->
+
+## Eval results
+
+I wanted to know whether a cheap model is good enough, so each Claude model planned the same
+six example weeks three times. The small local model only got one plan.
+
+| Model | Accepted plans | API cost per plan |
+| --- | --- | --- |
+| Claude Haiku 5.5, first run | 13/18 | $0.008 |
+| Claude Haiku 5.5, after two changes | 18/18 | $0.010 |
+| Claude Sonnet 5.6 | 18/18 | $0.081 |
+| qwen3.5:4b (Ollama) | 0/1 | - |
+
+Five of Haiku's first answers were cut off by an output limit that was set too low, and nothing
+checked that a week held enough food. With a higher limit and a check in code, Haiku does the
+job at an eighth of Sonnet's price, so it is the default. The weeks are made up and there are
+only six of them, so only large differences show. The [full report](docs/eval-results.md) has
+every week, and [Comparing models](#comparing-models) shows how to run the evals.
 
 ## How it works
 
@@ -35,9 +55,9 @@ flowchart LR
    the plan against a Pydantic schema and a set of rules (every meal covered, enough
    portions, how long food may wait in the fridge, cooking time, foods I avoid), and
    any problems go back to the agent to fix.
-3. The model picks the meals and plain code does the arithmetic. Prices, totals and the
-   per-store shopping list are calculated deterministically from the offer data, so the
-   numbers can be trusted and tested.
+3. The model picks the meals and leaves the arithmetic to ordinary code, which calculates
+   prices, totals and the per-store shopping list from the offer data. The same plan always
+   gives the same numbers, and they can be tested.
 4. The plan arrives by email once a week. A small web page is used for setup: stores,
    membership, preferences and pantry.
 
@@ -45,13 +65,23 @@ flowchart LR
 
 | Choice | Why |
 |---|---|
-| Own agent loop instead of a framework | The tool-calling loop is only about 150 lines, and writing it myself means I can see how it works and debug it. |
+| Own agent loop instead of a framework | The tool-calling loop is only about 150 lines, and without a framework I can see how it works and debug it. |
 | LLM chooses, code calculates | LLMs are unreliable at arithmetic, and costs calculated in code can be tested. |
 | Claude and Ollama behind one interface | A frontier model and a local one can be compared on the same task with the same evals. |
 | SQLite | With a single user, a database file is enough and there is no server to run. It is also easy to back up on a Raspberry Pi. |
 | FastAPI + Jinja2 + HTMX | Server-rendered pages with a little interactivity and no JavaScript build step. |
 | Scheduling with cron, not inside the app | The app stays a simple CLI and web server, and the OS handles timing. |
 | The Raspberry Pi fetches new images itself | Nothing outside needs access to my home network, and a version that does not start is rolled back. |
+
+## How it was built
+
+AI coding agents wrote most of the code, which is why most commits have Claude as their
+author. I decided what to build and how it should work, and reviewed the pull requests.
+Learning to work this way was part of the point.
+
+The agents follow the rules in [CLAUDE.md](CLAUDE.md). Types are checked strictly, and CI runs
+lint, types and tests on every pull request. Every design decision has a short
+[record](docs/decisions/) that includes the alternatives.
 
 ## Getting started
 
@@ -113,12 +143,17 @@ uv run gusteau web                   # then open http://127.0.0.1:8000/
 ```
 
 The web page shows saved plans, edits the same preferences and pantry as the commands
-above, fetches Coop's offers, and imports ICA's. A plan's shopping list can be ticked off
-line by line in the shop, on a phone on the same network if you start it with `--host`. For ICA, drag the *Send to Gusteau* link on the Offers page to
-your bookmarks bar, open your store's offers page on ica.se and click the bookmark: the
-offers open in Gusteau in a new tab. Uploading a saved page works too. The page works
-without JavaScript; with it, small parts of a page update in place. There is no login, so it listens on this computer only. `--host 0.0.0.0` makes
-it reachable from your network, and then anyone on that network can change your data.
+above, fetches Coop's offers, and imports ICA's. In the shop you can tick off a plan's
+shopping list line by line, on a phone on the same network if you start the page with
+`--host`.
+
+For ICA, drag the *Send to Gusteau* link on the Offers page to your bookmarks bar, open your
+store's offers page on ica.se and click the bookmark. The offers open in Gusteau in a new
+tab. Uploading a saved page works too.
+
+The page works without JavaScript; with it, small parts of a page update in place. There is
+no login, so it listens on this computer only. `--host 0.0.0.0` makes it reachable from your
+network, and then anyone on that network can change your data.
 
 ### Language models
 
@@ -207,7 +242,7 @@ uv run gusteau weekly --force    # plan again even if this week already has a pl
 `gusteau weekly` is what the scheduler starts, on the morning of the first batch-cooking day
 (Sunday by default). The week starts on that day, which is also the shopping day, and
 is planned from Coop's offers plus any ICA offers you have imported that are still valid.
-If the week already has a plan, that plan is mailed instead of making a new one. A failed
+If the week already has a plan, Gusteau mails that one and does not make another. A failed
 run waits an hour and tries once more; if that fails too, you get a mail saying what went
 wrong.
 
@@ -234,12 +269,12 @@ review that is not finished then is dropped. Run them again to carry on. A model
 price is not in `src/gusteau/llm/pricing.py` is not run, since the limit could not be kept.
 
 Code measures how often a plan is accepted, what the week costs, its energy and protein,
-and how varied it is; the judge scores what code cannot see. Your own scores show how far
-the judge can be trusted. Decision records [0008](docs/decisions/0008-evals.md) and
+and how varied it is. The judge scores the rest, and your own scores show how far to trust
+it. Decision records [0008](docs/decisions/0008-evals.md) and
 [0010](docs/decisions/0010-judge.md) explain the choices and their limits.
 
-The results from 23 December 2026, with three plans per week (one plan in all for the local
-model). Haiku was run again after its first results had led to two changes in the planner:
+The detailed results from 23 December 2026, with three plans per week (one plan in all for the
+local model):
 
 | Model | Accepted | Cut off | Seconds | API cost per plan | kcal/person/day | Food, kr/1,000 kcal |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -248,20 +283,19 @@ model). Haiku was run again after its first results had led to two changes in th
 | Claude Sonnet 5.6 | 18/18 | 0 | 48 ± 2 | $0.081 | 2082 ± 45 | 35 ± 1 |
 | qwen3.5:4b (Ollama) | 0/1 | 0 | 2056 | - | - | - |
 
-- **Haiku needed more room.** Five of its first answers, most of them thinking, were longer
-  than the planner's limit of 16,000 tokens. With 32,000 every plan was accepted, though
-  often not at the first attempt, as all of Sonnet's were.
-- **Haiku plans too little food unless code checks it.** In the two weeks with an energy goal
-  it first reached about two thirds of it. Now code adds up the energy and
+- Five of Haiku's first answers, most of them thinking, were longer than the planner's limit
+  of 16,000 tokens. With 32,000 every plan was accepted, though often not at the first
+  attempt. Sonnet's were all accepted at the first attempt.
+- Haiku plans too little food unless code checks it. In the two weeks with an energy goal it
+  first reached about two thirds of it. Now code adds up the energy and
   [sends such a week back](docs/decisions/0009-energy-goal.md), and the plans reach about
   nine tenths. Sonnet lands about a tenth above the goal without help. In the weeks without a
   goal nothing is checked, and in three of those four Haiku still plans less than Sonnet.
-- **Sonnet costs about eight times as much,** which for one plan a week is about 4 dollars a
-  year.
-- **The small local model** did not manage a plan in the right format in five attempts.
+- Sonnet costs about eight times as much, which for one plan a week is about 4 dollars a year.
+- The small local model did not manage a plan in the right format in five attempts.
 
-Six made-up weeks and a rough food table can show differences this large, but not small
-ones. The [full report](docs/eval-results.md) has every week.
+The food table behind the energy figures is rough, so don't read anything into small
+differences here either. The [full report](docs/eval-results.md) has every week.
 
 ## Development
 
@@ -349,7 +383,7 @@ tests/docker/update.sh gusteau:test      # install, update and roll back in a te
 
 The offer data comes from unofficial endpoints that ICA and Coop use for their own
 websites. They need no login, but they are not public APIs and can change without
-notice. Gusteau fetches each store once a week, caches the result locally and is for
+notice. Gusteau fetches each store once a week and caches the result locally. It is for
 personal use only. Fetched data is never committed to this repository or published.
 
 ## Roadmap

@@ -40,7 +40,7 @@
 <section class="hero">
   <div class="wrap">
     <h1>An AI agent that plans my week from supermarket offers</h1>
-    <p>On Sundays it goes through the offers at my local ICA and Coop, plans my meals and lunchboxes, and emails me the recipes and a shopping list. I built it to learn AI engineering, and I use it every week.</p>
+    <p>On Sundays it goes through the offers at my local Coop, plans my meals and lunchboxes, and emails me the recipes and a shopping list. I built it to learn AI engineering, and I use it every week.</p>
     <p class="links"><a class="button" href="https://github.com/Vidar-Petersson/Gusteau">Read the code</a> <a href="#week">See an example week</a></p>
   </div>
   <svg viewBox="0 -100 4092 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -64,11 +64,11 @@
   <h2 id="how">How it works</h2>
   <p>The model picks the meals and leaves the arithmetic to ordinary code.</p>
   <ol class="flow">
-    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/offers">Offers</a></h3><p>One adapter per store turns its offers into a common format and saves them in SQLite.</p></li>
+    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/offers">Offers</a></h3><p>Coop's offers are downloaded. ICA's site blocks scripts, so its offers are only there when I send them with a click in the browser. Both are saved in one format in SQLite.</p></li>
     <li class="agent"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/agent.py">Agent</a></h3><p>Claude plans the week from the offers, what is in season, my pantry and my preferences, and hands in the plan as a tool call. The loop is only about 150 lines. Without a framework I can see how it works and debug it.</p></li>
     <li class="checks"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/check.py">Checks</a></h3><p>Code makes sure that every meal is covered, nothing I avoid got in, no food waits too long in the fridge and there is enough to eat. If something is wrong, the plan is <a href="#refused">sent back</a>.</p></li>
     <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/costing.py">Costing</a></h3><p>Code works out how many packages to buy, which deals apply and what it all costs.</p></li>
-    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/mail">Email</a></h3><p>My Raspberry Pi at home runs all of this and mails me the plan.</p></li>
+    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/mail">Email</a></h3><p>My Raspberry Pi at home does this every Sunday and mails me the plan.</p></li>
   </ol>
 </section>
 

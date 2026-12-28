@@ -11,7 +11,7 @@
   <meta property="og:description" content="An AI agent that plans a week of food from supermarket offers. Claude picks the dishes; code checks the plan and adds up the prices.">
   <meta property="og:url" content="https://vidar-petersson.github.io/Gusteau/">
   <meta property="og:image" content="https://vidar-petersson.github.io/Gusteau/preview.png">
-  <meta property="og:image:alt" content="Four slices of ratatouille next to the words: An AI agent that plans my week from supermarket offers">
+  <meta property="og:image:alt" content="A row of sliced vegetables below the words: An AI agent that plans my week from supermarket offers">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/federo.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,23 +31,32 @@
 <header class="wrap top">
   <p><a class="name" href="./">Gusteau</a> <span>by Vidar Petersson</span></p>
   <nav aria-label="Links">
-    <a href="https://github.com/Vidar-Petersson/Gusteau">GitHub</a>
+    <a href="https://github.com/Vidar-Petersson">GitHub</a>
     <a href="https://www.linkedin.com/in/vidar-petersson/">LinkedIn</a>
   </nav>
 </header>
 
 <main>
-<section class="wrap hero">
-  <div>
+<section class="hero">
+  <div class="wrap">
     <h1>An AI agent that plans my week from supermarket offers</h1>
     <p>Every Sunday it picks the recipes, writes a shopping list and emails me both. I built it to learn AI engineering, and I use it every week.</p>
     <p class="links"><a class="button" href="https://github.com/Vidar-Petersson/Gusteau">Read the code</a> <a href="#week">See an example week</a></p>
   </div>
-  <svg viewBox="-100 -100 560 200" aria-hidden="true">
-    <use href="#tacos" x="-100" y="-100" width="200" height="200" transform="translate(0 0) rotate(216)"/>
-    <use href="#chicken" x="-100" y="-100" width="200" height="200" transform="translate(120 0) rotate(80)"/>
-    <use href="#porridge" x="-100" y="-100" width="200" height="200" transform="translate(240 0) rotate(86)"/>
-    <use href="#pasta" x="-100" y="-100" width="200" height="200" transform="translate(360 0) rotate(121)"/>
+  <svg viewBox="0 -100 4092 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g id="eight">
+      <use href="#tacos" x="-100" y="-100" width="200" height="200" transform="translate(0 0) rotate(216)"/>
+      <use href="#chicken" x="-100" y="-100" width="200" height="200" transform="translate(132 0) rotate(80)"/>
+      <use href="#porridge" x="-100" y="-100" width="200" height="200" transform="translate(264 0) rotate(86)"/>
+      <use href="#pasta" x="-100" y="-100" width="200" height="200" transform="translate(396 0) rotate(121)"/>
+      <use href="#tacos" x="-100" y="-100" width="200" height="200" transform="translate(528 0) rotate(31)"/>
+      <use href="#chicken" x="-100" y="-100" width="200" height="200" transform="translate(660 0) rotate(265)"/>
+      <use href="#porridge" x="-100" y="-100" width="200" height="200" transform="translate(792 0) rotate(170)"/>
+      <use href="#pasta" x="-100" y="-100" width="200" height="200" transform="translate(924 0) rotate(48)"/>
+    </g>
+    <use href="#eight" x="1056"/>
+    <use href="#eight" x="2112"/>
+    <use href="#eight" x="3168"/>
   </svg>
 </section>
 
@@ -55,29 +64,25 @@
   <h2 id="how">Claude picks the food, code checks it</h2>
   <ol class="flow">
     <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/offers">Offers</a></h3><p>The week's offers from two supermarkets are saved in SQLite.</p></li>
-    <li class="agent"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/agent.py">Agent</a></h3><p>Claude plans the week around them and hands in the plan as a tool call.</p></li>
-    <li class="checks"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/check.py">Checks</a></h3><p>Code looks for missed meals, food I avoid and too little energy. Problems go back to the agent.</p></li>
+    <li class="agent"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/agent.py">Agent</a></h3><p>Claude plans the week around them and hands in the plan as a tool call. The loop is about 150 lines of Python with no framework, so I can follow and debug it.</p></li>
+    <li class="checks"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/check.py">Checks</a></h3><p>Code looks for missed meals, food I avoid and too little energy. A plan with problems is <a href="#refused">sent back</a>.</p></li>
     <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/costing.py">Costing</a></h3><p>Code works out packages, deals and totals. The model does no arithmetic.</p></li>
     <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/mail">Email</a></h3><p>A Raspberry Pi at home runs it all and mails me the plan.</p></li>
   </ol>
-  <p>The agent loop is about 150 lines of Python. There is no framework around it, so I can see how it works and debug it.</p>
 </section>
 
 <section class="band" aria-labelledby="refused">
-  <div class="wrap split">
-    <div>
-      <h2 id="refused">A plan that was sent back</h2>
-      <p>The first plan for the <a href="#week">example week</a> followed the rules but had only two thirds of the energy asked for. Claude got this message from the code:</p>
-      <blockquote>The plan follows the rules but has too little food: about 1832 kcal per person and day, and the goal is 2800. The week needs about 53% more. Make the portions larger and add filling sides, such as potatoes, rice, pasta or bread, mostly where a portion is small.</blockquote>
-    </div>
-    <div>
-      <h3>Energy per day, kcal</h3>
+  <div class="wrap">
+    <h2 id="refused">A plan that was sent back</h2>
+    <p>The first plan for the <a href="#week">example week</a> followed the rules but had only two thirds of the energy asked for. Claude got this message from the code:</p>
+    <blockquote>The plan follows the rules but has too little food: about 1832 kcal per person and day, and the goal is 2800. The week needs about 53% more. Make the portions larger and add filling sides, such as potatoes, rice, pasta or bread, mostly where a portion is small.</blockquote>
+    <div class="split">
       <dl class="bars">
-        <div><dt>First plan</dt><dd style="--w:65.4%"><span>1,832</span></dd></div>
-        <div><dt>Second plan, accepted</dt><dd style="--w:92.6%"><span>2,591</span></dd></div>
-        <div class="goal"><dt>Goal</dt><dd style="--w:100%"><span>2,800</span></dd></div>
+        <div><dt>First plan</dt><dd style="--w:65.4%">1,832 kcal</dd></div>
+        <div><dt>Second plan</dt><dd style="--w:92.6%">2,591 kcal</dd></div>
+        <div class="goal"><dt>Goal</dt><dd style="--w:100%">2,800 kcal a day</dd></div>
       </dl>
-      <p>Both answers together took 68 seconds and cost about one US cent. Claude took the advice literally: a portion of tacos went from about 940 to 1,640 kcal.</p>
+      <p>The second plan was accepted. Both answers together took 68 seconds and cost about one US cent. Claude took the advice literally: a portion of tacos went from about 940 to 1,640 kcal.</p>
     </div>
   </div>
 </section>
@@ -104,7 +109,7 @@
 
 <section class="wrap" aria-labelledby="week">
   <h2 id="week">An example week</h2>
-  <p>One person who needs 2,800 kcal a day, eats no nuts or seafood, and wants dinners to reheat on Tuesday and Thursday. Claude Haiku had 41 offers to choose from. They are invented, because I don't publish the stores' data. Each slice below is a meal, coloured by dish.</p>
+  <p>One person who needs 2,800 kcal a day, eats no nuts or seafood, and wants dinners to reheat on Tuesday and Thursday. Claude Haiku had 41 invented offers to choose from, because I don't publish the stores' data. Each slice is a meal, coloured by dish.</p>
   <ol class="strip">
     <li data-meals="porridge chicken chicken">
       <svg viewBox="-100 -100 384 200" aria-hidden="true">

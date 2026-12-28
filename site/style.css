@@ -6,12 +6,12 @@
 
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fff, #1d1320);
+  --paper: light-dark(#fff, #2a1a2f);
   --ink: light-dark(#2b1a2e, #f3ebf0);
-  --soft: light-dark(#675668, #b9a9b8);
-  --line: light-dark(#ddd3dc, #47374a);
-  --red: light-dark(#b3261a, #ff8a6b);
-  --aubergine: light-dark(#3a1c40, #7a4785);
+  --soft: light-dark(#675668, #c6b7c6);
+  --line: light-dark(#ddd3dc, #564459);
+  --red: light-dark(#b3261a, #ff8a6b); /* Only for a plan that is sent back. */
+  --aubergine: light-dark(#3a1c40, #8f579b);
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -23,15 +23,15 @@ h2 { font-size: clamp(32px, 3.5vw, 46px); margin: 0 0 16px; }
 h3 { font-size: 24px; margin: 0 0 8px; }
 p { margin: 0 0 16px; max-width: 62ch; text-wrap: pretty; }
 ul, ol { margin: 0; }
-a { color: inherit; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-a:hover { color: var(--red); }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 small, .small, .note { color: var(--soft); font-size: 17px; }
 
 .wrap { width: min(1180px, 100% - 2 * clamp(20px, 5vw, 64px)); margin-inline: auto; }
 section.wrap { padding-block: clamp(48px, 7vw, 96px); }
 section.wrap + section.wrap { padding-top: 0; }
-.lead { margin-bottom: 32px; }
+.split > p, .split > div > :last-child { margin-bottom: 0; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 6vw, 96px); }
 
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 20px; }
@@ -42,13 +42,15 @@ nav { flex: none; }
 nav a { margin-left: 20px; padding-block: 10px; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.hero { display: grid; grid-template-columns: 7fr 5fr; gap: 32px clamp(32px, 6vw, 88px); align-items: center; }
+/* One row of slices from edge to edge, the way the dish is laid. */
+.hero { padding-top: clamp(40px, 6vw, 80px); }
+.hero h1 { max-width: 15em; }
 .hero p { font-size: 21px; max-width: 34em; }
-.hero svg { display: block; width: 100%; }
+.hero svg { display: block; width: 100%; height: clamp(100px, 12vw, 176px); margin-top: clamp(40px, 5vw, 72px); }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
 .links a { padding-block: 10px; }
 .links .button { padding: 10px 22px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 4px; }
-.links .button:hover { background: var(--red); }
+.links .button:hover { background: var(--soft); }
 
 /* The example week: three slices a day, then the dishes. */
 .strip { list-style: none; padding: 0; margin: 32px 0 40px; display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(6px, 1.6vw, 24px); text-align: center; }
@@ -63,22 +65,23 @@ details[open] > summary::after { rotate: 225deg; translate: -4px 3px; }
 summary { display: flex; align-items: center; gap: 24px; }
 .dish svg { flex: none; width: 64px; }
 .dish strong, .shopping strong { display: block; font-weight: 400; font-size: clamp(22px, 2.2vw, 27px); }
-summary:hover strong { color: var(--red); }
+summary:hover strong { text-decoration: underline 2px; text-underline-offset: 4px; }
 .dish summary span span { color: var(--soft); }
 .recipe { display: grid; grid-template-columns: 5fr 7fr; gap: 16px 48px; padding: 4px 0 32px 88px; }
 .recipe ul { list-style: none; padding: 0; }
 .recipe ol { padding-left: 1.3em; }
 .recipe li { margin-bottom: 6px; }
-.recipe ol li::marker { color: var(--red); font-weight: 700; }
+.recipe ol li::marker { font-weight: 700; }
+.shopping > * { padding-left: 88px; }
 
-table { width: 100%; border-collapse: collapse; }
+table { width: 100%; border-collapse: collapse; align-self: start; }
 th, td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; font-weight: 400; }
 thead th { color: var(--soft); font-size: 17px; }
 tbody tr { border-top: 1px solid var(--line); }
 
 .chosen :is(th, td) { font-weight: 700; }
 tbody th { font-weight: 400; }
-td { font-variant-numeric: lining-nums; }
+td { font-variant-numeric: lining-nums; word-spacing: .1em; }
 
 .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 6vw, 96px); padding-block: 8px 32px; }
 .list { list-style: none; padding: 0; }
@@ -90,37 +93,34 @@ td { font-variant-numeric: lining-nums; }
 .list + p:not(.sum) { margin-top: 24px; }
 
 /* The plan that was sent back. */
-.band { background: #a82418; color: #fff; --red: #fff; --soft: #ffe3dc; padding-block: clamp(48px, 7vw, 96px); }
-blockquote { margin: 24px 0; font-size: 20px; padding: 20px 24px; background: #8a1a11; }
-.bars { margin: 16px 0 24px; }
-.bars div { margin-bottom: 14px; }
-.bars dt { font-size: 17px; }
-.bars dd { margin: 0; width: var(--w); background: #fff; color: #8a1a11; font-weight: 700; padding: 6px 12px; }
-.bars div:first-child dd { background: #f5b8a9; }
+.band { background: #a82418; color: #fff; padding-block: clamp(48px, 7vw, 96px); }
+blockquote { margin: 32px 0 48px; max-width: 34em; font: clamp(22px, 2.35vw, 30px)/1.35 Federo, "Gill Sans", "Trebuchet MS", sans-serif; text-wrap: pretty; }
+.bars { margin: 0; }
+.bars div { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; margin-bottom: 8px; }
+.bars dd { margin: 0; width: var(--w); background: #fff; color: #8a1a11; font-weight: 700; font-variant-numeric: lining-nums; padding: 5px 12px; }
 .bars .goal dd { background: none; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
-.bars span { font-variant-numeric: lining-nums; }
 
-/* How it is built: five steps on a line, with the way back from checks to agent. */
-.flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 28px; margin-block: 56px 40px; }
+/* The five steps on a line, with the way back from the checks to the agent. */
+.flow { list-style: none; padding: 0; display: grid; grid-template-columns: 3fr 4fr 4fr 3fr 3fr; gap: 0 28px; margin-top: 72px; }
 .flow li { position: relative; border-top: 2px solid var(--ink); padding-top: 20px; }
 .flow li:not(:last-child) { margin-right: -28px; padding-right: 28px; }
+.flow li:last-child { border-color: transparent; }
 .flow li::before { content: ""; position: absolute; top: -9px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); z-index: 1; }
-.flow p { font-size: 17px; }
-.flow .checks::after { content: ""; position: absolute; top: -34px; right: calc(100% - 9px); width: 100%; height: 24px; border: 2px solid var(--red); border-bottom: 0; border-radius: 14px 14px 0 0; }
-.flow :is(.agent, .checks)::before { background: var(--red); }
+.flow p { font-size: 17px; margin: 0; }
+.flow .checks::after { content: "Sent back"; position: absolute; top: -48px; right: calc(100% - 9px); width: 100%; height: 38px; border: 2px solid var(--red); border-bottom: 0; border-radius: 14px 14px 0 0; color: var(--red); font-size: 17px; line-height: 36px; text-align: center; }
+.flow .agent::after { content: ""; position: absolute; top: -19px; left: 1px; border: solid transparent; border-width: 10px 7px 0; border-top-color: var(--red); }
 
-footer { background: #2b1a2e; color: #f3ebf0; --red: #ff8a6b; --soft: #cbbccb; padding-block: 56px; }
+footer { background: light-dark(#2b1a2e, #1c1020); color: #f3ebf0; --soft: #cbbccb; padding-block: 56px; }
 footer .big { font-size: 32px; margin-bottom: 8px; }
 footer a { margin-right: 20px; }
 footer .small a { margin: 0; }
 footer .small p { margin-bottom: 8px; }
 
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; padding-top: 24px; }
-  .hero svg { width: min(100%, 420px); }
   .split, .stores { grid-template-columns: 1fr; }
-  .flow { grid-template-columns: 1fr; margin-block: 24px 24px; }
-  .flow li, .flow li:not(:last-child) { border: 0; margin: 0; padding: 0 0 12px 32px; }
+  .flow { grid-template-columns: 1fr; margin-top: 24px; }
+  .flow li, .flow li:not(:last-child) { border: 0; margin: 0; padding: 0 0 24px 32px; }
+  .flow li:last-child { padding-bottom: 0; }
   .flow li::before { top: 6px; }
   .flow li:not(:last-child)::after { content: ""; position: absolute; inset: 14px auto -14px 7px; width: 2px; height: auto; border: 0; border-radius: 0; background: var(--ink); }
 }
@@ -131,6 +131,8 @@ footer .small p { margin-bottom: 8px; }
   .strip li > span { font-size: 15px; }
   summary { gap: 16px; }
   .dish svg { width: 52px; }
+  .shopping > summary { padding-left: 68px; }
+  .shopping > .stores { padding-left: 0; }
   .recipe { grid-template-columns: 1fr; padding-left: 0; }
   table { font-size: 17px; }
   th, td { padding-right: 10px; }

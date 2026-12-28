@@ -17,3 +17,4 @@ record that supersedes the old one, so the history of the reasoning is kept.
 | [0009](0009-energy-goal.md) | Code adds up the energy and sends a week with too little food back |
 | [0010](0010-judge.md) | A language model judges the plans, and a person checks the judge |
 | [0011](0011-docker.md) | Docker images built by CI, fetched by the Raspberry Pi once a week |
+| [0012](0012-demo-page.md) | A handwritten demo page on GitHub Pages |

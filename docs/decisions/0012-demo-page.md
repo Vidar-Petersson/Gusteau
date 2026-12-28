@@ -1,0 +1,49 @@
+# 0012: A handwritten demo page on GitHub Pages
+
+- **Status:** accepted
+- **Date:** 2026-12-24
+- **Milestone:** Public demo page
+
+## Context
+
+Gusteau runs at home with no login, so nobody else can see it work. A public page should
+show the result and how it is made to someone who will spend two minutes on it, such as a
+recruiter, without installing anything. GitHub Pages is free and serves files only: it
+cannot run Python or keep an API key, so the page shows a saved week and cannot plan one.
+
+## Decisions
+
+1. **The page is plain HTML and CSS, written by hand in `site/`.** The
+   alternative was a command that exports the app's own templates. The page would then follow
+   the app by itself, but a page that presents a project needs another text and another look
+   than a plan to cook from. There is no build step, so what is in the folder is what is
+   published. The price is that the figures must be changed by hand when the evals are run
+   again.
+
+2. **It shows one eval week.** Fetched offers are never published (see the README), and the
+   eval weeks have made-up ones. `september-avoid-and-goals`, planned by Claude Haiku 5.5 on 23
+   December 2026, was chosen because its first plan was sent back for having too little
+   food, which shows the agent and the checks at work. What went wrong is on the page too: how
+   the model reached the energy goal, and too much garlic.
+
+3. **All of it is in English.** The app writes plans in Swedish, so the recipes and the
+   shopping list are a translation, and the page says so.
+
+4. **How it works comes before the food.** A first version opened with a large picture of the
+   whole week, followed by recipes and the shopping list. Someone judging the project wants to
+   know what it is, how the agent works and whether it does its job, so that comes first. The
+   recipes and the shopping list are there to open for those who are curious.
+
+5. **No JavaScript, and nothing loaded from other sites.** The fonts are in the repository, and
+   there are no cookies or statistics.
+
+6. **A workflow of its own publishes it on every merge to `main` that changes `site/`.** Only
+   that job may write to Pages. It does not wait for the tests on `main`, since they have
+   passed on the pull request and a mistake here breaks nothing but the page.
+
+## Consequences
+
+- A test adds up the prices on the page and checks that the files it uses exist and that it
+  loads nothing from elsewhere. It cannot tell whether the text is still true.
+- The name comes from the film *Ratatouille*. The page alludes to the dish and uses nothing from
+  the film.

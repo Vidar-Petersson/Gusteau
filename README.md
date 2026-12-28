@@ -12,6 +12,8 @@ As of December 2026 the whole chain works, from fetching offers to the weekly em
 on my Raspberry Pi and I use it every week. What might come next is in the
 [roadmap](#roadmap).
 
+The [demo page](https://vidar-petersson.github.io/Gusteau/) shows an example week.
+
 <!-- Add a picture here: a plan on the web page or the weekly email, e.g. docs/week.png -->
 
 ## Eval results
@@ -379,6 +381,14 @@ GUSTEAU_IMAGE=gusteau:test docker compose up -d
 tests/docker/update.sh gusteau:test      # install, update and roll back in a temporary folder
 ```
 
+### The demo page
+
+The [demo page](https://vidar-petersson.github.io/Gusteau/) is the folder `site/`, published
+by GitHub Pages when it changes on `main`. It is plain HTML with no build step; to see a
+change, run `uv run python -m http.server --directory site 8080` and open
+http://127.0.0.1:8080/.
+[Decision record 0012](docs/decisions/0012-demo-page.md) explains the choices.
+
 ## Data and terms
 
 The offer data comes from unofficial endpoints that ICA and Coop use for their own
@@ -397,7 +407,8 @@ personal use only. Fetched data is never committed to this repository or publish
 - [x] **M6** Weekly email and scheduled run on a Raspberry Pi
 - [x] Evals: compare models on example weeks
 - [x] Docker and automatic deployment
-- [ ] Later: a public demo page, getting ICA's offers without a click
+- [x] Public demo page
+- [ ] Later: getting ICA's offers without a click
 
 ## Licence
 

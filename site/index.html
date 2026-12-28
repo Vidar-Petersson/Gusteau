@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gusteau, an AI meal planner by Vidar Petersson</title>
-  <meta name="description" content="An AI agent that plans a week of food from supermarket offers. Claude picks the dishes; code checks the plan and adds up the prices.">
+  <meta name="description" content="An AI agent that plans my meals from the week's supermarket offers and emails me the recipes and a shopping list.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Gusteau, an AI meal planner by Vidar Petersson">
-  <meta property="og:description" content="An AI agent that plans a week of food from supermarket offers. Claude picks the dishes; code checks the plan and adds up the prices.">
+  <meta property="og:description" content="An AI agent that plans my meals from the week's supermarket offers and emails me the recipes and a shopping list.">
   <meta property="og:url" content="https://vidar-petersson.github.io/Gusteau/">
   <meta property="og:image" content="https://vidar-petersson.github.io/Gusteau/preview.png">
   <meta property="og:image:alt" content="A row of sliced vegetables below the words: An AI agent that plans my week from supermarket offers">
@@ -40,7 +40,7 @@
 <section class="hero">
   <div class="wrap">
     <h1>An AI agent that plans my week from supermarket offers</h1>
-    <p>Every Sunday it picks the recipes, writes a shopping list and emails me both. I built it to learn AI engineering, and I use it every week.</p>
+    <p>On Sundays it goes through the offers at my local ICA and Coop, plans my meals and lunchboxes, and emails me the recipes and a shopping list. I built it to learn AI engineering, and I use it every week.</p>
     <p class="links"><a class="button" href="https://github.com/Vidar-Petersson/Gusteau">Read the code</a> <a href="#week">See an example week</a></p>
   </div>
   <svg viewBox="0 -100 4092 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -61,20 +61,21 @@
 </section>
 
 <section class="wrap" aria-labelledby="how">
-  <h2 id="how">Claude picks the food, code checks it</h2>
+  <h2 id="how">How it works</h2>
+  <p>The model picks the meals and leaves the arithmetic to ordinary code.</p>
   <ol class="flow">
-    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/offers">Offers</a></h3><p>The week's offers from two supermarkets are saved in SQLite.</p></li>
-    <li class="agent"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/agent.py">Agent</a></h3><p>Claude plans the week around them and hands in the plan as a tool call. The loop is about 150 lines of Python with no framework, so I can follow and debug it.</p></li>
-    <li class="checks"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/check.py">Checks</a></h3><p>Code looks for missed meals, food I avoid and too little energy. A plan with problems is <a href="#refused">sent back</a>.</p></li>
-    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/costing.py">Costing</a></h3><p>Code works out packages, deals and totals. The model does no arithmetic.</p></li>
-    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/mail">Email</a></h3><p>A Raspberry Pi at home runs it all and mails me the plan.</p></li>
+    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/offers">Offers</a></h3><p>One adapter per store turns its offers into a common format and saves them in SQLite.</p></li>
+    <li class="agent"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/agent.py">Agent</a></h3><p>Claude plans the week from the offers, what is in season, my pantry and my preferences, and hands in the plan as a tool call. The loop is only about 150 lines. Without a framework I can see how it works and debug it.</p></li>
+    <li class="checks"><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/check.py">Checks</a></h3><p>Code makes sure that every meal is covered, nothing I avoid got in, no food waits too long in the fridge and there is enough to eat. If something is wrong, the plan is <a href="#refused">sent back</a>.</p></li>
+    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/src/gusteau/planner/costing.py">Costing</a></h3><p>Code works out how many packages to buy, which deals apply and what it all costs.</p></li>
+    <li><h3><a href="https://github.com/Vidar-Petersson/Gusteau/tree/main/src/gusteau/mail">Email</a></h3><p>My Raspberry Pi at home runs all of this and mails me the plan.</p></li>
   </ol>
 </section>
 
 <section class="band" aria-labelledby="refused">
   <div class="wrap">
     <h2 id="refused">A plan that was sent back</h2>
-    <p>The first plan for the <a href="#week">example week</a> followed the rules but had only two thirds of the energy asked for. Claude got this message from the code:</p>
+    <p>This is what the code answered when Claude handed in its first plan for the <a href="#week">example week</a>:</p>
     <blockquote>The plan follows the rules but has too little food: about 1832 kcal per person and day, and the goal is 2800. The week needs about 53% more. Make the portions larger and add filling sides, such as potatoes, rice, pasta or bread, mostly where a portion is small.</blockquote>
     <div class="split">
       <dl class="bars">
@@ -82,18 +83,18 @@
         <div><dt>Second plan</dt><dd style="--w:92.6%">2,591 kcal</dd></div>
         <div class="goal"><dt>Goal</dt><dd style="--w:100%">2,800 kcal a day</dd></div>
       </dl>
-      <p>The second plan was accepted. Both answers together took 68 seconds and cost about one US cent. Claude took the advice literally: a portion of tacos went from about 940 to 1,640 kcal.</p>
+      <p>The second plan was accepted, though Claude took the advice literally and raised a portion of tacos from about 940 to 1,640 kcal. The two answers took 68 seconds together and cost about one US cent.</p>
     </div>
   </div>
 </section>
 
 <section class="wrap" aria-labelledby="models">
-  <h2 id="models">Is a cheap model good enough?</h2>
+  <h2 id="models">Comparing models</h2>
   <div class="split">
     <div>
-      <p>To find out, each Claude model planned the same six example weeks three times. The small local model only got one plan.</p>
-      <p>Five of Haiku's first answers were cut off by an output limit that was set too low, and nothing checked that a week held enough food. With a higher limit and that check, Haiku does the job at an eighth of Sonnet's price, so it plans my weeks.</p>
-      <p>Six invented weeks can only show large differences. The <a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/docs/eval-results.md">full results</a> have every week.</p>
+      <p>I wanted to know whether a cheap model is good enough, so each Claude model planned the same six example weeks three times. The small local model only got one plan.</p>
+      <p>Five of Haiku's first answers were cut off by an output limit that was set too low, and nothing checked that a week held enough food. With a higher limit and a check in code, Haiku does the job at an eighth of Sonnet's price, so it plans my weeks.</p>
+      <p>The weeks are made up and there are only six of them, so only large differences show. The <a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/docs/eval-results.md">full report</a> has every week.</p>
     </div>
     <table>
       <thead><tr><th scope="col">Model</th><th scope="col">Plans accepted</th><th scope="col">Cost per plan</th></tr></thead>
@@ -109,7 +110,7 @@
 
 <section class="wrap" aria-labelledby="week">
   <h2 id="week">An example week</h2>
-  <p>One person who needs 2,800 kcal a day, eats no nuts or seafood, and wants dinners to reheat on Tuesday and Thursday. Claude Haiku had 41 invented offers to choose from, because I don't publish the stores' data. Each slice is a meal, coloured by dish.</p>
+  <p>This week is for one person who needs 2,800 kcal a day, eats no nuts or seafood and wants dinners that only need reheating on Tuesday and Thursday. Claude Haiku had 41 offers to choose from. They are made up, since I don't publish the stores' data. Each slice is a meal, coloured by dish.</p>
   <ol class="strip">
     <li data-meals="porridge chicken chicken">
       <svg viewBox="-100 -100 384 200" aria-hidden="true">
@@ -313,7 +314,7 @@
         <ul class="list">
         <li><span>150 g yellow onion <small>regular price, not in the total</small></span></li>
       </ul>
-        <p>About the garlic: Claude asked for "3 garlic" and "2 garlic". It most likely meant cloves, but the code read bulbs, so six of them ended up on the list.</p>
+        <p>Six bulbs of garlic is a mistake. Claude wrote "3 garlic" and "2 garlic", most likely meaning cloves, and the code read it as bulbs.</p>
       </div>
     </div>
   </details>
@@ -335,8 +336,8 @@
       <p><a href="https://github.com/Vidar-Petersson">GitHub</a> <a href="https://www.linkedin.com/in/vidar-petersson/">LinkedIn</a></p>
     </div>
     <div class="small">
-      <p>Claude Haiku wrote the example week in Swedish on 23 December 2026. This is a translation. The energy figures come from the Swedish Food Agency's food database, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-      <p>The name is a nod to the chef in Ratatouille. The project has no connection to the film, ICA or Coop.</p>
+      <p>Claude Haiku wrote the example week in Swedish on 23 December 2026, and this is a translation. The energy figures come from the Swedish Food Agency's food database, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Gusteau is named after the chef in Ratatouille, but the project has no connection to the film, ICA or Coop.</p>
     </div>
   </div>
 </footer>

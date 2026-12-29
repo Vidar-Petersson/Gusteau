@@ -32,8 +32,10 @@ DEFAULT_HOST = "http://localhost:11434"
 DEFAULT_CONTEXT_TOKENS = 32_768
 """Ollama's own default is a few thousand tokens and it drops older text without
 warning, which a week of offers would overflow."""
-TIMEOUT_SECONDS = 1_800.0
-"""On a laptop without a graphics card, a long answer can take many minutes."""
+TIMEOUT_SECONDS = 7_200.0
+"""Long enough for an answer as long as ``num_predict`` allows. A 9B model on a laptop
+without a graphics card writes some 3 tokens a second, which makes 16,000 tokens an hour
+and a half."""
 
 
 def tool_spec(tool: Tool[Any]) -> dict[str, Any]:

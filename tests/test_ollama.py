@@ -222,6 +222,14 @@ def test_invalid_json_in_a_successful_answer_is_an_llm_error(body: bytes) -> Non
         mock_model(handler).complete(system="", messages=[UserMessage("Hi")])
 
 
+def test_an_answer_that_never_comes_is_an_llm_error() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    with pytest.raises(LLMError, match="more than 120 minutes"):
+        mock_model(handler).complete(system="", messages=[UserMessage("Hi")])
+
+
 def test_ollama_not_running() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("connection refused", request=request)

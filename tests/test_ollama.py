@@ -226,7 +226,7 @@ def test_an_answer_that_never_comes_is_an_llm_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("timed out", request=request)
 
-    with pytest.raises(LLMError, match="more than 120 minutes"):
+    with pytest.raises(LLMError, match="more than 12 hours"):
         mock_model(handler).complete(system="", messages=[UserMessage("Hi")])
 
 

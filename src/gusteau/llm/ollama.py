@@ -32,10 +32,9 @@ DEFAULT_HOST = "http://localhost:11434"
 DEFAULT_CONTEXT_TOKENS = 32_768
 """Ollama's own default is a few thousand tokens and it drops older text without
 warning, which a week of offers would overflow."""
-TIMEOUT_SECONDS = 7_200.0
-"""Long enough for an answer as long as ``num_predict`` allows. A 9B model on a laptop
-without a graphics card writes some 3 tokens a second, which makes 16,000 tokens an hour
-and a half."""
+TIMEOUT_SECONDS = 43_200.0
+"""Twelve hours: ``num_predict`` should end a long answer, not the clock. A 9B model on a
+laptop without a graphics card may need an hour and a half for 16,000 tokens."""
 
 
 def tool_spec(tool: Tool[Any]) -> dict[str, Any]:
@@ -207,7 +206,7 @@ class OllamaModel:
             ) from error
         except httpx.TimeoutException as error:
             raise LLMError(
-                f"Ollama took more than {TIMEOUT_SECONDS / 60:.0f} minutes to answer. "
+                f"Ollama took more than {TIMEOUT_SECONDS / 3600:.0f} hours to answer. "
                 "Try a smaller model."
             ) from error
         except httpx.HTTPError as error:

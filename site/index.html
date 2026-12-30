@@ -92,8 +92,9 @@
   <h2 id="models">Comparing models</h2>
   <div class="split">
     <div>
-      <p>I wanted to know whether a cheap model is good enough, so each Claude model planned the same six example weeks three times. The two small local models only got one plan each.</p>
+      <p>I wanted to know whether a cheap model is good enough, so each Claude model planned the same six example weeks three times. The two small local models only got one of the weeks.</p>
       <p>Five of Haiku's first answers were cut off by an output limit that was set too low, and nothing checked that a week held enough food. With a higher limit and a check in code, Haiku does the job at an eighth of Sonnet's price, so it plans my weeks.</p>
+      <p>The larger local model couldn't plan a whole week in one answer. When it gets to plan <a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/docs/decisions/0014-planning-in-steps.md">in steps</a>, one recipe at a time, it manages in 28 minutes on my laptop, though its food cost a third more than Haiku's for the same week.</p>
       <p>The weeks are made up and there are only six of them, so only large differences show. The <a href="https://github.com/Vidar-Petersson/Gusteau/blob/main/docs/eval-results.md">full report</a> has every week.</p>
     </div>
     <table>
@@ -104,6 +105,7 @@
         <tr><th scope="row">Sonnet 5.6</th><td>18 of 18</td><td>$0.081</td></tr>
         <tr><th scope="row">qwen3.5:4b, run locally</th><td>0 of 1</td><td>free</td></tr>
         <tr><th scope="row">qwen3.5:9b, run locally</th><td>0 of 1</td><td>free</td></tr>
+        <tr><th scope="row">qwen3.5:9b, planning in steps</th><td>1 of 1</td><td>free</td></tr>
       </tbody>
     </table>
   </div>

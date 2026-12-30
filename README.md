@@ -19,7 +19,7 @@ The [demo page](https://vidar-petersson.github.io/Gusteau/) shows an example wee
 ## Eval results
 
 I wanted to know whether a cheap model is good enough, so each Claude model planned the same
-six example weeks three times. The two small local models only got one plan each.
+six example weeks three times. The two small local models only got one of the weeks.
 
 | Model | Accepted plans | API cost per plan |
 | --- | --- | --- |
@@ -28,12 +28,19 @@ six example weeks three times. The two small local models only got one plan each
 | Claude Sonnet 5.6 | 18/18 | $0.081 |
 | qwen3.5:4b (Ollama) | 0/1 | - |
 | qwen3.5:9b (Ollama) | 0/1 | - |
+| qwen3.5:9b (Ollama), planning in steps | 1/1 | - |
 
 Five of Haiku's first answers were cut off by an output limit that was set too low, and nothing
 checked that a week held enough food. With a higher limit and a check in code, Haiku does the
-job at an eighth of Sonnet's price, so it is the default. The weeks are made up and there are
-only six of them, so only large differences show. The [full report](docs/eval-results.md) has
-every week, and [Comparing models](#comparing-models) shows how to run the evals.
+job at an eighth of Sonnet's price, so it is the default.
+
+The larger local model could not plan a whole week in one answer. When it gets to plan
+[in steps](docs/decisions/0014-planning-in-steps.md), one recipe at a time, it manages in 28
+minutes on a laptop, though its food cost a third more than Haiku's for the same week.
+
+The weeks are made up and there are only six of them, so only large differences show. The
+[full report](docs/eval-results.md) has every week, and [Comparing models](#comparing-models)
+shows how to run the evals.
 
 ## How it works
 
@@ -285,8 +292,9 @@ and how varied it is. The judge scores the rest, and your own scores show how fa
 it. Decision records [0008](docs/decisions/0008-evals.md) and
 [0010](docs/decisions/0010-judge.md) explain the choices and their limits.
 
-The detailed results from December 2026, with three plans per week (one plan in all for each
-local model):
+The detailed results from December 2026, with three plans per week. The local models only
+planned `march-one-store`, once per row, so don't compare their energy and food cost with the
+averages of the others:
 
 | Model | Accepted | Cut off | Seconds | API cost per plan | kcal/person/day | Food, kr/1,000 kcal |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -295,6 +303,7 @@ local model):
 | Claude Sonnet 5.6 | 18/18 | 0 | 48 ± 2 | $0.081 | 2082 ± 45 | 35 ± 1 |
 | qwen3.5:4b (Ollama) | 0/1 | 0 | 2056 | - | - | - |
 | qwen3.5:9b (Ollama) | 0/1 | 0 | 7227 | - | - | - |
+| qwen3.5:9b (Ollama), in steps | 1/1 | 0 | 1661 | - | 2361 | 50 |
 
 - Five of Haiku's first answers, most of them thinking, were longer than the planner's limit
   of 16,000 tokens. With 32,000 every plan was accepted, though often not at the first
@@ -308,9 +317,12 @@ local model):
 - The local models ran on a laptop without a graphics card. `qwen3.5:4b` did not manage a plan
   in the right format in five attempts. `qwen3.5:9b` did in four of five, but every plan broke
   at least nine rules, mostly by planning two dishes for the same meal, and sending the
-  problems back did not help. It took two hours. Asked for the week
-  [in steps](docs/decisions/0014-planning-in-steps.md), it has since had plans accepted in
-  about half an hour, but those were trial runs on another computer and are not in the table.
+  problems back did not help. It took two hours.
+- Asked for the same week [in steps](docs/decisions/0014-planning-in-steps.md), `qwen3.5:9b`
+  had a plan accepted in 28 minutes. It reached 98 % of the energy goal, and only one recipe
+  had to be written again. The food cost about 117 kr a day, against 88 for Haiku and 86 for
+  Sonnet in that week. It is a single plan, so it shows that the model can do it, not how
+  often.
 
 The food table behind the energy figures is rough, so don't read anything into small
 differences here either. The [full report](docs/eval-results.md) has every week.

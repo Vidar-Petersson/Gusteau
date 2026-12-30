@@ -56,8 +56,9 @@ flowchart LR
 2. An LLM agent gets the week's offers, the seasonal table, my pantry and preferences in
    its prompt, and hands back a plan by calling a final `submit_plan` tool. Code checks
    the plan against a Pydantic schema and a set of rules (every meal covered, enough
-   portions, how long food may wait in the fridge, cooking time, foods I avoid), and
-   any problems go back to the agent to fix.
+   portions, how long food may wait in the fridge, cooking time, foods I avoid). It
+   corrects small slips itself, such as grams of something sold by the piece, and any
+   other problems go back to the agent to fix.
 3. The model picks the meals and leaves the arithmetic to ordinary code, which calculates
    prices, totals and the per-store shopping list from the offer data. The same plan always
    gives the same numbers, and they can be tested.

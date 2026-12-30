@@ -73,9 +73,7 @@ def _current_runs(settings: Settings, cases: list[Case]) -> list[Run]:
     runs = [run for run in read_lines(_runs_file(settings), Run) if run.case in names]
     kept = [run for run in runs if is_current(run, names[run.case])]
     if old := len(runs) - len(kept):
-        typer.echo(
-            f"Left out {old} runs made with an older prompt, week or output limit.", err=True
-        )
+        typer.echo(f"Left out {old} runs made with an older prompt, week or planner.", err=True)
     if not kept:
         typer.echo("No results yet: `gusteau eval run`.", err=True)
         raise typer.Exit(1)

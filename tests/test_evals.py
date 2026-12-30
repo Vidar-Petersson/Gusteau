@@ -154,6 +154,21 @@ def test_a_run_keeps_the_plan_and_what_each_round_used(case: Case) -> None:
     assert "friday dinner" in run.rounds[0].problems[0]
     assert run.rounds[0].prompt_tokens == 100
     assert run.cost_usd == 0
+    assert run.rounds[0].submitted == (bad_plan(case).model_dump(mode="json"),)
+    assert not run.rounds[1].submitted, "the plan is already in the run"
+
+
+def test_a_slip_that_code_corrects_is_noted_but_is_no_problem(case: Case) -> None:
+    plan = good_plan(case)
+    twice = [plan.dishes[0], *(d.model_copy(update={"name": "Soppa"}) for d in plan.dishes[1:3])]
+    slip = plan.model_copy(update={"dishes": [*twice, *plan.dishes[3:]]})
+    run = run_case(FakeModel([submit(slip)]), case, repeat=1, label="fake:a")
+    [only] = run.rounds
+    assert (only.problems, only.fixes) == ((), ("Another dish called Soppa is now Soppa (2).",))
+    assert run.plan is not None
+    assert run.plan.dishes[2].name == "Soppa (2)"
+    report = make_report([run], [], [], {case.name: case}, load_foods())
+    assert "| 0.0 | 1.0 |" in report
 
 
 @pytest.mark.parametrize(
@@ -205,6 +220,20 @@ def test_only_plans_the_energy_check_would_send_back_are_made_again() -> None:
     assert is_current(before.model_copy(update={"energy_checked": True}), week)
     no_goal = load_cases()["december-two-stores"]
     assert is_current(a_run(no_goal, "fake:a", 1), no_goal)
+
+
+def test_only_answers_sent_back_for_slips_alone_are_made_again(case: Case) -> None:
+    fine = a_run(case, "fake:a", 1)
+    slip = "Gröt makes 1 portions, but 7 meals for 1 people need 7."
+
+    def before(*problems: str) -> Run:
+        sent_back = fine.rounds[0].model_copy(update={"problems": problems})
+        return fine.model_copy(update={"rounds": (sent_back, *fine.rounds)})
+
+    assert is_current(fine, case)
+    assert not is_current(before(slip), case)
+    assert is_current(before(slip, "Nothing is planned for friday dinner."), case)
+    assert is_current(before(slip).model_copy(update={"tidied": True}), case)
 
 
 def test_a_reminder_about_energy_is_a_problem_in_its_round() -> None:

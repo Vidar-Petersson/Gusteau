@@ -10,6 +10,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -35,6 +36,11 @@ class Round(BaseModel):
 
     problems: tuple[str, ...]
     """What was wrong with it, as the planner told the model. Empty if it was accepted."""
+    fixes: tuple[str, ...] = ()
+    """Small slips that code corrected before it looked for problems."""
+    submitted: tuple[dict[str, Any], ...] = ()
+    """What the model handed in, as it wrote it, if that was sent back. Without it nobody can
+    see afterwards what a weak model struggles with."""
     prompt_tokens: int
     output_tokens: int
     seconds: float
@@ -60,6 +66,8 @@ class Run(BaseModel):
     """The planner's output limit. The default is what it was before it was saved here."""
     energy_checked: bool = False
     """Whether the planner compared the plan with the energy goal. It did not at first."""
+    tidied: bool = False
+    """Whether code corrected small slips. It did not at first."""
     rounds: tuple[Round, ...]
     plan: WeekPlan | None
 

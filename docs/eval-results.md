@@ -1,8 +1,8 @@
-# Eval results, 23 December 2026
+# Eval results, December 2026
 
 The output of `gusteau eval report` for the made-up example weeks in
 `src/gusteau/evals/cases/`: three plans per week with each Claude model at its default
-effort, and one plan with the local model. Prices and nutrition are estimates for comparing
+effort, and one plan with each local model. Prices and nutrition are estimates for comparing
 models; [decision record 0008](decisions/0008-evals.md) explains how they are made. The
 margins show how much an average would move if the same weeks were run again, not how
 other weeks would turn out. The week `october-vegetarian` has no breakfasts, so its energy
@@ -13,8 +13,11 @@ is for two meals a day.
 The first run led to a higher output limit and
 [a check of the energy](decisions/0009-energy-goal.md). Of Haiku's 18 plans, only the nine
 that these changes could have altered were made again: five that had been cut off and four
-with too little food. The other nine, and the plans of the other models, are from the first
-run.
+with too little food. The other nine, and the plans of Sonnet and `qwen3.5:4b`, are from the
+first run on 23 December. `qwen3.5:9b` was added on 30 December.
+
+`qwen3.5:9b` wrote between 3 and 4 tokens a second on a laptop without a graphics card. Its
+first answer had the wrong format. The next four broke 10, 18, 9 and 10 rules.
 
 ### Following the rules
 
@@ -23,6 +26,7 @@ run.
 | `claude:claude-haiku-5-5` | 6 | 18/18 (82% to 100%) | 10/18 (34% to 75%) | 0 | 0.4 ± 0.2 | 76 ± 8 | $0.0097 ± 0.0013 |
 | `claude:claude-sonnet-5-6` | 6 | 18/18 (82% to 100%) | 18/18 (82% to 100%) | 0 | 0.0 ± 0.0 | 48 ± 2 | $0.0809 ± 0.0049 |
 | `ollama:qwen3.5:4b` | 1 | 0/1 (0% to 79%) | 0/1 (0% to 79%) | 0 | 1.0 | 2056 | $0.0000 |
+| `ollama:qwen3.5:9b` | 1 | 0/1 (0% to 79%) | 0/1 (0% to 79%) | 0 | 1.0 | 7227 | $0.0000 |
 
 Cut off: the answer did not fit in the planner's limit of 32,000 tokens. Its rule breaks are not known and not counted.
 
@@ -46,6 +50,7 @@ Cut off: the answer did not fit in the planner's limit of 32,000 tokens. Its rul
 | march-one-store | `claude:claude-haiku-5-5` | 3/3 | 88 ± 7 | 2201 ± 52 (goal 2400) | 138 ± 9 (goal 120) | 5 ± 2 |
 | march-one-store | `claude:claude-sonnet-5-6` | 3/3 | 86 ± 10 | 2679 ± 156 (goal 2400) | 161 ± 11 (goal 120) | 4 ± 1 |
 | march-one-store | `ollama:qwen3.5:4b` | 0/1 | - | - (goal 2400) | - (goal 120) | - |
+| march-one-store | `ollama:qwen3.5:9b` | 0/1 | - | - (goal 2400) | - (goal 120) | - |
 | october-vegetarian | `claude:claude-haiku-5-5` | 3/3 | 54 ± 8 | 1275 ± 103 | 56 ± 13 (goal 60) | 8 ± 1 |
 | october-vegetarian | `claude:claude-sonnet-5-6` | 3/3 | 58 ± 6 | 1563 ± 51 | 77 ± 1 (goal 60) | 8 ± 1 |
 | september-avoid-and-goals | `claude:claude-haiku-5-5` | 3/3 | 92 ± 15 | 2520 ± 70 (goal 2800) | 148 ± 20 (goal 150) | 4 ± 1 |

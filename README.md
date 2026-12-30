@@ -19,7 +19,7 @@ The [demo page](https://vidar-petersson.github.io/Gusteau/) shows an example wee
 ## Eval results
 
 I wanted to know whether a cheap model is good enough, so each Claude model planned the same
-six example weeks three times. The small local model only got one plan.
+six example weeks three times. The two small local models only got one plan each.
 
 | Model | Accepted plans | API cost per plan |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ six example weeks three times. The small local model only got one plan.
 | Claude Haiku 5.5, after two changes | 18/18 | $0.010 |
 | Claude Sonnet 5.6 | 18/18 | $0.081 |
 | qwen3.5:4b (Ollama) | 0/1 | - |
+| qwen3.5:9b (Ollama) | 0/1 | - |
 
 Five of Haiku's first answers were cut off by an output limit that was set too low, and nothing
 checked that a week held enough food. With a higher limit and a check in code, Haiku does the
@@ -190,10 +191,11 @@ uv run gusteau llm demo --backend ollama
 ```
 
 `qwen3.5:4b` (about 4 GB) runs on a laptop without a graphics card, slowly; `qwen3.5:9b`
-is better and needs more memory. Set `GUSTEAU_LLM_BACKEND=ollama` to make the local model
-the default, `GUSTEAU_OLLAMA_MODEL` to choose another one, and `GUSTEAU_OLLAMA_HOST` if
-Ollama runs on another computer on your network. A Raspberry Pi is too small for a useful
-local model, so it uses Claude.
+(6.6 GB) is better but slower still, and neither managed to plan a week in the
+[evals](#comparing-models). Set `GUSTEAU_LLM_BACKEND=ollama` to make the local model the
+default, `GUSTEAU_OLLAMA_MODEL` to choose another one, and `GUSTEAU_OLLAMA_HOST` if Ollama
+runs on another computer on your network. A Raspberry Pi is too small for a useful local
+model, so it uses Claude.
 
 ### Planning a week
 
@@ -259,7 +261,7 @@ The evals run the planner on six made-up weeks and compare how well different mo
 uv run gusteau eval cases                            # the example weeks
 uv run gusteau eval run                              # each week 3 times with the default model
 uv run gusteau eval run --model claude-sonnet-5-6    # the same with another model
-uv run gusteau eval run --backend ollama --repeats 1 --case march-one-store
+uv run gusteau eval run --backend ollama --model qwen3.5:9b --repeats 1 --case march-one-store
 uv run gusteau eval grade                            # score 20 plans yourself, blind
 uv run gusteau eval judge                            # Claude Opus scores every accepted plan
 uv run gusteau eval report > report.md               # the comparison as Markdown tables
@@ -275,7 +277,7 @@ and how varied it is. The judge scores the rest, and your own scores show how fa
 it. Decision records [0008](docs/decisions/0008-evals.md) and
 [0010](docs/decisions/0010-judge.md) explain the choices and their limits.
 
-The detailed results from 23 December 2026, with three plans per week (one plan in all for the
+The detailed results from December 2026, with three plans per week (one plan in all for each
 local model):
 
 | Model | Accepted | Cut off | Seconds | API cost per plan | kcal/person/day | Food, kr/1,000 kcal |
@@ -284,6 +286,7 @@ local model):
 | Claude Haiku 5.5, before the changes | 13/18 | 5 | 67 ± 6 | $0.008 | 1562 ± 101 | 42 ± 3 |
 | Claude Sonnet 5.6 | 18/18 | 0 | 48 ± 2 | $0.081 | 2082 ± 45 | 35 ± 1 |
 | qwen3.5:4b (Ollama) | 0/1 | 0 | 2056 | - | - | - |
+| qwen3.5:9b (Ollama) | 0/1 | 0 | 7227 | - | - | - |
 
 - Five of Haiku's first answers, most of them thinking, were longer than the planner's limit
   of 16,000 tokens. With 32,000 every plan was accepted, though often not at the first
@@ -294,7 +297,10 @@ local model):
   nine tenths. Sonnet lands about a tenth above the goal without help. In the weeks without a
   goal nothing is checked, and in three of those four Haiku still plans less than Sonnet.
 - Sonnet costs about eight times as much, which for one plan a week is about 4 dollars a year.
-- The small local model did not manage a plan in the right format in five attempts.
+- The local models ran on a laptop without a graphics card. `qwen3.5:4b` did not manage a plan
+  in the right format in five attempts. `qwen3.5:9b` did in four of five, but every plan broke
+  at least nine rules, mostly by planning two dishes for the same meal, and sending the
+  problems back did not help. It took two hours.
 
 The food table behind the energy figures is rough, so don't read anything into small
 differences here either. The [full report](docs/eval-results.md) has every week.

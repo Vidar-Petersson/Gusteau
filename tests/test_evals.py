@@ -438,6 +438,8 @@ def test_a_plan_is_priced_and_its_nutrition_added_up() -> None:
     assert result.kcal * 7 == pytest.approx(Decimal(400))  # 800 g, 100 kcal per 100 g, half
     assert result.protein * 7 == pytest.approx(Decimal(40))
     assert (result.dishes, result.offers) == (1, 1)
+    again = stew.model_copy(update={"name": "Gryta (2)"})
+    assert measure(WeekPlan(summary="", dishes=[stew, again]), ctx, FOODS).dishes == 1
     assert result.recognised == Decimal("0.75")
     assert unknown_ingredients(WeekPlan(summary="", dishes=[stew]), ctx, FOODS) == ["Saffran"]
 

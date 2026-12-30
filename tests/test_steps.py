@@ -149,6 +149,25 @@ def test_one_recipe_is_enough_for_a_dish_that_is_cooked_twice() -> None:
     assert [i.amount for i in second.ingredients] == [100, 200]
 
 
+def test_a_tablespoon_of_salt_per_portion_becomes_a_pinch() -> None:
+    ctx, attempts = context(), list[Attempt]()
+    seasoned = [
+        {"ingredient": "Potatis", "source": "buy", "total": 1500, "unit": "g"},
+        {"ingredient": "Salt", "source": "pantry", "total": 4, "unit": "msk"},
+        {"ingredient": "Svartpeppar", "source": "buy", "total": 2, "unit": "tsk"},
+    ]
+    porridge, _, *rest = recipes()
+    stew = recipe("Kycklinggryta", ingredients=seasoned)
+    fake = FakeModel([menu(), week(ctx), porridge, stew, *rest])
+    plan, _ = run(fake, ctx, attempts)
+    _, salt, pepper = plan.dishes[1].ingredients
+    assert (salt.amount, salt.unit) == (4, "krm")
+    assert (pepper.amount, pepper.unit) == (2, "tsk")
+    assert attempts[3].fixes == (
+        "Kycklinggryta: 4 msk of Salt is too much for 4 portions, so it is 4 krm.",
+    )
+
+
 def test_a_thin_recipe_is_sent_back_and_the_best_one_kept() -> None:
     ctx = context(Preferences(kcal_per_day=2400))
     _, *rest = recipes(times=2)

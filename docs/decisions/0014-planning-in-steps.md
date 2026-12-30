@@ -75,15 +75,20 @@ answers held to a JSON schema in reserve for the same reason.
 
 - `qwen3.5:9b` can plan a week. Asked for the whole week, it had given five answers in two
   hours on a laptop, and all were rejected. In steps, plans for the same example week
-  (`march-one-store`) were accepted after 24 and 34 minutes. These were trial runs while
-  the questions were being worked out, on a cloud computer with four processor cores that
-  writes about as fast as the laptop. The eval figures in the README wait for proper runs.
+  (`march-one-store`) were accepted after 24 and 34 minutes, and one for two people without
+  a freezer (`june-two-no-freezer`) after 32. These were trial runs while the questions were
+  being worked out, on a cloud computer with four processor cores that writes about as fast
+  as the laptop. The eval figures in the README wait for proper runs.
 - The mistakes it still makes are small and local: a portion that is too small, or grams of
   something sold by the piece. Each costs one new recipe, two or three minutes.
-- The plan of the second run reaches 97 % of its energy goal, with 119 g of protein of the
-  120 wanted. Its food costs about 109 kr a day by the evals' estimate, against 88 for Haiku.
-- The food is plain, and now and then odd: the same plan serves banana with a chickpea stew.
-  Code cannot tell, so such a plan passes. The judge in the evals (0010) may.
+- The second plan for `march-one-store` reaches 97 % of its energy goal, with 119 g of
+  protein of the 120 wanted. Its food costs about 109 kr a day by the evals' estimate,
+  against 88 for Haiku.
+- Without an energy goal it plans too little food, as Haiku does (0009): about 1,100 kcal a
+  day in the week without a freezer.
+- Three of the nine recipes in that week had half a tablespoon of salt or more per portion.
+  Code now makes that a pinch. Other amounts that are wrong but possible still pass.
+- The food is plain, and now and then odd: one plan serves banana with a chickpea stew. Code cannot tell, so such a plan passes. The judge in the evals (0010) may.
 - A main dish is for both lunch and dinner, and a breakfast only for breakfast. That is
   simpler than the whole-week prompt, where a dish may cover any meals.
 - There are two ways to plan to keep working. They share the description of the week and the

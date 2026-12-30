@@ -2,11 +2,11 @@
 
 The output of `gusteau eval report` for the made-up example weeks in
 `src/gusteau/evals/cases/`: three plans per week with each Claude model at its default
-effort, and one plan with each local model. Prices and nutrition are estimates for comparing
-models; [decision record 0008](decisions/0008-evals.md) explains how they are made. The
-margins show how much an average would move if the same weeks were run again, not how
-other weeks would turn out. The week `october-vegetarian` has no breakfasts, so its energy
-is for two meals a day.
+effort, and one of the weeks with the local models. Prices and nutrition are estimates for
+comparing models; [decision record 0008](decisions/0008-evals.md) explains how they are
+made. The margins show how much an average would move if the same weeks were run again, not
+how other weeks would turn out. The week `october-vegetarian` has no breakfasts, so its
+energy is for two meals a day.
 
 ## After the changes
 
@@ -19,6 +19,16 @@ first run on 23 December. `qwen3.5:9b` was added on 30 December.
 `qwen3.5:9b` wrote between 3 and 4 tokens a second on a laptop without a graphics card. Its
 first answer had the wrong format. The next four broke 10, 18, 9 and 10 rules.
 
+The rows marked "in steps" are from the same laptop and day, after the planner learnt to ask a
+local model for [one part of the week at a time](decisions/0014-planning-in-steps.md). The plan
+took ten answers: one for the dishes, one for the week and eight for the seven recipes, since
+one had too little food in a portion and was sent back. Code corrected six small slips, all of
+them ingredients that the model wrongly believed were in the pantry.
+
+A report made today leaves out two of Haiku's plans. They were sent back for slips that
+[code now corrects](decisions/0013-small-slips.md), so they would be made differently today.
+They are still in the tables below.
+
 ### Following the rules
 
 | Model | Weeks | Accepted | Accepted at once | Cut off | Rule breaks in first answer | Seconds | API cost per plan |
@@ -27,6 +37,7 @@ first answer had the wrong format. The next four broke 10, 18, 9 and 10 rules.
 | `claude:claude-sonnet-5-6` | 6 | 18/18 (82% to 100%) | 18/18 (82% to 100%) | 0 | 0.0 ± 0.0 | 48 ± 2 | $0.0809 ± 0.0049 |
 | `ollama:qwen3.5:4b` | 1 | 0/1 (0% to 79%) | 0/1 (0% to 79%) | 0 | 1.0 | 2056 | $0.0000 |
 | `ollama:qwen3.5:9b` | 1 | 0/1 (0% to 79%) | 0/1 (0% to 79%) | 0 | 1.0 | 7227 | $0.0000 |
+| `ollama:qwen3.5:9b (in steps)` | 1 | 1/1 (21% to 100%) | 0/1 (0% to 79%) | 0 | 1.0 | 1661 | $0.0000 |
 
 Cut off: the answer did not fit in the planner's limit of 32,000 tokens. Its rule breaks are not known and not counted.
 
@@ -36,6 +47,9 @@ Cut off: the answer did not fit in the planner's limit of 32,000 tokens. Its rul
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `claude:claude-haiku-5-5` | 18 | 72 ± 4 | 1753 ± 65 | 41 ± 2 | 100 ± 5 | 6 ± 0 | 19 ± 1 | 100 ± 0 % |
 | `claude:claude-sonnet-5-6` | 18 | 71 ± 3 | 2082 ± 45 | 35 ± 1 | 115 ± 3 | 6 ± 0 | 22 ± 1 | 100 ± 1 % |
+| `ollama:qwen3.5:9b (in steps)` | 1 | 117 | 2361 | 50 | 131 | 5 | 21 | 100 % |
+
+The models do not have accepted plans for the same weeks, so these averages are not comparable. Compare week by week in the last table, or choose common weeks with `--case`.
 
 ### Week by week
 
@@ -51,6 +65,7 @@ Cut off: the answer did not fit in the planner's limit of 32,000 tokens. Its rul
 | march-one-store | `claude:claude-sonnet-5-6` | 3/3 | 86 ± 10 | 2679 ± 156 (goal 2400) | 161 ± 11 (goal 120) | 4 ± 1 |
 | march-one-store | `ollama:qwen3.5:4b` | 0/1 | - | - (goal 2400) | - (goal 120) | - |
 | march-one-store | `ollama:qwen3.5:9b` | 0/1 | - | - (goal 2400) | - (goal 120) | - |
+| march-one-store | `ollama:qwen3.5:9b (in steps)` | 1/1 | 117 | 2361 (goal 2400) | 131 (goal 120) | 5 |
 | october-vegetarian | `claude:claude-haiku-5-5` | 3/3 | 54 ± 8 | 1275 ± 103 | 56 ± 13 (goal 60) | 8 ± 1 |
 | october-vegetarian | `claude:claude-sonnet-5-6` | 3/3 | 58 ± 6 | 1563 ± 51 | 77 ± 1 (goal 60) | 8 ± 1 |
 | september-avoid-and-goals | `claude:claude-haiku-5-5` | 3/3 | 92 ± 15 | 2520 ± 70 (goal 2800) | 148 ± 20 (goal 150) | 4 ± 1 |

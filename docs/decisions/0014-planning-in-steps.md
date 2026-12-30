@@ -78,12 +78,14 @@ answers held to a JSON schema in reserve for the same reason.
   (`march-one-store`) were accepted after 24 and 34 minutes, and one for two people without
   a freezer (`june-two-no-freezer`) after 32. These were trial runs while the questions were
   being worked out, on a cloud computer with four processor cores that writes about as fast
-  as the laptop. The eval figures in the README wait for proper runs.
+  as the laptop. The first proper run, on the laptop, was accepted after 28 minutes and is in
+  the [eval results](../eval-results.md).
 - The mistakes it still makes are small and local: a portion that is too small, or grams of
   something sold by the piece. Each costs one new recipe, two or three minutes.
 - The second plan for `march-one-store` reaches 97 % of its energy goal, with 119 g of
-  protein of the 120 wanted. Its food costs about 109 kr a day by the evals' estimate,
-  against 88 for Haiku.
+  protein of the 120 wanted. Its food costs about 109 kr a day by the evals' estimate, and
+  that of the plan from the laptop 117, against 88 for Haiku. The model sees the prices of the
+  offers but is never told what a dish comes to.
 - Without an energy goal it plans too little food, as Haiku does (0009): about 1,100 kcal a
   day in the week without a freezer.
 - Three of the nine recipes in that week had half a tablespoon of salt or more per portion.

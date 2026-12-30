@@ -208,7 +208,7 @@ class ClaudeModel:
             if "authentication method" not in str(error):
                 raise
             raise LLMError(
-                "No Claude credentials. Set ANTHROPIC_API_KEY in .env (see the README)."
+                "No Claude credentials. Set ANTHROPIC_API_KEY in .env (see docs/usage.md)."
             ) from error
         return from_claude_message(response)
 

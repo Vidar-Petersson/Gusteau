@@ -8,6 +8,30 @@ made. The margins show how much an average would move if the same weeks were run
 how other weeks would turn out. The week `october-vegetarian` has no breakfasts, so its
 energy is for two meals a day.
 
+## What the results show
+
+- Five of Haiku's first answers, most of them thinking, were longer than the planner's limit
+  of 16,000 tokens. With 32,000 every plan was accepted, though often not at the first
+  attempt. Sonnet's were all accepted at the first attempt.
+- Haiku plans too little food unless code checks it. In the two weeks with an energy goal it
+  first reached about two thirds of it. Now code adds up the energy and
+  [sends such a week back](decisions/0009-energy-goal.md), and the plans reach about
+  nine tenths. Sonnet lands about a tenth above the goal without help. In the weeks without a
+  goal nothing is checked, and in three of those four Haiku still plans less than Sonnet.
+- Sonnet costs about eight times as much, which for one plan a week is about 4 dollars a year.
+- The local models ran on a laptop without a graphics card. `qwen3.5:4b` did not manage a plan
+  in the right format in five attempts. `qwen3.5:9b` did in four of five, but every plan broke
+  at least nine rules, mostly by planning two dishes for the same meal, and sending the
+  problems back did not help. It took two hours.
+- Asked for the same week [in steps](decisions/0014-planning-in-steps.md), `qwen3.5:9b`
+  had a plan accepted in 28 minutes. It reached 98 % of the energy goal, and only one recipe
+  had to be written again. The food cost about 117 kr a day, against 88 for Haiku and 86 for
+  Sonnet in that week. It is a single plan, so it shows that the model can do it, not how
+  often.
+
+The food table behind the energy figures is rough, so don't read anything into small
+differences here either.
+
 ## After the changes
 
 The first run led to a higher output limit and

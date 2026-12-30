@@ -19,3 +19,4 @@ record that supersedes the old one, so the history of the reasoning is kept.
 | [0011](0011-docker.md) | Docker images built by CI, fetched by the Raspberry Pi once a week |
 | [0012](0012-demo-page.md) | A handwritten demo page on GitHub Pages |
 | [0013](0013-small-slips.md) | Code corrects small slips in a plan instead of sending it back |
+| [0014](0014-planning-in-steps.md) | A local model plans the week in steps |

@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 
 from gusteau import db
-from gusteau.config import Backend, Settings
+from gusteau.config import Backend, PlanStyle, Settings
 from gusteau.evals.cases import Case, CaseError, load_cases, pick_cases
 from gusteau.evals.grade import Grade, plans_to_grade
 from gusteau.evals.judge import (
@@ -28,6 +28,7 @@ from gusteau.evals.runner import is_current, run_cases
 from gusteau.llm import ChatModel, LoggedModel
 from gusteau.llm.factory import make_model
 from gusteau.planner.foods import load_foods
+from gusteau.planner.styles import style_for
 
 eval_app = typer.Typer(
     help="Compare language models on made-up example weeks.", no_args_is_help=True
@@ -53,10 +54,14 @@ def _grades_file(settings: Settings) -> Path:
     return settings.data_dir / "evals" / "grades.jsonl"
 
 
-def _label(settings: Settings, model: ChatModel) -> str:
-    """The model as results name it. Claude's effort changes the plans, so it is included."""
-    effort = settings.claude_effort if model.backend == Backend.CLAUDE else None
-    return f"{model.backend}:{model.model}" + (f" ({effort} effort)" if effort else "")
+def _label(settings: Settings, model: ChatModel, style: PlanStyle = PlanStyle.WHOLE) -> str:
+    """The model as results name it, with what else changes its answers."""
+    notes: list[str] = []
+    if model.backend == Backend.CLAUDE and settings.claude_effort:
+        notes.append(f"{settings.claude_effort} effort")
+    if style is PlanStyle.STEPS:
+        notes.append("in steps")
+    return f"{model.backend}:{model.model}" + (f" ({', '.join(notes)})" if notes else "")
 
 
 def _cases(names: list[str] | None) -> list[Case]:
@@ -95,6 +100,10 @@ def eval_run(
     ] = None,
     repeats: Annotated[int, typer.Option(min=1, help="Plans per example week.")] = 3,
     case: CaseNames = None,
+    style: Annotated[
+        PlanStyle | None,
+        typer.Option(help="Ask for the whole week or in steps. Default: what suits the model."),
+    ] = None,
     max_usd: MaxUsd = 5,
 ) -> None:
     """Plan every example week with one model and save the plans (this costs money).
@@ -105,16 +114,18 @@ def eval_run(
     settings = Settings()
     cases = _cases(case)
     model = make_model(settings, backend, model_name)
+    style = style_for(model, style or settings.plan_style)
     conn = db.connect(settings.db_path)
     try:
         complete = run_cases(
             LoggedModel(model, conn, purpose="eval"),
-            _label(settings, model),
+            _label(settings, model, style),
             cases,
             repeats,
             _runs_file(settings),
             Decimal(str(max_usd)),
             typer.echo,
+            style,
         )
     finally:
         conn.close()

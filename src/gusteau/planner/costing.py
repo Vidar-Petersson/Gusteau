@@ -16,6 +16,9 @@ from gusteau.planner.quantity import Dimension, Quantity, Unit, parse_package, t
 
 _ORE = Decimal("0.01")
 
+_TAP = {"vatten", "kokvatten", "kallt vatten", "varmt vatten", "ljummet vatten", "kokande vatten"}
+"""Ingredients that nobody buys, though a model may list them."""
+
 
 def _price_unit(offer: Offer) -> Quantity | None:
     """For a price per kg, litre or piece: one such unit (1 kg is 1000 g)."""
@@ -174,8 +177,8 @@ def _other_line(name: str, needs: list[Ingredient], dishes: tuple[str, ...]) -> 
 def shopping_list(plan: WeekPlan, offers: dict[str, Offer]) -> ShoppingList:
     """What to buy for ``plan``. ``offers`` holds at least every offer the plan names.
 
-    Pantry items are left out. Everything else not on offer is grouped by name, ignoring
-    case, in the order it first appears.
+    Pantry items and tap water are left out. Everything else not on offer is grouped by
+    name, ignoring case, in the order it first appears.
     """
     by_offer: dict[str, list[Ingredient]] = defaultdict(list)
     by_name: dict[str, list[Ingredient]] = defaultdict(list)
@@ -186,6 +189,8 @@ def shopping_list(plan: WeekPlan, offers: dict[str, Offer]) -> ShoppingList:
             source = ingredient.source.strip().casefold()
             if source == BUY:
                 key = " ".join(ingredient.name.split()).casefold()
+                if key in _TAP:
+                    continue
                 names.setdefault(key, " ".join(ingredient.name.split()))
                 by_name[key].append(ingredient)
                 key = f"buy:{key}"

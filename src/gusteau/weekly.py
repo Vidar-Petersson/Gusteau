@@ -20,7 +20,7 @@ from email.utils import formatdate
 
 import httpx
 
-from gusteau.config import Settings
+from gusteau.config import PlanStyle, Settings
 from gusteau.llm import ChatModel, LLMError, LoggedModel
 from gusteau.mail import MailError, Sender, plan_message
 from gusteau.offers import Chain, OfferSourceError
@@ -29,7 +29,8 @@ from gusteau.offers.repository import current_offers, save_offers
 from gusteau.offers.service import fetch_coop, now
 from gusteau.pantry import list_pantry
 from gusteau.planner import Catalogue, PlanContext, SavedPlan, load_plan, recent_dishes, save_plan
-from gusteau.planner.agent import PlanError, default_start, make_plan, used_offers
+from gusteau.planner.agent import PlanError, default_start, used_offers
+from gusteau.planner.styles import make_plan_in_style
 from gusteau.preferences import Preferences, Weekday, load_preferences
 
 type Report = Callable[[str], None]
@@ -51,11 +52,16 @@ def week_start(today: date, preferences: Preferences) -> date:
 
 
 def plan_week(
-    conn: sqlite3.Connection, make_model: Callable[[], ChatModel], start: date, report: Report
+    conn: sqlite3.Connection,
+    make_model: Callable[[], ChatModel],
+    start: date,
+    report: Report,
+    style: PlanStyle | None = None,
 ) -> tuple[int, SavedPlan]:
     """Plan the week from ``start`` with the saved offers, preferences and pantry; save it.
 
-    The model is made only once there is something to plan from.
+    The model is made only once there is something to plan from. Without a ``style``, it is
+    asked in the way that suits it.
     """
     preferences = load_preferences(conn)
     catalogue = Catalogue.build(current_offers(conn, on=start), start, preferences)
@@ -66,7 +72,8 @@ def plan_week(
         )
     context = PlanContext(start, preferences, catalogue, tuple(list_pantry(conn)))
     report(f"Planning {start} to {start + timedelta(days=6)} from {len(catalogue)} offers.")
-    result = make_plan(
+    result = make_plan_in_style(
+        style,
         LoggedModel(make_model(), conn, purpose="plan"),
         context,
         recent=recent_dishes(conn, start),
@@ -122,7 +129,9 @@ class Weekly:
         found = None if self.force else plan_for(self.conn, start)
         if found is None:
             self._fetch_coop()
-            found = plan_week(self.conn, self.make_model, start, self.report)
+            found = plan_week(
+                self.conn, self.make_model, start, self.report, self.settings.plan_style
+            )
             self.force = False  # a retry mails this plan instead of making another
         else:
             self.report(f"Plan {found[0]} is already made for the week from {start}.")

@@ -3,6 +3,8 @@
 from collections.abc import Sequence
 from typing import Any, Protocol
 
+from pydantic import BaseModel
+
 from gusteau.llm.tools import Tool
 from gusteau.llm.types import Message, Reply
 
@@ -29,6 +31,13 @@ class ChatModel(Protocol):
         messages: Sequence[Message],
         tools: Sequence[Tool[Any]] = (),
         max_tokens: int = 16_000,
+        answer: type[BaseModel] | None = None,
     ) -> Reply:
-        """The model's next turn. Raises LLMError."""
+        """The model's next turn. Raises LLMError.
+
+        With ``answer``, the reply's text is JSON that fits that model's schema: the backend
+        keeps the model to it word by word, so weak models get the format right too. The
+        model does not see the schema, so the prompt must say what the fields mean. Check the
+        text with ``parse_answer``, since limits such as ``ge=1`` are not always kept.
+        """
         ...

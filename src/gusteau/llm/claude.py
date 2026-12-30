@@ -18,6 +18,7 @@ from anthropic.types import (
     ToolUseBlockParam,
 )
 from anthropic.types import Message as ClaudeMessage
+from pydantic import BaseModel
 
 from gusteau.llm.model import LLMError
 from gusteau.llm.tools import Tool
@@ -56,6 +57,16 @@ def tool_param(tool: Tool[Any]) -> ToolParam:
         "input_schema": anthropic.transform_schema(tool.arguments),
         "strict": True,
     }
+
+
+def output_config(effort: Effort | None, answer: type[BaseModel] | None) -> OutputConfigParam:
+    """How hard to think, and the schema to keep to. Empty leaves both to Claude."""
+    config: OutputConfigParam = {}
+    if effort:
+        config["effort"] = effort
+    if answer:
+        config["format"] = {"type": "json_schema", "schema": anthropic.transform_schema(answer)}
+    return config
 
 
 def _assistant_content(message: AssistantMessage) -> list[TextBlockParam | ToolUseBlockParam]:
@@ -171,12 +182,10 @@ class ClaudeModel:
         messages: Sequence[Message],
         tools: Sequence[Tool[Any]] = (),
         max_tokens: int = 16_000,
+        answer: type[BaseModel] | None = None,
     ) -> Reply:
         # Two cache points: the system prompt (with the tools before it), which is the
         # same in every call, and automatic caching of the growing conversation.
-        output_config: OutputConfigParam | anthropic.Omit = anthropic.omit
-        if self.effort:
-            output_config = {"effort": self.effort}
         system_blocks: list[TextBlockParam] | anthropic.Omit = anthropic.omit
         if system:
             system_blocks = [
@@ -190,7 +199,7 @@ class ClaudeModel:
                 messages=to_claude_messages(messages),
                 tools=[tool_param(tool) for tool in tools] if tools else anthropic.omit,
                 cache_control={"type": "ephemeral"},
-                output_config=output_config,
+                output_config=output_config(self.effort, answer) or anthropic.omit,
                 timeout=TIMEOUT_SECONDS,
             )
         except anthropic.APIError as error:

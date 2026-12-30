@@ -13,6 +13,25 @@ from pydantic import BaseModel, ValidationError
 from gusteau.llm.types import ToolCall
 
 
+class AnswerError(ValueError):
+    """An answer that is not the JSON it should be. The message is written for the model."""
+
+
+def _explain(error: ValidationError, whole: str) -> str:
+    return "; ".join(
+        f"{'.'.join(str(part) for part in issue['loc']) or whole}: {issue['msg']}"
+        for issue in error.errors()
+    )
+
+
+def parse_answer[A: BaseModel](answer: type[A], text: str) -> A:
+    """The model's JSON ``text``, validated. Raises AnswerError."""
+    try:
+        return answer.model_validate_json(text)
+    except ValidationError as error:
+        raise AnswerError(f"invalid answer: {_explain(error, 'answer')}") from error
+
+
 class ToolArgumentsError(ValueError):
     """The model called a tool with arguments that do not fit its schema.
 
@@ -37,8 +56,5 @@ class Tool[A: BaseModel]:
         try:
             return self.arguments.model_validate(call.arguments)
         except ValidationError as error:
-            problems = "; ".join(
-                f"{'.'.join(str(part) for part in issue['loc']) or 'arguments'}: {issue['msg']}"
-                for issue in error.errors()
-            )
+            problems = _explain(error, "arguments")
             raise ToolArgumentsError(f"invalid arguments for {self.name}: {problems}") from error

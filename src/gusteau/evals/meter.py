@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+from pydantic import BaseModel
+
 from gusteau.llm import ChatModel, Message, Reply, Tool, cost_usd, price_is_known
 
 
@@ -59,12 +61,13 @@ class Meter:
         messages: Sequence[Message],
         tools: Sequence[Tool[Any]] = (),
         max_tokens: int = 16_000,
+        answer: type[BaseModel] | None = None,
     ) -> Reply:
         if self.max_usd is not None and (spent := self.spent) >= self.max_usd:
             raise SpendingLimitError(f"${spent:.2f} spent, and the limit is ${self.max_usd:.2f}.")
         started = time.perf_counter()
         reply = self.inner.complete(
-            system=system, messages=messages, tools=tools, max_tokens=max_tokens
+            system=system, messages=messages, tools=tools, max_tokens=max_tokens, answer=answer
         )
         self.answers.append((reply, time.perf_counter() - started))
         return reply

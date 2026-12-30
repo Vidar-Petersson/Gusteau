@@ -7,6 +7,7 @@ import pytest
 from pydantic import BaseModel, ConfigDict
 
 from gusteau.llm import (
+    AnswerError,
     AssistantMessage,
     LLMError,
     StopReason,
@@ -16,6 +17,7 @@ from gusteau.llm import (
     ToolResult,
     Usage,
     UserMessage,
+    parse_answer,
 )
 from gusteau.llm.demo import SEASON_TOOL
 from gusteau.llm.ollama import OllamaModel, from_ollama_response, to_ollama_messages, tool_spec
@@ -191,6 +193,40 @@ def test_requests_set_the_context_size_and_tools() -> None:
     assert payload["stream"] is False
     assert payload["options"] == {"num_ctx": 8_192, "num_predict": 500}
     assert [tool["function"]["name"] for tool in payload["tools"]] == ["produce_in_season"]
+
+
+class Season(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    month: int
+
+
+def test_an_answer_can_be_held_to_a_schema() -> None:
+    sent: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json=ollama_response({"content": '{"month": 12}'}))
+
+    reply = mock_model(handler).complete(system="", messages=[UserMessage("Hi")], answer=Season)
+    assert parse_answer(Season, reply.message.text) == Season(month=12)
+    assert sent[0]["format"] == Season.model_json_schema()
+    assert sent[0]["think"] is False
+    assert sent[0]["options"]["presence_penalty"] == 0
+    assert sent[0]["options"]["num_ctx"] == 8192
+    with pytest.raises(AnswerError, match="invalid answer: month: Field required"):
+        parse_answer(Season, "{}")
+
+
+def test_an_ollama_that_ignores_the_schema_is_too_old() -> None:
+    def answers(done_reason: str) -> OllamaModel:
+        data = ollama_response({"content": "It is December."}, done_reason)
+        return mock_model(lambda _: httpx.Response(200, json=data))
+
+    with pytest.raises(LLMError, match="Update Ollama"):
+        answers("stop").complete(system="", messages=[UserMessage("Hi")], answer=Season)
+    cut_off = answers("length").complete(system="", messages=[UserMessage("Hi")], answer=Season)
+    assert cut_off.stop is StopReason.MAX_TOKENS
 
 
 @pytest.mark.parametrize(

@@ -123,6 +123,7 @@ def test_other_items_are_listed_by_name_without_price() -> None:
                     item("Gul lök", 200, "g", "buy"),
                     item("Tacokrydda", 1, "förp", "buy"),
                     item("Salt", 1, "tsk", "pantry"),
+                    item("Vatten", 1, "l", "buy"),
                 ],
             ),
         ],

@@ -28,6 +28,15 @@ class Backend(StrEnum):
     OLLAMA = "ollama"
 
 
+class PlanStyle(StrEnum):
+    """How the model is asked for a week."""
+
+    WHOLE = "whole"
+    """Everything in one answer."""
+    STEPS = "steps"
+    """First the dishes, then what is eaten when, then one recipe at a time."""
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="GUSTEAU_",
@@ -67,6 +76,9 @@ class Settings(BaseSettings):
 
     ollama_context_tokens: int = DEFAULT_CONTEXT_TOKENS
     """How much text the local model can see at once. More needs more memory."""
+
+    plan_style: PlanStyle | None = None
+    """whole or steps. Unset: whole with Claude, steps with a local model."""
 
     smtp_host: str = "smtp.gmail.com"
     """Mail server for sending the weekly plan. Gmail's works with an app password."""

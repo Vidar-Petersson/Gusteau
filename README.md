@@ -58,7 +58,9 @@ flowchart LR
    the plan against a Pydantic schema and a set of rules (every meal covered, enough
    portions, how long food may wait in the fridge, cooking time, foods I avoid). It
    corrects small slips itself, such as grams of something sold by the piece, and any
-   other problems go back to the agent to fix.
+   other problems go back to the agent to fix. A local model is asked for the week
+   [in steps](docs/decisions/0014-planning-in-steps.md) instead: the dishes, what is eaten
+   when, and one recipe at a time.
 3. The model picks the meals and leaves the arithmetic to ordinary code, which calculates
    prices, totals and the per-store shopping list from the offer data. The same plan always
    gives the same numbers, and they can be tested.
@@ -183,8 +185,8 @@ uv run gusteau llm usage    # calls, tokens, time and cost per model
 The default model is Claude Haiku 5.5, which costs a fraction of a cent per call. Set
 `GUSTEAU_CLAUDE_MODEL` to try another, such as `claude-sonnet-5-6`.
 
-To use a local model instead, install [Ollama](https://ollama.com), pull a model that
-can call tools and point Gusteau at it:
+To use a local model instead, install [Ollama](https://ollama.com) (0.31.2 or later), pull
+a model that can call tools and point Gusteau at it:
 
 ```bash
 ollama pull qwen3.5:4b
@@ -192,11 +194,16 @@ uv run gusteau llm demo --backend ollama
 ```
 
 `qwen3.5:4b` (about 4 GB) runs on a laptop without a graphics card, slowly; `qwen3.5:9b`
-(6.6 GB) is better but slower still, and neither managed to plan a week in the
-[evals](#comparing-models). Set `GUSTEAU_LLM_BACKEND=ollama` to make the local model the
-default, `GUSTEAU_OLLAMA_MODEL` to choose another one, and `GUSTEAU_OLLAMA_HOST` if Ollama
-runs on another computer on your network. A Raspberry Pi is too small for a useful local
-model, so it uses Claude.
+(6.6 GB) is better but slower still. Set `GUSTEAU_LLM_BACKEND=ollama` to make the local
+model the default, `GUSTEAU_OLLAMA_MODEL` to choose another one, and `GUSTEAU_OLLAMA_HOST`
+if Ollama runs on another computer on your network. A Raspberry Pi is too small for a
+useful local model, so it uses Claude.
+
+Neither model could plan a week in one answer, so a local model plans it
+[in steps](docs/decisions/0014-planning-in-steps.md): first the dishes, then what is eaten
+when, then one recipe at a time. `qwen3.5:9b` manages that in about half an hour. To choose
+the way yourself, for any model, set `GUSTEAU_PLAN_STYLE` to `whole` or `steps`, or use
+`--style`.
 
 ### Planning a week
 
@@ -301,7 +308,9 @@ local model):
 - The local models ran on a laptop without a graphics card. `qwen3.5:4b` did not manage a plan
   in the right format in five attempts. `qwen3.5:9b` did in four of five, but every plan broke
   at least nine rules, mostly by planning two dishes for the same meal, and sending the
-  problems back did not help. It took two hours.
+  problems back did not help. It took two hours. Asked for the week
+  [in steps](docs/decisions/0014-planning-in-steps.md), it has since had plans accepted in
+  about half an hour, but those were trial runs on another computer and are not in the table.
 
 The food table behind the energy figures is rough, so don't read anything into small
 differences here either. The [full report](docs/eval-results.md) has every week.

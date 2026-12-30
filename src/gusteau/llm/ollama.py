@@ -126,6 +126,24 @@ def _arguments(sent: JsonValue) -> dict[str, Any]:
     return {"unparsed": sent}
 
 
+_ANSWER_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "presence_penalty": 0}
+"""How words are chosen in an answer held to a schema.
+
+Qwen recommends the first two when the model does not think. Ollama's settings for
+``qwen3.5`` also discourage words that were used before, which keeps a model from repeating
+itself for ever but can make it mix languages or invent words. A schema with limits on
+lengths stops the repeating already.
+"""
+
+
+def _is_json(text: str) -> bool:
+    try:
+        json.loads(text)
+    except json.JSONDecodeError:
+        return False
+    return True
+
+
 def from_ollama_response(data: object) -> Reply:
     """Ollama's answer in our types. Raises LLMError if it is not one."""
     try:
@@ -185,6 +203,7 @@ class OllamaModel:
         messages: Sequence[Message],
         tools: Sequence[Tool[Any]] = (),
         max_tokens: int = 16_000,
+        answer: type[BaseModel] | None = None,
     ) -> Reply:
         payload: dict[str, Any] = {
             "model": self.model,
@@ -198,6 +217,11 @@ class OllamaModel:
         }
         if tools:
             payload["tools"] = [tool_spec(tool) for tool in tools]
+        if answer:
+            payload["format"] = answer.model_json_schema()
+            # Thinking first is allowed, but takes a small computer many minutes per answer.
+            payload["think"] = False
+            payload["options"] |= _ANSWER_SAMPLING
         try:
             response = self.client.post(f"{self.host}/api/chat", json=payload)
         except httpx.ConnectError as error:
@@ -217,7 +241,13 @@ class OllamaModel:
             data = response.json()
         except ValueError as error:  # bad JSON, or bytes that are not text
             raise LLMError(f"Ollama sent an answer that is not valid JSON: {error}") from error
-        return from_ollama_response(data)
+        reply = from_ollama_response(data)
+        if answer and reply.stop is StopReason.END and not _is_json(reply.message.text):
+            raise LLMError(
+                f"{self.model} did not keep to the format it was given. Ollama before 0.31.2 "
+                "ignores the format for some models. Update Ollama, or choose another model."
+            )
+        return reply
 
     def _explain(self, response: httpx.Response) -> str:
         try:

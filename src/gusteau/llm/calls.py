@@ -13,6 +13,8 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
+from pydantic import BaseModel
+
 from gusteau.llm.model import ChatModel, LLMError
 from gusteau.llm.pricing import cost_usd
 from gusteau.llm.tools import Tool
@@ -54,12 +56,13 @@ class LoggedModel:
         messages: Sequence[Message],
         tools: Sequence[Tool[Any]] = (),
         max_tokens: int = 16_000,
+        answer: type[BaseModel] | None = None,
     ) -> Reply:
         started_at = self.clock()
         start = time.perf_counter()
         try:
             reply = self.inner.complete(
-                system=system, messages=messages, tools=tools, max_tokens=max_tokens
+                system=system, messages=messages, tools=tools, max_tokens=max_tokens, answer=answer
             )
         except LLMError as error:
             self._record(started_at, start, reply=None, error=str(error))

@@ -14,6 +14,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
+from gusteau.config import PlanStyle
 from gusteau.planner import WeekPlan
 
 
@@ -34,6 +35,8 @@ class Round(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    step: str = ""
+    """What was asked for, if the week was planned in steps."""
     problems: tuple[str, ...]
     """What was wrong with it, as the planner told the model. Empty if it was accepted."""
     fixes: tuple[str, ...] = ()
@@ -66,6 +69,7 @@ class Run(BaseModel):
     """The planner's output limit. The default is what it was before it was saved here."""
     energy_checked: bool = False
     """Whether the planner compared the plan with the energy goal. It did not at first."""
+    style: PlanStyle = PlanStyle.WHOLE
     tidied: bool = False
     """Whether code corrected small slips. It did not at first."""
     rounds: tuple[Round, ...]

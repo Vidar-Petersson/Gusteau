@@ -53,7 +53,7 @@ def check_plan(plan: WeekPlan, context: PlanContext) -> list[str]:
         if name_key(dish.name) in names:
             problems.append(f"Two dishes are called {dish.name}; give each its own name.")
         names.add(name_key(dish.name))
-        problems += _dish(dish, context)
+        problems += dish_problems(dish, context)
     problems += _cooking_time(plan, context)
     if len(problems) > MAX_PROBLEMS:
         hidden = len(problems) - MAX_PROBLEMS
@@ -79,7 +79,8 @@ def _coverage(plan: WeekPlan, context: PlanContext) -> list[str]:
     return problems
 
 
-def _dish(dish: Dish, context: PlanContext) -> list[str]:
+def dish_problems(dish: Dish, context: PlanContext) -> list[str]:
+    """Every problem that shows in the dish itself, whatever else is eaten that week."""
     preferences = context.preferences
     problems: list[str] = []
     if not dish.servings:

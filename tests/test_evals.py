@@ -8,10 +8,12 @@ from typing import Any
 
 import pytest
 from planning import context, dish, item, offer, servings, valid_plan
+from stepwise import menu, recipes, week
 from typer.testing import CliRunner
 
 from gusteau import db
 from gusteau.cli import app
+from gusteau.config import PlanStyle
 from gusteau.evals.cases import Case, CaseError, load_cases, parse_offer, pick_cases
 from gusteau.evals.grade import Grade, plans_to_grade
 from gusteau.evals.judge import (
@@ -156,6 +158,27 @@ def test_a_run_keeps_the_plan_and_what_each_round_used(case: Case) -> None:
     assert run.cost_usd == 0
     assert run.rounds[0].submitted == (bad_plan(case).model_dump(mode="json"),)
     assert not run.rounds[1].submitted, "the plan is already in the run"
+
+
+def test_a_week_can_be_planned_in_steps(case: Case, tmp_path: Path) -> None:
+    ctx, path, lines = case.context(), tmp_path / "runs.jsonl", list[str]()
+    replies = [menu(mains=[]), menu(), week(ctx), *recipes()]
+    model, style = FakeModel(replies), PlanStyle.STEPS
+    assert run_cases(model, "fake:a", [case], 1, path, Decimal(1), lines.append, style)
+    [run] = read_lines(path, Run)
+    assert run.outcome is Outcome.ACCEPTED
+    assert [r.step for r in run.rounds[:3]] == ["dishes", "dishes", "week"]
+    assert run.rounds[0].problems
+    assert "Billigt." in run.rounds[0].submitted[0]["text"]
+    assert any(line.startswith("week: ") for line in lines), "slow models need a sign of life"
+    assert is_current(run, case)
+    assert run.fingerprint != prompt_fingerprint(case)
+    report = make_report([run], [], [], {case.name: case}, load_foods())
+    assert "| 1/1 (21% to 100%) | 0/1 (0% to 79%) | 0 | 1.0 | 0.0 |" in report
+
+    again = FakeModel([])
+    assert run_cases(again, "fake:a", [case], 1, path, Decimal(1), lines.append, style)
+    assert not again.requests, "it is made already"
 
 
 def test_a_slip_that_code_corrects_is_noted_but_is_no_problem(case: Case) -> None:
@@ -366,6 +389,14 @@ def test_peel_and_bones_are_bought_but_not_eaten() -> None:
     result = measure(WeekPlan(summary="", dishes=[snack]), small_week(), foods)
     assert result.kronor * 7 == pytest.approx(Decimal(10))
     assert result.kcal * 7 == pytest.approx(Decimal(100))
+
+
+def test_what_counts_as_a_source_of_protein() -> None:
+    foods = {name: load_foods().find(name) for name in ("kycklingfilé", "ägg", "pasta", "broccoli")}
+    assert [name for name, food in foods.items() if food and food.is_protein_source] == [
+        "kycklingfilé",
+        "ägg",
+    ]
 
 
 def test_amounts_become_grams_only_when_the_table_knows_how() -> None:

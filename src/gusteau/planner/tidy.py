@@ -20,7 +20,7 @@ from gusteau.planner.nutrition import MIN_RECOGNISED, nutrition, offer_of
 from gusteau.planner.plan import BUY, MAX_PORTIONS, PANTRY, Dish, Ingredient, WeekPlan
 from gusteau.planner.quantity import Dimension, Unit, format_number, parse_package, to_quantity
 
-_PORTION_KCAL = (100, 1200)
+PORTION_KCAL = (100, 1200)
 """What one portion of anything may reasonably give, from a small breakfast to a feast."""
 
 _WHOLE_PIECE = 30
@@ -136,7 +136,7 @@ def _portions(dish: Dish, context: PlanContext, foods: FoodTable) -> tuple[Dish,
     found = nutrition(WeekPlan(summary="", dishes=[dish]), context, foods)
     if found.recognised < MIN_RECOGNISED:
         return dish, ""
-    low, high = _PORTION_KCAL
+    low, high = PORTION_KCAL
     times = Decimal(needed) / dish.portions
     [(_, kcal)] = found.kcal_per_portion
     too_small, already_enough = low <= kcal <= high, low <= kcal / times <= high

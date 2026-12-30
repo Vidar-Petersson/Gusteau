@@ -9,7 +9,7 @@ from gusteau.llm.calls import LoggedModel, UsageSummary, usage_summary
 from gusteau.llm.fake import FakeModel
 from gusteau.llm.model import ChatModel, LLMError
 from gusteau.llm.pricing import cost_usd, price_is_known
-from gusteau.llm.tools import Tool, ToolArgumentsError
+from gusteau.llm.tools import AnswerError, Tool, ToolArgumentsError, parse_answer
 from gusteau.llm.types import (
     AssistantMessage,
     Message,
@@ -22,6 +22,7 @@ from gusteau.llm.types import (
 )
 
 __all__ = [
+    "AnswerError",
     "AssistantMessage",
     "ChatModel",
     "FakeModel",
@@ -38,6 +39,7 @@ __all__ = [
     "UsageSummary",
     "UserMessage",
     "cost_usd",
+    "parse_answer",
     "price_is_known",
     "usage_summary",
 ]

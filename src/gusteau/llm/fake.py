@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from pydantic import BaseModel
+
 from gusteau.llm.model import LLMError
 from gusteau.llm.tools import Tool
 from gusteau.llm.types import (
@@ -23,6 +25,7 @@ class Request:
     system: str
     messages: tuple[Message, ...]
     tool_names: tuple[str, ...]
+    answer: type[BaseModel] | None = None
 
 
 @dataclass
@@ -44,8 +47,9 @@ class FakeModel:
         messages: Sequence[Message],
         tools: Sequence[Tool[Any]] = (),
         max_tokens: int = 16_000,
+        answer: type[BaseModel] | None = None,
     ) -> Reply:
-        self.requests.append(Request(system, tuple(messages), tuple(t.name for t in tools)))
+        self.requests.append(Request(system, tuple(messages), tuple(t.name for t in tools), answer))
         if not self.replies:
             raise LLMError("the fake model has no replies left")
         return self.replies.pop(0)

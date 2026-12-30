@@ -10,7 +10,7 @@ import typer
 import uvicorn
 
 from gusteau import __version__, db
-from gusteau.config import Backend, Settings
+from gusteau.config import Backend, PlanStyle, Settings
 from gusteau.editor import edit_text
 from gusteau.evals.cli import eval_app
 from gusteau.llm import LLMError, LoggedModel, usage_summary
@@ -385,6 +385,10 @@ def plan_new(
     model_name: Annotated[
         str | None, typer.Option("--model", help="Model name. Default: from settings.")
     ] = None,
+    style: Annotated[
+        PlanStyle | None,
+        typer.Option(help="Ask for the whole week or in steps. Default: what suits the model."),
+    ] = None,
 ) -> None:
     """Plan the coming week from the offers, then print it as Markdown.
 
@@ -399,6 +403,7 @@ def plan_new(
             lambda: make_model(settings, backend, model_name),
             first,
             report=lambda line: typer.echo(line, err=True),
+            style=style or settings.plan_style,
         )
     except NoOffersError as error:
         typer.echo(f"{str(error)[0].upper()}{str(error)[1:]}", err=True)

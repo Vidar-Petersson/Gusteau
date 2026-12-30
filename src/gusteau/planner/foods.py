@@ -48,6 +48,11 @@ class Food(BaseModel):
             raise ValueError(f"{self.name}: write {bad[0]!r} in lower case")
         return self
 
+    @property
+    def is_protein_source(self) -> bool:
+        """Meat, fish, eggs, cheese or lentils, but not pasta: that is mostly starch."""
+        return self.protein >= 10 and self.protein * 4 >= self.kcal * Decimal("0.17")
+
     def grams(self, quantity: Quantity) -> Decimal | None:
         """The weight of ``quantity`` as bought, or None if the table does not say."""
         match quantity.dimension:

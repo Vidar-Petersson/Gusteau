@@ -12,7 +12,9 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
+from typing import Any
 
+from gusteau.config import PlanStyle
 from gusteau.evals.cases import Case
 from gusteau.evals.meter import Meter, SpendingLimitError, price_problem
 from gusteau.evals.results import Outcome, Round, Run, append_line, read_lines
@@ -35,6 +37,7 @@ from gusteau.planner.agent import (
 )
 from gusteau.planner.nutrition import energy_shortage
 from gusteau.planner.prompt import SYSTEM, week_message
+from gusteau.planner.steps import Attempt, make_plan_in_steps, prompt_text
 
 MAX_FAILURES_IN_A_ROW = 2
 """After this many calls that failed outright, stop: the key, the credit or the network
@@ -47,8 +50,11 @@ _FIXED_BY_CODE = re.compile(
 """Problems in saved runs, as they were worded before code corrected them (``tidy``)."""
 
 
-def prompt_fingerprint(case: Case) -> str:
+def prompt_fingerprint(case: Case, style: PlanStyle = PlanStyle.WHOLE) -> str:
     """Identifies everything the model is told about ``case``."""
+    if style is PlanStyle.STEPS:
+        text = prompt_text(case.context(), list(case.recent))
+        return sha256(text.encode()).hexdigest()[:12]
     parts = [
         SYSTEM,
         SUBMIT_PLAN.description,
@@ -66,8 +72,10 @@ def is_current(run: Run, case: Case) -> bool:
     energy check only to a plan that it would have sent back, and the corrections in code
     only to an answer that was sent back for nothing but what they correct.
     """
-    if run.fingerprint != prompt_fingerprint(case):
+    if run.fingerprint != prompt_fingerprint(case, run.style):
         return False
+    if run.style is PlanStyle.STEPS:
+        return True
     if run.outcome is Outcome.TRUNCATED:
         return run.max_tokens >= MAX_TOKENS
     if not run.tidied and any(
@@ -80,9 +88,7 @@ def is_current(run: Run, case: Case) -> bool:
     return energy_shortage(run.plan, case.context()) is None
 
 
-def _review(
-    reply: Reply, context: PlanContext, last: bool
-) -> tuple[tuple[str, ...], tuple[str, ...]]:
+def _review(reply: Reply, context: PlanContext, last: bool) -> Attempt:
     """What the planner objected to in this answer, and what it corrected first.
 
     There are no objections if the answer held an accepted plan. A plan that breaks no rule
@@ -100,19 +106,23 @@ def _review(
         except ToolArgumentsError as error:
             found = [str(error)]
         if not found:
-            return (), tuple(fixes)
+            return Attempt("", (), tuple(fixes))
         problems += found
-    return tuple(problems) or (f"No plan was submitted ({reply.stop}).",), tuple(fixes)
+    found = problems or [f"No plan was submitted ({reply.stop})."]
+    return Attempt("", tuple(found), tuple(fixes))
 
 
-def _round(
-    reply: Reply, seconds: float, model: ChatModel, context: PlanContext, last: bool
-) -> Round:
-    problems, fixes = _review(reply, context, last)
+def _submitted(reply: Reply) -> tuple[dict[str, Any], ...]:
+    calls = tuple(call.arguments for call in reply.message.tool_calls)
+    return calls or (({"text": reply.message.text},) if reply.message.text else ())
+
+
+def _round(attempt: Attempt, reply: Reply, seconds: float, model: ChatModel) -> Round:
     return Round(
-        problems=problems,
-        fixes=fixes,
-        submitted=tuple(call.arguments for call in reply.message.tool_calls) if problems else (),
+        step=attempt.step,
+        problems=attempt.problems,
+        fixes=attempt.fixes,
+        submitted=_submitted(reply) if attempt.problems else (),
         prompt_tokens=reply.usage.prompt_tokens,
         output_tokens=reply.usage.output_tokens,
         seconds=round(seconds, 1),
@@ -120,32 +130,54 @@ def _round(
     )
 
 
-def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
-    """Plan one example week once.
+def _quiet(_: str) -> None:
+    """No progress is shown for a week in one answer, which has little to show."""
+
+
+def run_case(
+    model: ChatModel,
+    case: Case,
+    repeat: int,
+    label: str,
+    style: PlanStyle = PlanStyle.WHOLE,
+    report: Callable[[str], None] = _quiet,
+) -> Run:
+    """Plan one example week once. ``report`` gets a line per answer if it is done in steps.
 
     Raises LLMError if the model could not be reached, and passes on a SpendingLimitError.
     """
-    context = case.context()
+    context, recent = case.context(), list(case.recent)
     recorder = Meter(model)
+    attempts: list[Attempt] = []
     plan: WeekPlan | None = None
     outcome = Outcome.ACCEPTED
     try:
-        plan = make_plan(recorder, context, list(case.recent), report=lambda _: None).plan
+        if style is PlanStyle.STEPS:
+            plan = make_plan_in_steps(recorder, context, recent, report, attempts).plan
+        else:
+            plan = make_plan(recorder, context, recent, _quiet).plan
     except PlanError:
         last = recorder.answers[-1][0].stop
         outcome = {
             StopReason.MAX_TOKENS: Outcome.TRUNCATED,
             StopReason.REFUSAL: Outcome.REFUSED,
         }.get(last, Outcome.REJECTED)
+    if style is PlanStyle.WHOLE:
+        last_answer = len(recorder.answers)
+        attempts = [
+            _review(reply, context, last=number == last_answer)
+            for number, (reply, _) in enumerate(recorder.answers, start=1)
+        ]
     rounds = tuple(
-        _round(reply, seconds, model, context, last=number == len(recorder.answers))
-        for number, (reply, seconds) in enumerate(recorder.answers, start=1)
+        _round(attempt, reply, seconds, model)
+        for attempt, (reply, seconds) in zip(attempts, recorder.answers, strict=True)
     )
     return Run(
         case=case.name,
         model=label,
         repeat=repeat,
-        fingerprint=prompt_fingerprint(case),
+        fingerprint=prompt_fingerprint(case, style),
+        style=style,
         finished_at=datetime.now(UTC),
         max_tokens=MAX_TOKENS,
         energy_checked=True,
@@ -170,6 +202,7 @@ def run_cases(
     path: Path,
     max_usd: Decimal,
     report: Callable[[str], None],
+    style: PlanStyle = PlanStyle.WHOLE,
 ) -> bool:
     """Plan every week ``repeats`` times, saving each run in ``path`` as it finishes.
 
@@ -187,7 +220,7 @@ def run_cases(
         (case, repeat)
         for repeat in range(1, repeats + 1)
         for case in cases
-        if f"{prompt_fingerprint(case)}/{label}/{repeat}" not in done
+        if f"{prompt_fingerprint(case, style)}/{label}/{repeat}" not in done
     ]
     report(f"{label}: {len(todo)} plans to make, {len(cases) * repeats - len(todo)} already made.")
     if todo and (problem := price_problem(model)):
@@ -197,7 +230,7 @@ def run_cases(
     failures, missing = 0, 0
     for number, (case, repeat) in enumerate(todo, start=1):
         try:
-            run = run_case(meter, case, repeat, label)
+            run = run_case(meter, case, repeat, label, style, report)
         except SpendingLimitError as error:
             report(f"Stopped: {error}")
             return False

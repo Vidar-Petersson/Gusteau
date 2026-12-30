@@ -16,7 +16,7 @@ from gusteau.evals.cases import Case
 from gusteau.evals.grade import Grade
 from gusteau.evals.judge import QUESTIONS, Review
 from gusteau.evals.measures import Measures, measure
-from gusteau.evals.results import Outcome, Run
+from gusteau.evals.results import Outcome, Round, Run
 from gusteau.planner.agent import MAX_TOKENS
 from gusteau.planner.foods import FoodTable
 
@@ -81,6 +81,11 @@ def _first_answer_complete(run: Run) -> bool:
     return len(run.rounds) > 1 or run.outcome in {Outcome.ACCEPTED, Outcome.REJECTED}
 
 
+def _first_answers(run: Run) -> list[Round]:
+    """The first answer to everything that was asked: the whole week, or each step."""
+    return list({r.step: r for r in reversed(run.rounds)}.values())
+
+
 def _by_week(items: list[_Measured], value: Callable[[Measures], Decimal | int]) -> str:
     weeks: dict[str, list[float]] = defaultdict(list)
     for item in items:
@@ -101,7 +106,7 @@ def _reliability(models: dict[str, list[Run]]) -> str:
     rows: list[list[str]] = []
     for model, runs in models.items():
         accepted = sum(run.outcome is Outcome.ACCEPTED for run in runs)
-        first = sum(run.outcome is Outcome.ACCEPTED and len(run.rounds) == 1 for run in runs)
+        first = sum(not any(r.problems for r in run.rounds) for run in runs)
         costs = [run.cost_usd for run in runs]
         cost = (
             "unknown"
@@ -117,12 +122,12 @@ def _reliability(models: dict[str, list[Run]]) -> str:
                 str(sum(run.outcome is Outcome.TRUNCATED for run in runs)),
                 _run_average(
                     [run for run in runs if _first_answer_complete(run)],
-                    lambda run: len(run.rounds[0].problems),
+                    lambda run: sum(len(r.problems) for r in _first_answers(run)),
                     1,
                 ),
                 _run_average(
                     [run for run in runs if _first_answer_complete(run)],
-                    lambda run: len(run.rounds[0].fixes),
+                    lambda run: sum(len(r.fixes) for r in _first_answers(run)),
                     1,
                 ),
                 _run_average(runs, lambda run: run.seconds, 0),

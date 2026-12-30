@@ -20,6 +20,7 @@ from gusteau.llm import (
     ChatModel,
     LLMError,
     Message,
+    Reply,
     StopReason,
     Tool,
     ToolArgumentsError,
@@ -67,6 +68,16 @@ class PlanResult:
     source: str
     """The model that wrote it, e.g. "claude:claude-haiku-5-5"."""
     rounds: int
+
+
+def describe(model: ChatModel, reply: Reply) -> str:
+    """One answer in a line of progress output."""
+    cost = cost_usd(model.backend, model.model, reply.usage)
+    return (
+        f"{model.backend}:{model.model} answered ({reply.stop}), "
+        f"{reply.usage.prompt_tokens:,} tokens in, {reply.usage.output_tokens:,} out"
+        + (f", ${cost:.4f}" if cost is not None else "")
+    )
 
 
 def default_start(today: date, preferences: Preferences) -> date:
@@ -152,12 +163,7 @@ def _ask(
         reply = model.complete(
             system=SYSTEM, messages=messages, tools=[SUBMIT_PLAN], max_tokens=MAX_TOKENS
         )
-        cost = cost_usd(model.backend, model.model, reply.usage)
-        report(
-            f"Round {round_}: {source} answered ({reply.stop}), "
-            f"{reply.usage.prompt_tokens:,} tokens in, {reply.usage.output_tokens:,} out"
-            + (f", ${cost:.4f}" if cost is not None else "")
-        )
+        report(f"Round {round_}: {describe(model, reply)}")
         messages.append(reply.message)
         if reply.stop is StopReason.MAX_TOKENS:
             raise PlanError(

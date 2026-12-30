@@ -183,6 +183,15 @@ def test_effort_is_sent_when_set() -> None:
     assert sent["tools"] is anthropic.omit
 
 
+def test_an_answer_can_be_held_to_a_schema() -> None:
+    model, stub = stub_model(TOOL_TURN, effort="low")
+    model.complete(system="", messages=[UserMessage("Hi")], answer=SEASON_TOOL.arguments)
+    config = stub.messages.kwargs["output_config"]
+    assert config["effort"] == "low"
+    assert config["format"]["type"] == "json_schema"
+    assert config["format"]["schema"]["additionalProperties"] is False
+
+
 def test_api_errors_say_what_to_check() -> None:
     request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
     error = anthropic.AuthenticationError(

@@ -1,9 +1,9 @@
 """The planning loop: ask for a plan, check it, send the problems back, repeat.
 
 The model has one tool, ``submit_plan``. Newer Claude models cannot be forced to call a
-particular tool, so a model that answers in text is reminded to call it. A plan with
-problems goes back as an error result listing them all, and the model tries again,
-for at most ``MAX_ROUNDS`` rounds.
+particular tool, so a model that answers in text is reminded to call it. Code first
+corrects small slips (see ``tidy``). A plan that still has problems goes back as an error
+result listing them all, and the model tries again, for at most ``MAX_ROUNDS`` rounds.
 
 A plan with far too little food for the energy goal goes back too, but that rule is
 softer. The numbers behind it are rough, so the model gets ``MAX_ENERGY_REMINDERS``
@@ -34,6 +34,7 @@ from gusteau.planner.check import PlanContext, check_plan
 from gusteau.planner.nutrition import energy_shortage
 from gusteau.planner.plan import WeekPlan
 from gusteau.planner.prompt import SYSTEM, week_message
+from gusteau.planner.tidy import tidy_plan
 from gusteau.preferences import Preferences, Weekday
 
 SUBMIT_PLAN = Tool(
@@ -84,15 +85,27 @@ def used_offers(plan: WeekPlan, catalogue: Catalogue) -> dict[str, Offer]:
     return {offer_id: o for offer_id, o in catalogue.offers.items() if offer_id in used}
 
 
-def _answer(call: ToolCall, context: PlanContext) -> tuple[WeekPlan | None, ToolResult, str]:
+def read_plan(call: ToolCall, context: PlanContext) -> tuple[WeekPlan, tuple[str, ...]]:
+    """The submitted plan with its small slips corrected, and what was corrected.
+
+    Raises ToolArgumentsError if the arguments are not a plan.
+    """
+    return tidy_plan(SUBMIT_PLAN.parse(call), context)
+
+
+def _answer(
+    call: ToolCall, context: PlanContext, report: Callable[[str], None]
+) -> tuple[WeekPlan | None, ToolResult, str]:
     """The plan if ``call`` holds an acceptable one, the result for the model, and a note."""
     if call.name != SUBMIT_PLAN.name:
         message = f"There is no tool called {call.name}; the only tool is submit_plan."
         return None, ToolResult(call.id, call.name, message, is_error=True), "unknown tool"
     try:
-        plan = SUBMIT_PLAN.parse(call)
+        plan, fixes = read_plan(call, context)
     except ToolArgumentsError as error:
         return None, ToolResult(call.id, call.name, str(error), is_error=True), "invalid"
+    for fix in fixes:
+        report(f"  Corrected by code: {fix}")
     if problems := check_plan(plan, context):
         message = "The plan has these problems. Fix all of them and call submit_plan again " + (
             "with the whole plan:\n" + "\n".join(f"- {problem}" for problem in problems)
@@ -159,7 +172,7 @@ def _ask(
             continue
         results: list[ToolResult] = []
         for call in reply.message.tool_calls:
-            plan, result, note = _answer(call, context)
+            plan, result, note = _answer(call, context, report)
             if plan is not None and (shortage := energy_shortage(plan, context)):
                 thin.append((shortage.kcal, PlanResult(plan, source, round_)))
                 if len(thin) > MAX_ENERGY_REMINDERS:

@@ -120,15 +120,22 @@ def _reliability(models: dict[str, list[Run]]) -> str:
                     lambda run: len(run.rounds[0].problems),
                     1,
                 ),
+                _run_average(
+                    [run for run in runs if _first_answer_complete(run)],
+                    lambda run: len(run.rounds[0].fixes),
+                    1,
+                ),
                 _run_average(runs, lambda run: run.seconds, 0),
                 cost,
             ]
         )
     head = ["Model", "Weeks", "Accepted", "Accepted at once", "Cut off"]
-    head += ["Rule breaks in first answer", "Seconds", "API cost per plan"]
+    head += ["Rule breaks in first answer", "Slips corrected by code", "Seconds"]
+    head += ["API cost per plan"]
     return (
         f"{_table(head, rows)}\n\nCut off: the answer did not fit in the planner's limit of "
-        f"{MAX_TOKENS:,} tokens. Its rule breaks are not known and not counted."
+        f"{MAX_TOKENS:,} tokens. Its rule breaks are not known and not counted. Slips corrected "
+        "by code are also from the first answer, and are not counted as rule breaks."
     )
 
 

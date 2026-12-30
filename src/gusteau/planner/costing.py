@@ -33,34 +33,33 @@ def _sold_as(offer: Offer) -> str:
     return "per item, with no package size given"
 
 
-def _allowed(offer: Offer) -> tuple[set[Dimension], bool]:
-    """Kinds of amounts an ingredient from this offer may use, and whether ``förp`` is one."""
+def sold_by(offer: Offer) -> tuple[Dimension, bool]:
+    """The kind of amount an ingredient from this offer takes, and whether ``förp`` works too."""
     package = parse_package(offer.package)
     if package:
-        return {package.dimension}, True
+        return package.dimension, True
     price_unit = _price_unit(offer)
     if price_unit:
-        return {price_unit.dimension}, price_unit.dimension is Dimension.COUNT
-    return {Dimension.COUNT}, True
+        return price_unit.dimension, price_unit.dimension is Dimension.COUNT
+    return Dimension.COUNT, True
 
 
 def unit_problem(offer_id: str, offer: Offer, ingredient: Ingredient) -> str | None:
     """Why code cannot cost ``ingredient`` from this offer in its unit, or None if it can."""
-    dimensions, packages_ok = _allowed(offer)
+    dimension, packages_ok = sold_by(offer)
     if ingredient.unit is Unit.FORP:
         if packages_ok:
             return None
     else:
         quantity = to_quantity(Decimal(1), ingredient.unit)
-        if quantity and quantity.dimension in dimensions:
+        if quantity and quantity.dimension is dimension:
             return None
-    units = {
+    allowed = {
         Dimension.MASS: "g or kg",
         Dimension.VOLUME: "ml, dl or l",
         Dimension.COUNT: "st",
-    }
-    allowed = " or ".join(units[d] for d in sorted(dimensions))
-    if packages_ok and Dimension.COUNT not in dimensions:
+    }[dimension]
+    if packages_ok and dimension is not Dimension.COUNT:
         allowed += ", or förp for whole packages"
     return (
         f"{offer_id} ({offer.name}) is sold {_sold_as(offer)}, so give "

@@ -84,6 +84,20 @@ def test_problems_go_back_to_the_model() -> None:
     assert isinstance(fake.requests[1].messages[-2], AssistantMessage)
 
 
+def test_a_small_slip_is_corrected_without_another_round() -> None:
+    plan = valid_plan()
+    porridge, *rest = plan.dishes
+    slip = porridge.model_copy(update={"ingredients": [item("Smör", 50, "g", "pantry")]})
+    fake = FakeModel([submit(plan.model_copy(update={"dishes": [slip, *rest]}))])
+    steps: list[str] = []
+    [butter] = run(fake, steps).dishes[0].ingredients
+    assert butter.source == "buy"
+    assert steps[1:] == [
+        "  Corrected by code: Havregrynsgröt: Smör is not in the pantry, so it is bought.",
+        "  submit_plan: accepted",
+    ]
+
+
 def test_arguments_that_break_the_schema_go_back_to_the_model() -> None:
     broken = args(valid_plan())
     broken["dishes"][0]["portions"] = 0

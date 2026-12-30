@@ -6,6 +6,7 @@ the model notes each answer, its time and its tokens on the way past.
 """
 
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -24,13 +25,26 @@ from gusteau.llm import (
     cost_usd,
 )
 from gusteau.planner import PlanContext, WeekPlan, check_plan
-from gusteau.planner.agent import MAX_ROUNDS, MAX_TOKENS, SUBMIT_PLAN, PlanError, make_plan
+from gusteau.planner.agent import (
+    MAX_ROUNDS,
+    MAX_TOKENS,
+    SUBMIT_PLAN,
+    PlanError,
+    make_plan,
+    read_plan,
+)
 from gusteau.planner.nutrition import energy_shortage
 from gusteau.planner.prompt import SYSTEM, week_message
 
 MAX_FAILURES_IN_A_ROW = 2
 """After this many calls that failed outright, stop: the key, the credit or the network
 is the problem, and it will be for the next run too."""
+
+_FIXED_BY_CODE = re.compile(
+    "makes .* portions, but|is not in the pantry list|is not an offer id|is sold .*, so give"
+    "|^Two dishes are called"
+)
+"""Problems in saved runs, as they were worded before code corrected them (``tidy``)."""
 
 
 def prompt_fingerprint(case: Case) -> str:
@@ -48,37 +62,62 @@ def prompt_fingerprint(case: Case) -> str:
 def is_current(run: Run, case: Case) -> bool:
     """False if the planner has changed in a way that could change how the run ended.
 
-    A higher output limit only matters to an answer that was cut off by the old one, and
-    the energy check only to a plan that it would have sent back.
+    A higher output limit only matters to an answer that was cut off by the old one, the
+    energy check only to a plan that it would have sent back, and the corrections in code
+    only to an answer that was sent back for nothing but what they correct.
     """
     if run.fingerprint != prompt_fingerprint(case):
         return False
     if run.outcome is Outcome.TRUNCATED:
         return run.max_tokens >= MAX_TOKENS
+    if not run.tidied and any(
+        r.problems and all(_FIXED_BY_CODE.search(problem) for problem in r.problems)
+        for r in run.rounds
+    ):
+        return False
     if run.plan is None or run.energy_checked:
         return True
     return energy_shortage(run.plan, case.context()) is None
 
 
-def _problems(reply: Reply, context: PlanContext, last: bool) -> tuple[str, ...]:
-    """What the planner objected to in this answer; empty if it held an accepted plan.
+def _review(
+    reply: Reply, context: PlanContext, last: bool
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """What the planner objected to in this answer, and what it corrected first.
 
-    A plan that breaks no rule and is not the ``last`` answer was sent back for having too
-    little food.
+    There are no objections if the answer held an accepted plan. A plan that breaks no rule
+    and is not the ``last`` answer was sent back for having too little food.
     """
     problems: list[str] = []
+    fixes: list[str] = []
     for call in reply.message.tool_calls:
         try:
-            plan = SUBMIT_PLAN.parse(call)
+            plan, fixed = read_plan(call, context)
+            fixes += fixed
             found = check_plan(plan, context)
             if not found and not last and (shortage := energy_shortage(plan, context)):
                 found = [shortage.message]
         except ToolArgumentsError as error:
             found = [str(error)]
         if not found:
-            return ()
+            return (), tuple(fixes)
         problems += found
-    return tuple(problems) or (f"No plan was submitted ({reply.stop}).",)
+    return tuple(problems) or (f"No plan was submitted ({reply.stop}).",), tuple(fixes)
+
+
+def _round(
+    reply: Reply, seconds: float, model: ChatModel, context: PlanContext, last: bool
+) -> Round:
+    problems, fixes = _review(reply, context, last)
+    return Round(
+        problems=problems,
+        fixes=fixes,
+        submitted=tuple(call.arguments for call in reply.message.tool_calls) if problems else (),
+        prompt_tokens=reply.usage.prompt_tokens,
+        output_tokens=reply.usage.output_tokens,
+        seconds=round(seconds, 1),
+        cost_usd=cost_usd(model.backend, model.model, reply.usage),
+    )
 
 
 def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
@@ -99,13 +138,7 @@ def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
             StopReason.REFUSAL: Outcome.REFUSED,
         }.get(last, Outcome.REJECTED)
     rounds = tuple(
-        Round(
-            problems=_problems(reply, context, last=number == len(recorder.answers)),
-            prompt_tokens=reply.usage.prompt_tokens,
-            output_tokens=reply.usage.output_tokens,
-            seconds=round(seconds, 1),
-            cost_usd=cost_usd(model.backend, model.model, reply.usage),
-        )
+        _round(reply, seconds, model, context, last=number == len(recorder.answers))
         for number, (reply, seconds) in enumerate(recorder.answers, start=1)
     )
     return Run(
@@ -116,6 +149,7 @@ def run_case(model: ChatModel, case: Case, repeat: int, label: str) -> Run:
         finished_at=datetime.now(UTC),
         max_tokens=MAX_TOKENS,
         energy_checked=True,
+        tidied=True,
         outcome=outcome,
         rounds=rounds,
         plan=plan,

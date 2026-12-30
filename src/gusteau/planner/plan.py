@@ -16,6 +16,7 @@ from gusteau.preferences import Meal, Weekday
 
 PANTRY = "pantry"
 BUY = "buy"
+MAX_PORTIONS = 40
 
 
 class Ingredient(BaseModel):
@@ -49,7 +50,7 @@ class Dish(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     name: str = Field(description="The dish, in Swedish.")
-    portions: int = Field(ge=1, le=40, description="How many portions the recipe makes.")
+    portions: int = Field(ge=1, le=MAX_PORTIONS, description="How many portions the recipe makes.")
     cooked_on: Weekday | None = Field(
         description="The day it is cooked; the portions then wait in the fridge (or "
         "freezer) until they are eaten. null if it is made fresh at every meal, like "

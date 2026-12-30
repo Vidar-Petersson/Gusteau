@@ -58,6 +58,16 @@ class Food(BaseModel):
             case Dimension.COUNT:
                 return quantity.amount * self.g_per_st if self.g_per_st else None
 
+    def amount(self, grams: Decimal, dimension: Dimension) -> Decimal | None:
+        """The opposite: how many grams, millilitres or pieces weigh ``grams``."""
+        match dimension:
+            case Dimension.MASS:
+                return grams
+            case Dimension.VOLUME:
+                return grams * 100 / self.g_per_dl if self.g_per_dl else None
+            case Dimension.COUNT:
+                return grams / self.g_per_st if self.g_per_st else None
+
 
 @dataclass(frozen=True)
 class FoodTable:

@@ -20,7 +20,8 @@ MAX_PROBLEMS = 25
 """More than this many at once would bury the important ones."""
 
 
-def _key(name: str) -> str:
+def name_key(name: str) -> str:
+    """``name`` as it is compared with others: spacing and case do not matter."""
     return " ".join(name.split()).casefold()
 
 
@@ -49,9 +50,9 @@ def check_plan(plan: WeekPlan, context: PlanContext) -> list[str]:
     problems = _coverage(plan, context)
     names: set[str] = set()
     for dish in plan.dishes:
-        if _key(dish.name) in names:
+        if name_key(dish.name) in names:
             problems.append(f"Two dishes are called {dish.name}; give each its own name.")
-        names.add(_key(dish.name))
+        names.add(name_key(dish.name))
         problems += _dish(dish, context)
     problems += _cooking_time(plan, context)
     if len(problems) > MAX_PROBLEMS:
@@ -109,14 +110,14 @@ def _dish(dish: Dish, context: PlanContext) -> list[str]:
                     f"cooked; food may wait at most {preferences.max_fridge_days} days "
                     "and there is no freezer."
                 )
-    pantry = {_key(item) for item in context.pantry}
-    avoid = [_key(word) for word in preferences.avoid if word.strip()]
+    pantry = {name_key(item) for item in context.pantry}
+    avoid = [name_key(word) for word in preferences.avoid if word.strip()]
     texts = [dish.name]
     for ingredient in dish.ingredients:
         texts.append(ingredient.name)
         source = ingredient.source.strip().casefold()
         if source == PANTRY:
-            if _key(ingredient.name) not in pantry:
+            if name_key(ingredient.name) not in pantry:
                 problems.append(
                     f"{dish.name}: {ingredient.name} is not in the pantry list. Use the "
                     "pantry's own name for it, or source 'buy'."
@@ -134,7 +135,7 @@ def _dish(dish: Dish, context: PlanContext) -> list[str]:
                     problems.append(f"{dish.name}: {problem}")
     for text in dict.fromkeys(texts):
         for word in avoid:
-            if word in _key(text):
+            if word in name_key(text):
                 problems.append(f"{dish.name}: {text} contains '{word}', which is avoided.")
     return problems
 

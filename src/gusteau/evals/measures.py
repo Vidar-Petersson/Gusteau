@@ -5,6 +5,7 @@ that would be misleading, since a plan that ignored every offer would look free,
 they get a rough price from the food table.
 """
 
+import re
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -97,7 +98,13 @@ def measure(plan: WeekPlan, context: PlanContext, foods: FoodTable) -> Measures:
         kronor=kronor / (context.preferences.people * DAYS),
         kcal=eaten.kcal,
         protein=eaten.protein,
-        dishes=sum(any(s.meal in main_meals for s in dish.servings) for dish in plan.dishes),
+        dishes=len(
+            {
+                re.sub(r" \(\d+\)$", "", dish.name)  # "Soppa (2)" is the same soup again
+                for dish in plan.dishes
+                if any(s.meal in main_meals for s in dish.servings)
+            }
+        ),
         offers=len(offers),
         recognised=eaten.recognised,
     )

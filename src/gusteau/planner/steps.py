@@ -42,7 +42,7 @@ from gusteau.planner.foods import load_foods
 from gusteau.planner.nutrition import ENERGY_FLOOR, MIN_RECOGNISED, nutrition
 from gusteau.planner.plan import BUY, MAX_PORTIONS, PANTRY, Dish, Ingredient, Serving, WeekPlan
 from gusteau.planner.prompt import week_message
-from gusteau.planner.quantity import Unit
+from gusteau.planner.quantity import Unit, to_quantity
 from gusteau.planner.questions import SYSTEM, dishes_question, recipe_question, week_question
 from gusteau.planner.schedule import MIN_MINUTES, Cooking, cookings, schedule
 from gusteau.planner.tidy import PORTION_KCAL, tidy_plan
@@ -58,6 +58,10 @@ _KCAL_SCALE = (Decimal("0.6"), Decimal("1.6"))
 """How much smaller or larger code may make a recipe to reach the energy goal."""
 _CLOSE_ENOUGH = Decimal("0.1")
 """The food table is rough, so a portion this close to the goal is left as it is."""
+
+_SEASONING = ("Salt", "Peppar")
+_MOST_SEASONING = 5
+"""Grams per portion. More than that is a slip, such as msk for krm."""
 
 
 class _Answer(BaseModel):
@@ -442,13 +446,39 @@ def _check_recipe(
         goal = _portion_goal(eaten, context)
         scale, problem, off = _size(kcal, goal, recipe.for_portions)
         factor *= scale
-    [dish] = tidied.dishes
+    dish, too_salt = _season(tidied.dishes[0])
+    fixes += too_salt
     dish = dish.model_copy(update={"portions": needed, "servings": eaten})
     if factor != 1:
         dish = _times(dish, factor)
     if problems := dish_problems(dish, context):
         return Checked(None, tuple(problems), fixes)
     return Checked(dish, (problem,) if problem else (), fixes, off)
+
+
+def _season(dish: Dish) -> tuple[Dish, tuple[str, ...]]:
+    """The dish without the tablespoon of salt per portion that a weak model may ask for."""
+    ingredients: list[Ingredient] = []
+    fixes: list[str] = []
+    for ingredient in dish.ingredients:
+        food = load_foods().find(ingredient.name)
+        quantity = to_quantity(Decimal(str(ingredient.amount)), ingredient.unit)
+        if (
+            food
+            and food.name in _SEASONING
+            and ingredient.source in (BUY, PANTRY)
+            and quantity
+            and (food.grams(quantity) or 0) > _MOST_SEASONING * dish.portions
+        ):
+            fixes.append(
+                f"{dish.name}: {ingredient.amount:g} {ingredient.unit} of {ingredient.name} is too "
+                f"much for {dish.portions} portions, so it is {dish.portions} krm."
+            )
+            changes = {"amount": float(dish.portions), "unit": Unit.KRM}
+            ingredients.append(ingredient.model_copy(update=changes))
+        else:
+            ingredients.append(ingredient)
+    return dish.model_copy(update={"ingredients": ingredients}), tuple(fixes)
 
 
 def _check_every_time(checks: list[Checked[Dish]]) -> Checked[list[Dish]]:

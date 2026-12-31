@@ -16,7 +16,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/federo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script src="row.js" defer></script>
+  <script type="module" src="row.js"></script>
+  <script type="module" src="run.js"></script>
+  <script type="module" src="recipes.js"></script>
 </head>
 <body>
 
@@ -115,17 +117,32 @@
   <div class="wrap">
     <div class="split">
       <h2 id="refused">A plan that was sent back</h2>
-      <p>This is what the code answered when Claude handed in its first plan for the <a href="#week">example week</a>:</p>
+      <div>
+        <p>This is how it went when Claude Haiku planned the <a href="#week">example week</a>.</p>
+        <p class="links" hidden><button class="button" type="button">Play the run</button> <span>at ten times the speed</span></p>
+      </div>
     </div>
-    <blockquote>The plan follows the rules but has too little food: about 1832 kcal per person and day, and the goal is 2800. The week needs about 53% more. Make the portions larger and add filling sides, such as potatoes, rice, pasta or bread, mostly where a portion is small.</blockquote>
-    <div class="split">
-      <dl class="bars">
-        <div><dt>First plan</dt><dd style="--w:65.4%">1,832 kcal</dd></div>
-        <div><dt>Second plan</dt><dd style="--w:92.6%">2,591 kcal</dd></div>
-        <div class="goal"><dt>Goal</dt><dd style="--w:100%">2,800 kcal a day</dd></div>
-      </dl>
-      <p>The second plan was accepted, though Claude took the advice literally and raised a portion of tacos from about 940 to 1,640 kcal. The two answers took 68 seconds together and cost about one US cent.</p>
-    </div>
+    <ol class="run">
+      <li>
+        <h3>Claude</h3>
+        <p class="took"><span>First plan, after <b data-seconds="43.6">43.6</b> seconds</span> <span>Goal 2,800 kcal a day</span></p>
+        <p class="energy"><b style="--w:65.4%">1,832 kcal</b></p>
+      </li>
+      <li>
+        <h3>The code</h3>
+        <blockquote>The plan follows the rules but has too little food: about 1832 kcal per person and day, and the goal is 2800. The week needs about 53% more. Make the portions larger and add filling sides, such as potatoes, rice, pasta or bread, mostly where a portion is small.</blockquote>
+      </li>
+      <li>
+        <h3>Claude</h3>
+        <p class="took"><span>Second plan, after another <b data-seconds="24.8">24.8</b> seconds</span> <span>Goal 2,800 kcal a day</span></p>
+        <p class="energy"><b style="--w:92.5%">2,591 kcal</b></p>
+      </li>
+      <li>
+        <h3>The code</h3>
+        <p class="accepted">Accepted.</p>
+        <p>A week needs at least 85% of the goal. Claude took the advice literally, though, and raised a portion of tacos from about 940 to 1,640 kcal. The two answers cost about one US cent together.</p>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -154,66 +171,52 @@
   </div>
 </section>
 
-<section class="wrap" aria-labelledby="week">
+<section class="wrap week" aria-labelledby="week">
   <div class="split">
     <h2 id="week">An example week</h2>
-    <p>This week is for one person who needs 2,800 kcal a day, eats no nuts or seafood and wants dinners that only need reheating on Tuesday and Thursday. Claude Haiku had 41 offers to choose from. They are made up, since I don't publish the stores' data. Each slice is a meal, coloured by dish.</p>
+    <p>This week is for one person who needs 2,800 kcal a day, eats no nuts or seafood and wants dinners that only need reheating on Tuesday and Thursday. Claude Haiku had 41 offers to choose from. They are made up, since I don't publish the stores' data. Each slice is a meal, coloured by dish. Press one to see the recipe.</p>
   </div>
   <ol class="strip">
     <li data-meals="porridge chicken chicken">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#chicken" x="92"/>
-        <use href="#chicken" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#chicken-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#chicken"/></svg></a>
+      <a href="#chicken-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#chicken"/></svg></a>
       <span>Sun<span class="hidden">day: porridge, lime chicken, lime chicken</span></span>
     </li>
     <li data-meals="porridge chicken chicken">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#chicken" x="92"/>
-        <use href="#chicken" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#chicken-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#chicken"/></svg></a>
+      <a href="#chicken-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#chicken"/></svg></a>
       <span>Mon<span class="hidden">day: porridge, lime chicken, lime chicken</span></span>
     </li>
     <li data-meals="porridge chicken chicken">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#chicken" x="92"/>
-        <use href="#chicken" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#chicken-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#chicken"/></svg></a>
+      <a href="#chicken-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#chicken"/></svg></a>
       <span>Tue<span class="hidden">sday: porridge, lime chicken, lime chicken</span></span>
     </li>
     <li data-meals="porridge pasta pasta">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#pasta" x="92"/>
-        <use href="#pasta" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#pasta-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#pasta"/></svg></a>
+      <a href="#pasta-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#pasta"/></svg></a>
       <span>Wed<span class="hidden">nesday: porridge, pasta, pasta</span></span>
     </li>
     <li data-meals="porridge pasta pasta">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#pasta" x="92"/>
-        <use href="#pasta" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#pasta-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#pasta"/></svg></a>
+      <a href="#pasta-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#pasta"/></svg></a>
       <span>Thu<span class="hidden">rsday: porridge, pasta, pasta</span></span>
     </li>
     <li data-meals="porridge pasta tacos">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#pasta" x="92"/>
-        <use href="#tacos" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#pasta-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#pasta"/></svg></a>
+      <a href="#tacos-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#tacos"/></svg></a>
       <span>Fri<span class="hidden">day: porridge, pasta, tacos</span></span>
     </li>
     <li data-meals="porridge tacos pasta">
-      <svg viewBox="-104 -104 392 216" aria-hidden="true">
-        <use href="#porridge"/>
-        <use href="#tacos" x="92"/>
-        <use href="#pasta" x="184"/>
-      </svg>
+      <a href="#porridge-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#porridge"/></svg></a>
+      <a href="#tacos-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#tacos"/></svg></a>
+      <a href="#pasta-recipe" tabindex="-1" aria-hidden="true"><svg viewBox="-100 -100 200 200"><use href="#pasta"/></svg></a>
       <span>Sat<span class="hidden">urday: porridge, tacos, pasta</span></span>
     </li>
   </ol>

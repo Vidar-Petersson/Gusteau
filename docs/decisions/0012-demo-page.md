@@ -37,7 +37,12 @@ cannot run Python or keep an API key, so the page shows a saved week and cannot 
 5. **No JavaScript, and nothing loaded from other sites.** The fonts are in the repository, and
    there are no cookies or statistics.
 
-6. **A workflow of its own publishes it on every merge to `main` that changes `site/`.** Only
+6. **The grain is three small images, 64 kB together.** One is a fine grain for the backgrounds,
+   at half strength behind text. The others are the shade on a slice and its shadow; the slices
+   themselves are still SVG. An SVG filter could make the grain in the browser instead, but
+   ready-made images look the same everywhere. A script drew them once and is not kept.
+
+7. **A workflow of its own publishes it on every merge to `main` that changes `site/`.** Only
    that job may write to Pages. It does not wait for the tests on `main`, since they have
    passed on the pull request and a mistake here breaks nothing but the page.
 

@@ -25,7 +25,7 @@ class Page(HTMLParser):
         if (name := found.get("id")) is not None:
             self.ids.append(name)
         if (href := found.get("href")) is not None:
-            (self.loaded if tag == "link" else self.links).append(href)
+            (self.loaded if tag in ("link", "image") else self.links).append(href)
         if (src := found.get("src")) is not None:
             self.loaded.append(src)
         if meals := found.get("data-meals"):

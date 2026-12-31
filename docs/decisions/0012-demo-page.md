@@ -34,8 +34,11 @@ cannot run Python or keep an API key, so the page shows a saved week and cannot 
    know what it is, how the agent works and whether it does its job, so that comes first. The
    recipes and the shopping list are there to open for those who are curious.
 
-5. **No JavaScript, and nothing loaded from other sites.** The fonts are in the repository, and
-   there are no cookies or statistics.
+5. **One small script, and nothing loaded from other sites.** The row of slices moves with CSS
+   alone, and `site/row.js` lets the visitor drag it, throw it or stop it with a click. The script
+   has no library and no build step, and without it the page works as before. The row stands
+   still for visitors who have asked their device for less motion. The fonts are in the
+   repository, and there are no cookies or statistics.
 
 6. **The grain is three small images, 64 kB together.** One is a fine grain for the backgrounds,
    at half strength behind text. The others are the shade on a slice and its shadow; the slices

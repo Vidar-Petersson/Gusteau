@@ -50,13 +50,14 @@ nav a { margin-left: 20px; padding-block: 10px; }
 .hero p { font-size: 21px; max-width: 34em; text-wrap: balance; }
 
 /* One row of slices from edge to edge, the way the dish is laid. It rolls slowly to the left:
-   after eight slices and two turns it looks the same again. row.js lets the visitor drag it. */
+   after eight slices and two turns it looks the same again. row.js lets the visitor drag it.
+   film.png has the grain of one slice in six frames side by side. It moves one slice at a time,
+   twelve times a second, so that every slice gets a new frame. (Chrome keeps the page busy if a pseudo-element does it.) */
 .row { --size: max(5vw, clamp(96px, 11.6vw, 172px)); --step: calc(.66 * var(--size)); margin-top: clamp(28px, 4vw, 56px); padding-block: calc(.1 * var(--size)); overflow: hidden; }
-.row > div { display: flex; margin-left: calc(-.3 * var(--size)); animation: drift 60s linear infinite; }
-.row i { position: relative; flex: none; width: var(--size); height: var(--size); margin-right: calc(var(--step) - var(--size)); border-radius: 50%; }
-.row i::before, .row i::after { content: ""; position: absolute; inset: -12.5%; background: url(shadow.png) 0 0 / 100%; pointer-events: none; }
-.row i::after { background-image: url(shade.png); }
-.row svg { position: relative; display: block; animation: roll 30s linear infinite; }
+.row > div { position: relative; display: flex; margin-left: calc(-.3 * var(--size)); animation: drift 60s linear infinite; }
+.row i { flex: none; width: var(--size); height: var(--size); margin-right: calc(var(--step) - var(--size)); }
+.film { position: absolute; inset: -12.5% calc(-15 * var(--step)) -12.5% 0; background: url(film.png) calc(.5 * var(--size)) 50% / calc(6 * var(--step)); animation: film .5s steps(6) infinite; }
+.row svg { display: block; animation: roll 30s linear infinite; }
 .row i:nth-child(8n + 1) svg { animation-delay: -18s; }
 .row i:nth-child(8n + 2) svg { animation-delay: -7s; }
 .row i:nth-child(8n + 4) svg { animation-delay: -10s; }
@@ -66,14 +67,11 @@ nav a { margin-left: 20px; padding-block: 10px; }
 .row i:nth-child(8n) svg { animation-delay: -26s; }
 @keyframes drift { to { transform: translateX(calc(-8 * var(--step))); } }
 @keyframes roll { to { transform: rotate(-1turn); } }
+@keyframes film { to { transform: translateX(calc(-6 * var(--step))); } }
 
 @media (scripting: enabled) {
   .row { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
   .row:active { cursor: grabbing; }
-  .row svg, .row i::after { transition: translate .3s; }
-}
-@media (scripting: enabled) and (hover: hover) {
-  .row i:hover svg, .row i:hover::after { translate: 0 -5px; }
 }
 
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
@@ -171,5 +169,5 @@ footer .small p { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .row > div, .row svg { animation-play-state: paused; }
+  .row > div, .film, .row svg { animation-play-state: paused; }
 }

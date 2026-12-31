@@ -11,7 +11,7 @@
   --soft: light-dark(#675668, #c6b7c6);
   --line: light-dark(#ddd3dc, #564459);
   --red: light-dark(#b3261a, #ff8a6b); /* Only for a plan that is sent back. */
-  --grain: url(grain.png) 0 0 / 128px; /* Half strength on the page itself, where the text is. */
+  --grain: url(grain.png) 0 0 / 128px; /* Always under a layer of the background colour, or it is too strong. */
   --aubergine: light-dark(#3a1c40, #8f579b);
 }
 
@@ -51,13 +51,16 @@ nav a { margin-left: 20px; padding-block: 10px; }
 
 /* One row of slices from edge to edge, the way the dish is laid. It rolls slowly to the left:
    after eight slices and two turns it looks the same again. row.js lets the visitor drag it.
-   film.png has the grain of one slice in six frames side by side. It moves one slice at a time,
-   twelve times a second, so that every slice gets a new frame. (Chrome keeps the page busy if a pseudo-element does it.) */
+   film.png has the grain of one slice in six frames side by side, shown at a tenth of its
+   strength. It moves one slice at a time, twelve times a second, so that every slice gets a
+   new frame. (Chrome keeps the page busy if a pseudo-element does it.) */
 .row { --size: max(5vw, clamp(96px, 11.6vw, 172px)); --step: calc(.66 * var(--size)); margin-top: clamp(28px, 4vw, 56px); padding-block: calc(.1 * var(--size)); overflow: hidden; }
 .row > div { position: relative; display: flex; margin-left: calc(-.3 * var(--size)); animation: drift 60s linear infinite; }
-.row i { flex: none; width: var(--size); height: var(--size); margin-right: calc(var(--step) - var(--size)); }
-.film { position: absolute; inset: -12.5% calc(-15 * var(--step)) -12.5% 0; background: url(film.png) calc(.5 * var(--size)) 50% / calc(6 * var(--step)); animation: film .5s steps(6) infinite; }
-.row svg { display: block; animation: roll 30s linear infinite; }
+.row i { position: relative; flex: none; width: var(--size); height: var(--size); margin-right: calc(var(--step) - var(--size)); }
+.row i::before, .row i::after { content: ""; position: absolute; inset: -12.5%; background: url(shadow.png) 0 0 / 100%; }
+.row i::after { background-image: url(shade.png); }
+.film { position: absolute; inset: -12.5% calc(-15 * var(--step)) -12.5% 0; background: url(film.png) calc(.5 * var(--size)) 50% / calc(6 * var(--step)); animation: film .5s steps(6) infinite; opacity: .1; }
+.row svg { position: relative; display: block; animation: roll 30s linear infinite; }
 .row i:nth-child(8n + 1) svg { animation-delay: -18s; }
 .row i:nth-child(8n + 2) svg { animation-delay: -7s; }
 .row i:nth-child(8n + 4) svg { animation-delay: -10s; }
@@ -121,7 +124,7 @@ td { font-variant-numeric: lining-nums; word-spacing: .1em; }
 .list + p:not(.sum) { margin-top: 24px; }
 
 /* The plan that was sent back. */
-.band { background: var(--grain), url(grain.png) 47px 71px / 170px, radial-gradient(130% 150% at 75% 0, #b72b1d, #8a170f); color: #fff; padding-block: clamp(48px, 7vw, 96px); }
+.band { background: radial-gradient(130% 150% at 75% 0, rgb(183 43 29 / .7), rgb(138 23 15 / .7)), var(--grain), radial-gradient(130% 150% at 75% 0, #b72b1d, #8a170f); color: #fff; padding-block: clamp(48px, 7vw, 96px); }
 blockquote { margin: 32px 0 48px; max-width: 34em; font-size: clamp(22px, 2.35vw, 30px); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
 .bars { margin: 0; }
 .bars div { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; margin-bottom: 8px; }
@@ -138,7 +141,7 @@ blockquote { margin: 32px 0 48px; max-width: 34em; font-size: clamp(22px, 2.35vw
 .flow .checks::after { content: "Sent back"; position: absolute; top: -48px; right: calc(100% - 9px); width: 100%; height: 38px; border: 2px solid var(--red); border-bottom: 0; border-radius: 14px 14px 0 0; color: var(--red); font-size: 17px; line-height: 36px; text-align: center; }
 .flow .agent::after { content: ""; position: absolute; top: -19px; left: 1px; border: solid transparent; border-width: 10px 7px 0; border-top-color: var(--red); }
 
-footer { background: var(--grain), light-dark(#2b1a2e, #1c1020); color: #f3ebf0; --soft: #cbbccb; padding-block: 56px; }
+footer { --back: light-dark(#2b1a2e, #1c1020); background: linear-gradient(color-mix(in srgb, var(--back) 70%, transparent) 0 0), var(--grain), var(--back); color: #f3ebf0; --soft: #cbbccb; padding-block: 56px; }
 footer .big { font-size: 32px; margin-bottom: 8px; }
 footer a { margin-right: 20px; }
 footer .small a { margin: 0; }

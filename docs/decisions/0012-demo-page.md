@@ -40,13 +40,14 @@ cannot run Python or keep an API key, so the page shows a saved week and cannot 
    still for visitors who have asked their device for less motion. The fonts are in the
    repository, and there are no cookies or statistics.
 
-6. **The grain is four images, 119 kB together.** One is a fine grain for the backgrounds, at
-   half strength behind text. Two are the shade on a slice and its shadow; the slices
-   themselves are still SVG. The fourth is for the row that moves. Grain that follows a moving
-   slice looks like dirt on it, so there it changes twelve times a second, as on film. It is
-   one layer over the whole row with six frames side by side, which the browser can move
-   without drawing anything again. An SVG filter could make the grain in the browser instead,
-   but ready-made images look the same everywhere. A script drew them once and is not kept.
+6. **The grain is weak, and it moves with the row.** The slices are SVG, with a smooth shade and
+   shadow from two small images. The row that moves has grain on top at a tenth of its full
+   strength. Grain that follows a moving slice looks like dirt on it, so it changes twelve
+   times a second, as on film. It is one layer over the whole row with six frames side by side,
+   which the browser can move without drawing anything again. The backgrounds have a fine grain
+   that does not move. An SVG filter could make the grain in the browser instead, but
+   ready-made images look the same everywhere. The four images are 100 kB together; a script
+   drew them once and is not kept.
 
 7. **A workflow of its own publishes it on every merge to `main` that changes `site/`.** Only
    that job may write to Pages. It does not wait for the tests on `main`, since they have

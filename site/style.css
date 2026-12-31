@@ -6,21 +6,23 @@
 
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fff, #2a1a2f);
+  --paper: light-dark(#fcfafb, #2a1a2f);
   --ink: light-dark(#2b1a2e, #f3ebf0);
   --soft: light-dark(#675668, #c6b7c6);
   --line: light-dark(#ddd3dc, #564459);
   --red: light-dark(#b3261a, #ff8a6b); /* Only for a plan that is sent back. */
+  --grain: url(grain.png) 0 0 / 128px; /* Half strength on the page itself, where the text is. */
   --aubergine: light-dark(#3a1c40, #8f579b);
 }
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.5 "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif; overflow-x: clip; }
-h1, h2, h3, .big, .name, summary strong { font-family: Federo, "Gill Sans", "Trebuchet MS", sans-serif; font-weight: 400; line-height: 1.08; text-wrap: balance; }
+body { margin: 0; background: linear-gradient(color-mix(in srgb, var(--paper) 55%, transparent) 0 0), var(--grain), var(--paper); color: var(--ink); font: 19px/1.5 "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif; overflow-x: clip; }
+h1, h2, .big, .name { font-family: Federo, "Gill Sans", "Trebuchet MS", sans-serif; font-weight: 400; line-height: 1.08; text-wrap: balance; }
+h3, summary strong { font-weight: 500; line-height: 1.2; text-wrap: balance; }
 h1 { font-size: clamp(42px, 5.1vw, 72px); margin: 0 0 24px; }
 h2 { font-size: clamp(32px, 3.5vw, 46px); margin: 0 0 16px; }
-h3 { font-size: 24px; margin: 0 0 8px; }
+h3 { font-size: 23px; margin: 0 0 8px; }
 p { margin: 0 0 16px; max-width: 62ch; text-wrap: pretty; }
 ul, ol { margin: 0; }
 a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -32,6 +34,7 @@ small, .small, .note { color: var(--soft); font-size: 17px; }
 section.wrap { padding-block: clamp(48px, 7vw, 96px); }
 section.wrap + section.wrap { padding-top: 0; }
 .split > p, .split > div > :last-child { margin-bottom: 0; }
+.split > :is(h2, :has(> h2)) + * { padding-top: 7px; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 6vw, 96px); }
 
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 20px; }
@@ -45,8 +48,8 @@ nav a { margin-left: 20px; padding-block: 10px; }
 /* One row of slices from edge to edge, the way the dish is laid. */
 .hero { padding-top: clamp(40px, 6vw, 80px); }
 .hero h1 { max-width: 15em; }
-.hero p { font-size: 21px; max-width: 34em; }
-.hero svg { display: block; width: 100%; height: clamp(100px, 12vw, 176px); margin-top: clamp(40px, 5vw, 72px); }
+.hero p { font-size: 21px; max-width: 34em; text-wrap: balance; }
+.hero svg { display: block; overflow: hidden; width: 100%; height: clamp(116px, 14vw, 206px); margin-top: clamp(40px, 5vw, 72px); }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
 .links a { padding-block: 10px; }
 .links .button { padding: 10px 22px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 4px; }
@@ -54,6 +57,7 @@ nav a { margin-left: 20px; padding-block: 10px; }
 
 /* The example week: three slices a day, then the dishes. */
 .strip { list-style: none; padding: 0; margin: 32px 0 40px; display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(6px, 1.6vw, 24px); text-align: center; }
+svg { overflow: visible; }
 .strip svg { display: block; width: 100%; margin-bottom: 8px; }
 .strip li > span { color: var(--soft); font-size: 17px; }
 .dish, .shopping { border-top: 1px solid var(--line); }
@@ -64,7 +68,7 @@ summary::after { content: ""; flex: none; width: 11px; height: 11px; margin-left
 details[open] > summary::after { rotate: 225deg; translate: -4px 3px; }
 summary { display: flex; align-items: center; gap: 24px; }
 .dish svg { flex: none; width: 64px; }
-.dish strong, .shopping strong { display: block; font-weight: 400; font-size: clamp(22px, 2.2vw, 27px); }
+.dish strong, .shopping strong { display: block; font-size: 23px; }
 summary:hover strong { text-decoration: underline 2px; text-underline-offset: 4px; }
 .dish summary span span { color: var(--soft); }
 .recipe { display: grid; grid-template-columns: 5fr 7fr; gap: 16px 48px; padding: 4px 0 32px 88px; }
@@ -93,8 +97,8 @@ td { font-variant-numeric: lining-nums; word-spacing: .1em; }
 .list + p:not(.sum) { margin-top: 24px; }
 
 /* The plan that was sent back. */
-.band { background: #a82418; color: #fff; padding-block: clamp(48px, 7vw, 96px); }
-blockquote { margin: 32px 0 48px; max-width: 34em; font: clamp(22px, 2.35vw, 30px)/1.35 Federo, "Gill Sans", "Trebuchet MS", sans-serif; text-wrap: pretty; }
+.band { background: var(--grain), url(grain.png) 47px 71px / 170px, radial-gradient(130% 150% at 75% 0, #b72b1d, #8a170f); color: #fff; padding-block: clamp(48px, 7vw, 96px); }
+blockquote { margin: 32px 0 48px; max-width: 34em; font-size: clamp(22px, 2.35vw, 30px); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
 .bars { margin: 0; }
 .bars div { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; margin-bottom: 8px; }
 .bars dd { margin: 0; width: var(--w); background: #fff; color: #8a1a11; font-weight: 700; font-variant-numeric: lining-nums; padding: 5px 12px; }
@@ -110,7 +114,7 @@ blockquote { margin: 32px 0 48px; max-width: 34em; font: clamp(22px, 2.35vw, 30p
 .flow .checks::after { content: "Sent back"; position: absolute; top: -48px; right: calc(100% - 9px); width: 100%; height: 38px; border: 2px solid var(--red); border-bottom: 0; border-radius: 14px 14px 0 0; color: var(--red); font-size: 17px; line-height: 36px; text-align: center; }
 .flow .agent::after { content: ""; position: absolute; top: -19px; left: 1px; border: solid transparent; border-width: 10px 7px 0; border-top-color: var(--red); }
 
-footer { background: light-dark(#2b1a2e, #1c1020); color: #f3ebf0; --soft: #cbbccb; padding-block: 56px; }
+footer { background: var(--grain), light-dark(#2b1a2e, #1c1020); color: #f3ebf0; --soft: #cbbccb; padding-block: 56px; }
 footer .big { font-size: 32px; margin-bottom: 8px; }
 footer a { margin-right: 20px; }
 footer .small a { margin: 0; }
@@ -118,6 +122,8 @@ footer .small p { margin-bottom: 8px; }
 
 @media (max-width: 860px) {
   .split, .stores { grid-template-columns: 1fr; }
+  .split > h2 { margin-bottom: -16px; }
+  .split > :is(h2, :has(> h2)) + * { padding-top: 0; }
   .flow { grid-template-columns: 1fr; margin-top: 24px; }
   .flow li, .flow li:not(:last-child) { border: 0; margin: 0; padding: 0 0 24px 32px; }
   .flow li:last-child { padding-bottom: 0; }

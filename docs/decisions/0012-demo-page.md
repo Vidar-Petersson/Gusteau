@@ -34,11 +34,16 @@ cannot run Python or keep an API key, so the page shows a saved week and cannot 
    know what it is, how the agent works and whether it does its job, so that comes first. The
    recipes and the shopping list are there to open for those who are curious.
 
-5. **One small script, and nothing loaded from other sites.** The row of slices moves with CSS
-   alone, and `site/row.js` lets the visitor drag it, throw it or stop it with a click. The script
-   has no library and no build step, and without it the page works as before. The row stands
-   still for visitors who have asked their device for less motion. The fonts are in the
-   repository, and there are no cookies or statistics.
+5. **Three small scripts, and nothing loaded from other sites.** The scripts let the visitor try
+   the page, and all of it is there without them. `row.js` lets the row of slices be dragged,
+   thrown or stopped with a click; it moves with CSS alone. `run.js` plays the run where a plan
+   was sent back. The times, answers and energy are those that were saved with the eval, ten
+   times faster. `recipes.js` opens the recipe for a slice in the week. There is no library and
+   no build step. Nothing moves by itself for visitors who have asked their device for less
+   motion. The fonts are in the repository, and there are no cookies or statistics.
+
+   A button that plans a real week was not an option: it needs a server, and an API key that
+   anyone could spend from.
 
 6. **The grain is weak, and it moves with the row.** The slices are SVG, with a smooth shade and
    shadow from two small images. The row that moves has grain on top at a tenth of its full

@@ -58,10 +58,20 @@ def test_the_shopping_list_adds_up() -> None:
     assert f"The shopping list, {sum(total for total, _ in page.lists)} kr" in text
 
 
-def test_every_meal_of_the_week_has_a_dish_with_a_recipe() -> None:
+def test_every_meal_of_the_week_leads_to_its_recipe() -> None:
     _, page = read_page()
     assert [len(meals) for meals in page.days] == [3] * 7
-    assert {f"{dish}-recipe" for meals in page.days for dish in meals} <= set(page.ids)
+    meals = [f"#{dish}-recipe" for meals in page.days for dish in meals]
+    assert [link for link in page.links if link.endswith("-recipe")] == meals
+
+
+def test_the_energy_bars_match_their_figures() -> None:
+    text, _ = read_page()
+    bars = re.findall(r'--w:([\d.]+)%">([\d,]+) kcal', text)
+    assert len(bars) == 2
+    for width, kcal in bars:
+        share = Decimal(kcal.replace(",", "")) / 2800 * 100
+        assert Decimal(width) == share.quantize(Decimal("0.1"))
 
 
 def test_ids_and_links_within_the_page() -> None:

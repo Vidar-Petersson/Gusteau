@@ -14,7 +14,10 @@ on my Raspberry Pi and I use it every week. What might come next is in the
 
 The [demo page](https://vidar-petersson.github.io/Gusteau/) shows an example week.
 
-<!-- Add a picture here: a plan on the web page or the weekly email, e.g. docs/week.png -->
+![The weekly email, with a table of the meals for each day and a shopping list with prices](docs/week.png)
+
+*The week and the start of the shopping list, as they look in the weekly email. The email is in
+Swedish, and this is one of the example weeks from the evals, with made-up offers.*
 
 ## Eval results
 
